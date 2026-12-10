@@ -1,0 +1,12 @@
+﻿build/
+.gradle/
+.idea/
+*.iml
+local.properties
+.git.painmod-backup-*/
+captures/
+.externalNativeBuild/
+.cxx/
+*.log
+tmp-logs/
+.DS_Store

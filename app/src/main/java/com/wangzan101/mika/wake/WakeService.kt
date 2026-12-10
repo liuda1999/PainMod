@@ -1,0 +1,248 @@
+package com.wangzan101.mika.wake
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import android.util.Log
+import com.wangzan101.mika.enterForeground
+import com.wangzan101.mika.ui.MainActivity
+import com.wangzan101.mika.voice.ondevice.OnDeviceKws
+import com.wangzan101.mika.voice.PcmRecorder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * 唤醒词前台服务:常驻监听麦克风,说出唤醒词(如「你好小M」)就自动进入语音通话。
+ * 模型经 [WakeStore.resolveEngine] 解析:语音包体系优先,开发目录兜底。
+ *
+ * 生命周期:MainActivity onResume 时经 [ensureStarted] 拉起(Android 14+ 麦克风型前台服务
+ * 只能在前台起;开机自启被系统禁止,重启手机后打开一次 App 即可恢复)。
+ *
+ * 与通话互斥:语音通话接走麦克风时系统会把这里静音([PcmRecorder.silenced]),
+ * 看到静音就释放录音,等它解除后自动重开——单循环自愈,麦克风忙/被占/恢复都走同一条路。
+ *
+ * 命中动作:亮屏 + 弹「灵动岛」式对话浮层([WakeConversation]),免提开始语音对话,不跳转应用。
+ */
+class WakeService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val conversation = WakeConversation(this, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    private var recorder: PcmRecorder? = null
+    private var engine: OnDeviceKws? = null
+    private var chunksJob: kotlinx.coroutines.Job? = null
+    private var lastTrigger = 0L
+    /** 录音连续失败计数(自愈重试);恢复成功清零。 */
+    private var micFails = 0
+    /** 「麦克风被限制」通知只发一次,恢复后重置。 */
+    private var micFailNotified = false
+
+    /** 唤醒预缓冲(T2.1,问题 6):喂 KWS 的 chunk 环形副本,命中时交对话,消灭首字丢失。 */
+    private val preBuffer = ArrayDeque<ShortArray>()
+    private var preBufferSamples = 0
+    private val preBufferMaxSamples = 16_000 * PRE_BUFFER_MS / 1000
+
+    /** 麦克风被系统限制(覆盖安装重置「始终允许」档位):发通知引导用户去设置恢复。 */
+    private fun notifyMicRestricted() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "语音唤醒", NotificationManager.IMPORTANCE_HIGH))
+        val open = PendingIntent.getActivity(
+            this, 13,
+            Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(android.net.Uri.fromParts("package", packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle("唤醒监听被系统限制了")
+            .setContentText("点按打开应用信息 → 权限管理 → 麦克风 → 改为「始终允许」")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(NOTIFICATION_ID + 2, n)
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        val promoted = enterForeground(NOTIFICATION_ID, type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE, typeSince = Build.VERSION_CODES.R) { notification() }
+        if (!promoted) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        startListening()
+        return START_STICKY
+    }
+
+    /** 单循环自愈:先解析模型(后台线程,可能要建语音环境),录音器没了就重开,被静音就退让,持续喂唤醒引擎 */
+    private fun startListening() {
+        if (chunksJob != null) return
+        chunksJob = scope.launch {
+            val eng = WakeStore.resolveEngine(this@WakeService) ?: run {
+                notifyModelMissing()
+                stopSelf()
+                return@launch
+            }
+            engine = eng
+            while (isActive && running.get()) {
+                if (conversation.active) {
+                    // 对话进行中:让出麦克风(免提识别用),浮层收起后这里自动重开录音
+                    delay(500)
+                    continue
+                }
+                var rec = recorder
+                if (rec == null) {
+                    rec = PcmRecorder(maxMs = 60_000, streaming = true, unbounded = true)
+                    if (!rec.start()) {
+                        // 2026-12-09:启动失败要留痕(静默重试曾让「唤醒无反应」排查了 6 分钟空窗),
+                        // 且连续失败说明 MIUI 把麦克风档位重置回「仅在使用中」——发通知引导用户点「始终允许」
+                        Log.w("WakeEval", "mic start failed; retry in 3s")
+                        micFails++
+                        if (!micFailNotified && micFails >= 10) {
+                            micFailNotified = true
+                            notifyMicRestricted()
+                        }
+                        delay(3_000)
+                        continue
+                    }
+                    micFails = 0
+                    micFailNotified = false
+                    recorder = rec
+                }
+                val chunk = rec.chunks.receiveCatching().getOrNull()
+                if (chunk == null) {
+                    // 流断了(读失败):丢掉这份录音器,下一圈重开
+                    rec.cancel()
+                    if (recorder === rec) recorder = null
+                    delay(1_000)
+                    continue
+                }
+                if (rec.silenced.value) {
+                    // 通话接管了麦克风:退位让麦,等通话结束
+                    rec.cancel()
+                    recorder = null
+                    delay(3_000)
+                    continue
+                }
+                // 唤醒预缓冲(T2.1,问题 6):每次喂 KWS 前留一份环形副本(最近 ~600ms),
+                // 命中时交给对话——消灭「唤醒词刚落用户立刻说话,开头几个字已丢」的根因
+                preBuffer.addLast(chunk)
+                preBufferSamples += chunk.size
+                while (preBufferSamples > preBufferMaxSamples && preBuffer.isNotEmpty()) {
+                    preBufferSamples -= preBuffer.removeFirst().size
+                }
+                val hit = eng.feed(chunk)
+                if (hit != null && System.currentTimeMillis() - lastTrigger > 20_000) {
+                    lastTrigger = System.currentTimeMillis()
+                    // 唤醒评估数据点(语音增强方案 §2.3):挂机统计命中率/误触,logcat 过滤 WakeEval
+                    Log.i("WakeEval", "hit keyword=\"$hit\" at=${System.currentTimeMillis()}")
+                    triggerCall(hit)
+                }
+                // D6(2026-12-10):对话态把麦克风电平持续报给会话——播报打断判据的数据源
+                if (conversation.active) conversation.reportMicLevel(chunk)
+            }
+        }
+    }
+
+    /** 唤醒命中:亮屏 + 顶部/中央弹对话浮层,开始免提语音对话;不跳转应用 */
+    private fun triggerCall(keyword: String) {
+        wakeScreen()
+        // 预缓冲随命中交给对话(T2.1):数据侧先打通,ASR 会话注入接口下轮接入
+        val pre = synchronized(preBuffer) { preBuffer.flatMap { it.asIterable() }.toShortArray() }
+        conversation.start(pre)
+    }
+
+    /** 息屏时命中唤醒词:点亮屏幕(不解锁),让反馈胶囊可见;5 秒后自动回息屏 */
+    private fun wakeScreen() {
+        val pm = getSystemService(PowerManager::class.java) ?: return
+        @Suppress("DEPRECATION")
+        pm.newWakeLock(
+            PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+            WAKELOCK_TAG,
+        ).acquire(5000)
+    }
+
+    private fun notification(): Notification {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "语音唤醒", NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null) })
+        val open = PendingIntent.getActivity(this, 10, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val stop = PendingIntent.getService(this, 12, Intent(this, WakeService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle("小M在听")
+            .setContentText("说出唤醒词即可对话")
+            .setContentIntent(open)
+            .addAction(Notification.Action.Builder(null, "停止监听", stop).build())
+            .setOngoing(true)
+            .build()
+    }
+
+    private fun notifyModelMissing() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "语音唤醒", NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null) })
+        val n = Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle("唤醒模型未就位")
+            .setContentText("在设置 › 语音里下载唤醒词模型,或把模型文件放到 ${WakeStore.devModelDir(this).path}")
+            .setAutoCancel(true)
+            .build()
+        manager.notify(NOTIFICATION_ID + 1, n)
+    }
+
+    override fun onDestroy() {
+        conversation.stop()
+        chunksJob?.cancel()
+        chunksJob = null
+        recorder?.cancel()
+        recorder = null
+        engine?.close()
+        engine = null
+        running.set(false)
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val CHANNEL = "wake"
+        private const val NOTIFICATION_ID = 9001
+        private const val ACTION_STOP = "com.tongkumozu.app.wake.STOP"
+        private const val WAKELOCK_TAG = "mika:wake_screen"
+
+        /** 唤醒预缓冲时长(T2.1):覆盖 KWS 判定延迟,命中时交对话避免首字丢失。 */
+        const val PRE_BUFFER_MS = 600
+        private val running = AtomicBoolean(false)
+
+        /** 前台时调用:开关开着才起;模型没就位会在服务里提示并收场 */
+        fun ensureStarted(context: android.content.Context) {
+            if (!WakeStore.enabled(context)) return
+            if (!running.compareAndSet(false, true)) return
+            try {
+                context.startForegroundService(Intent(context, WakeService::class.java))
+            } catch (e: Exception) {
+                running.set(false)
+            }
+        }
+
+        fun stop(context: android.content.Context) {
+            context.startService(Intent(context, WakeService::class.java).setAction(ACTION_STOP))
+        }
+
+        val isRunning: Boolean get() = running.get()
+    }
+}
