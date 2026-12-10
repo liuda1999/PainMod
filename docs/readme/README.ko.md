@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 
 <div align="center">
 
@@ -178,7 +178,7 @@ API 키 없이 ChatGPT(Plus / Pro), xAI / Grok, OpenRouter 계정으로 로그�
 
 **앱이 한국어를 지원하나요?** 네. 앱 화면은 한국어와 영어, 아랍어, 페르시아어, 중국어 간체, 중국어 번체, 일본어, 스페인어, 포르투갈어, 러시아어, 인도네시아어, 터키어, 베트남어로 제공되며 시스템 언어를 따라갑니다(설정 › 언어 및 화면에서도 바꿀 수 있습니다). 내장된 앱·사이트 지식은 중국어로 쓰여 있지만 문제 될 것은 없습니다. 모델이 잘 읽고, PainMod에게는 한국어로 말하면 됩니다.
 
-**업데이트는 어디서 받나요?** 이 저장소의 [Releases](https://github.com/wangzan101/Mika/releases)에서만 배포합니다. 앱의 Mika 정보 › 업데이트 확인에서도 바로 업데이트할 수 있습니다.
+**업데이트는 어디서 받나요?** 이 저장소의 [Releases](https://github.com/wangzan101/Mika/releases)에서만 배포합니다. 앱의 PainMod 정보 › 업데이트 확인에서도 바로 업데이트할 수 있습니다.
 
 더 많은 질문과 답은 [FAQ](../faq.en.md)에 있습니다.
 
@@ -209,7 +209,7 @@ flowchart LR
 - **문서**: 모든 문서와 추천 읽기 순서는 [문서 목록](../README.en.md)에 있습니다
 - **커뮤니티**: [X 그룹 채팅](https://x.com/i/chat/group_join/g2116926829198246025/48B52j5svL)에 참여하세요. WeChat으로 작성자에게 연락하려면 앱의 PainMod 정보 › 개발자에게 연락에 있는 QR 코드를 스캔하세요(친구 신청에 "PainMod"라고 적어 주세요)
 - **작성자 팔로우**: X [@wangzan101](https://x.com/wangzan101)
-- **문제 신고**: [Issue 열기](https://github.com/wangzan101/Mika/issues/new/choose). 앱의 Mika 정보 › 의견 보내기에서 진단 정보를 첨부할 수 있습니다
+- **문제 신고**: [Issue 열기](https://github.com/wangzan101/Mika/issues/new/choose). 앱의 PainMod 정보 › 의견 보내기에서 진단 정보를 첨부할 수 있습니다
 - **기여하기**: 가장 쉬운 시작은 앱이나 사이트의 사용 지식을 보태는 것입니다(일반 텍스트라 코드를 몰라도 됩니다). 코드 기여도 환영합니다. [기여 가이드](../../.github/CONTRIBUTING.md)를 보세요
 
 <p align="center">⭐ PainMod가 시간을 아껴 줬다면 Star를 눌러 주세요. 더 많은 사람이 PainMod를 찾는 데 도움이 됩니다.</p>

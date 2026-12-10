@@ -77,6 +77,6 @@ abstract class ChannelKeepAliveService : Service() {
     }
 
     private companion object {
-        const val TAG = "MikaChannelService"
+        const val TAG = "PainModChannelService"
     }
 }

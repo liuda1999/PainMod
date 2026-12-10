@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="PainMod" width="88" />
@@ -64,7 +64,7 @@ Söylemen yeterli. Aşağıdakilerin hepsi bir test telefonundan gerçek ekran k
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="AI aramalarının yanıtlama sekmesi: otomatik yanıtlama beklemede; kime yanıt verileceği, ne kadar bekleneceği, her zaman kendin yanıtlayacağın kişiler, karşılama mesajı ve yapay zekâ için talimat ayarları" /><br/><b>Senin yerine aramaları yanıtlar, iş halletmek için arama yapar</b><br/><sub>Kapattıktan sonra bir özet ve yapılacaklar listesi gelir</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Son 7 günde en çok hangi uygulamaların kullanıldığı sorulunca PainMod telefonun kullanım istatistiklerini doğrudan okur ve saniyeler içinde sıralar" /><br/><b>"Son 7 günde en çok hangi uygulamaları kullandım?"</b><br/><sub>Hiçbir uygulama açılmadan, saniyeler içinde sıralanır</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="&quot;Her sabah 8'de GitHub'da wangzan101/Mika'daki yeni issue'lara bak, hataları ayıkla ve sırala&quot; de; Mika sıralama kurallarında seninle anlaşır ve her gün 08:00'de çalışan zamanlanmış bir görevi onaylar" /><br/><b>"Her gün 8'de yeni issue'lara bak ve hataları sırala"</b><br/><sub>Zamanında çalışan bir zamanlanmış görev kurar</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="&quot;Her sabah 8'de GitHub'da wangzan101/Mika'daki yeni issue'lara bak, hataları ayıkla ve sırala&quot; de; PainMod sıralama kurallarında seninle anlaşır ve her gün 08:00'de çalışan zamanlanmış bir görevi onaylar" /><br/><b>"Her gün 8'de yeni issue'lara bak ve hataları sırala"</b><br/><sub>Zamanında çalışan bir zamanlanmış görev kurar</sub></td>
 </tr>
 </table>
 
@@ -83,7 +83,7 @@ Söylemen yeterli. Aşağıdakilerin hepsi bir test telefonundan gerçek ekran k
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="WeChat'te Mika'ya &quot;GitHub'da wangzan101/Mika'nın kaç yıldızı olduğuna bak ve bana ekran görüntüsü gönder&quot; yazmak; Mika arka planda bakar ve metni ve ekran görüntüsünü WeChat'e geri gönderir" /><br/><b>Dışarıda mısın? WeChat'ten tek satır gönder</b><br/><sub>Sonuçlar WeChat'e geri gelir; Feishu da olur</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="WeChat'te PainMod'ya &quot;GitHub'da wangzan101/Mika'nın kaç yıldızı olduğuna bak ve bana ekran görüntüsü gönder&quot; yazmak; PainMod arka planda bakar ve metni ve ekran görüntüsünü WeChat'e geri gönderir" /><br/><b>Dışarıda mısın? WeChat'ten tek satır gönder</b><br/><sub>Sonuçlar WeChat'e geri gelir; Feishu da olur</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="Solda bilgisayardaki Claude bir görevi tek cümleyle devrediyor; sağda telefondaki PainMod arka plan ekranında bir SUV satış grafiği açıyor ve sonuç bilgisayara geri dönüyor" /><br/><b>Bilgisayarındaki AI ajanları ona görev verebilir</b><br/><sub>Claude Code veya Codex'te tek cümle, iş telefonda yapılır (<a href="../computer.en.md">PainMod'yı bilgisayardan kullanmak</a>)</sub></td>
 </tr>
 </table>
@@ -103,7 +103,7 @@ Söylemen yeterli. Aşağıdakilerin hepsi bir test telefonundan gerçek ekran k
 Sonra şunu söylemeyi dene: "Yarın sabah 9:40 ve 10:00 için alarm kur".
 
 > 💡 Yanında bir bilgisayar mı var? Bunu bilgisayardaki AI ajanına gönder, her şeyi senin için kursun:<br/>
-> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install Mika on the Android phone connected over USB.`
+> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install PainMod on the Android phone connected over USB.`
 
 ## Dahası
 

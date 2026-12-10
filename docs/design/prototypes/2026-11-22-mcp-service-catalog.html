@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mika MCP 接入原型</title>
+  <title>PainMod MCP 接入原型</title>
   <style>
-    /* Layout: Mika settings surfaces, centered app canvas, prototype controls kept outside it. */
+    /* Layout: PainMod settings surfaces, centered app canvas, prototype controls kept outside it. */
     :root {
       --bg: #f7f7f8;
       --surface: #ffffff;
@@ -262,7 +262,7 @@
   <main class="demo">
     <div class="demo-top">
       <div class="demo-title">
-        <strong>Mika · MCP 接入原型</strong>
+        <strong>PainMod · MCP 接入原型</strong>
         <span class="demo-note">仅本地演示，所有服务与数据均为虚构</span>
       </div>
       <div class="demo-controls" aria-label="原型显示设置">
@@ -281,7 +281,7 @@
       <div class="canvas">
         <label class="sr-only" for="page-picker">选择原型页面</label>
         <select class="page-picker" id="page-picker"></select>
-        <section class="app-frame" id="app-frame" aria-label="Mika 应用界面预览">
+        <section class="app-frame" id="app-frame" aria-label="PainMod 应用界面预览">
           <div id="app"></div>
         </section>
         <div class="demo-flow" id="demo-flow" aria-label="原型状态快捷入口"></div>
@@ -365,7 +365,7 @@
       return `${header('MCP 服务', 'catalog')}<div class="app-content stack">
         <div class="card hero-empty">
           <span class="empty-mark">${icons.link}</span>
-          <h2>让 Mika 使用更多工具</h2>
+          <h2>让 PainMod 使用更多工具</h2>
           <p class="muted">从目录选择服务，授权或填写 Key 即可连接。无需了解地址和连接协议。</p>
         </div>
         <button class="button full" type="button" data-go="catalog">浏览服务目录</button>
@@ -388,15 +388,15 @@
       return `<dl class="info-list">
         <div class="info-item"><dt>认证方式</dt><dd>${auth}</dd></div>
         <div class="info-item"><dt>账号与费用</dt><dd>${account}</dd></div>
-        <div class="info-item"><dt>数据说明</dt><dd>执行任务时，相关内容会发送给这个服务。Mika 仍会把返回内容视为不可信数据。</dd></div>
+        <div class="info-item"><dt>数据说明</dt><dd>执行任务时，相关内容会发送给这个服务。PainMod 仍会把返回内容视为不可信数据。</dd></div>
       </dl>`;
     }
     function oauthPage() {
       return `${header('云帆文档')}<div class="app-content stack">
         <div class="detail-head"><span class="service-icon large">云</span><div><h2>云帆文档</h2><p class="muted">文档与团队资料</p></div></div>
-        <p>让 Mika 查找文档、读取内容，并在你确认后创建或更新文档。</p>
+        <p>让 PainMod 查找文档、读取内容，并在你确认后创建或更新文档。</p>
         <div class="card card-pad">${detailInfo('通过云帆账号授权', '需要云帆账号；可使用免费套餐')}</div>
-        <div class="notice">${icons.info}<span>将打开系统浏览器完成授权。回到 Mika 后会自动验证连接并读取工具。</span></div>
+        <div class="notice">${icons.info}<span>将打开系统浏览器完成授权。回到 PainMod 后会自动验证连接并读取工具。</span></div>
         <button class="button full" type="button" data-connect="oauth">授权登录</button>
         ${customFooter()}
       </div>`;
@@ -455,7 +455,7 @@
     function successPage() {
       return `${header('连接成功', null)}<div class="app-content stack">
         <div class="state-hero"><span class="state-icon">${icons.check}</span><h2>云帆文档已连接</h2><p class="muted">已读取 <strong>12 个工具</strong>，服务已启用。</p></div>
-        <div class="card card-pad stack-sm"><h3>接下来</h3><p class="caption">Mika 会在适合的任务中使用这些工具。你可以随时停用服务或更换授权。</p></div>
+        <div class="card card-pad stack-sm"><h3>接下来</h3><p class="caption">PainMod 会在适合的任务中使用这些工具。你可以随时停用服务或更换授权。</p></div>
         <div class="button-row"><button class="button secondary" type="button" data-action="show-tools">查看工具</button><button class="button" type="button" data-go="home">完成</button></div>
         <div class="tool-list" id="success-tools" hidden><div class="tool"><code>search_documents</code><p class="caption">按关键词查找文档</p></div><div class="tool"><code>read_document</code><p class="caption">读取指定文档内容</p></div><div class="tool"><code>list_spaces</code><p class="caption">列出可访问的空间</p></div></div>
         ${customFooter()}
@@ -466,7 +466,7 @@
         <div class="state-hero"><span class="state-icon bad">${icons.alert}</span><h2>密钥未通过验证</h2><p class="muted">北辰数据拒绝了访问密钥。请检查密钥是否完整、是否已过期。</p></div>
         <div class="notice bad">${icons.alert}<span>配置已保存为停用状态，未启用服务。非秘密字段仍保留。</span></div>
         <div class="button-row"><button class="button secondary" type="button" data-connect="fields">重试</button><button class="button" type="button" data-go="fields">修改密钥</button></div>
-        <details><summary>查看技术详情</summary><div><p class="caption">服务返回认证失败（401）。Mika 没有保存或显示密钥内容。</p><p class="package">MCP_AUTHENTICATION_FAILED</p></div></details>
+        <details><summary>查看技术详情</summary><div><p class="caption">服务返回认证失败（401）。PainMod 没有保存或显示密钥内容。</p><p class="package">MCP_AUTHENTICATION_FAILED</p></div></details>
         ${customFooter()}
       </div>`;
     }
@@ -482,9 +482,9 @@
         <div class="stack-sm"><h3>可用工具</h3><div class="tool"><code>search_documents</code><p class="caption">按关键词查找文档</p></div><div class="tool"><code>read_document</code><p class="caption">读取指定文档内容</p></div><div class="tool"><code>create_document</code><p class="caption">创建新文档；执行前遵循任务确认规则</p></div><button class="text-button" type="button" data-action="show-tools">查看全部 12 个工具</button></div>
         <div class="notice" id="manage-notice" hidden>${icons.info}<span>演示操作已完成，没有发起真实网络请求。</span></div>
         <div class="divider"></div>
-        <button class="button danger full" type="button" data-action="delete">从 Mika 删除</button>
-        <p class="caption">只会移除 Mika 中的配置，不会撤销云帆账号授权。</p>
-        <div class="card card-pad stack-sm" id="delete-confirm" ${state.deleteConfirm ? '' : 'hidden'}><strong>删除这个服务？</strong><p class="caption">已保存的配置和授权信息会从 Mika 移除。</p><div class="button-row"><button class="button secondary" type="button" data-action="cancel-delete">取消</button><button class="button danger" type="button" data-go="home-empty">确认删除</button></div></div>
+        <button class="button danger full" type="button" data-action="delete">从 PainMod 删除</button>
+        <p class="caption">只会移除 PainMod 中的配置，不会撤销云帆账号授权。</p>
+        <div class="card card-pad stack-sm" id="delete-confirm" ${state.deleteConfirm ? '' : 'hidden'}><strong>删除这个服务？</strong><p class="caption">已保存的配置和授权信息会从 PainMod 移除。</p><div class="button-row"><button class="button secondary" type="button" data-action="cancel-delete">取消</button><button class="button danger" type="button" data-go="home-empty">确认删除</button></div></div>
       </div>`;
     }
     function customPage() {

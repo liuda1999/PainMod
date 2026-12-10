@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 
 <div align="center">
 
@@ -67,7 +67,7 @@ Basta con decirlo. Todo lo de abajo son grabaciones de pantalla o capturas reale
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="La pestaña de contestar de las llamadas con IA: la respuesta automática está en espera, con ajustes de a quién contestar, cuánto esperar, a quién contestas siempre tú, el saludo y las instrucciones para la IA" /><br/><b>Contesta llamadas por ti y llama para resolver cosas</b><br/><sub>Al colgar recibes un resumen y las tareas pendientes</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Al preguntarle qué apps se usaron más en los últimos 7 días, PainMod lee directamente las estadísticas de uso del móvil y las ordena en segundos" /><br/><b>«¿Qué apps he usado más en los últimos 7 días?»</b><br/><sub>Sin abrir ninguna app, ordenadas en segundos</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Dices «cada mañana a las 8, revisa los issues nuevos de wangzan101/Mika en GitHub, quédate con los bugs y ordénalos»; Mika acuerda contigo el criterio de orden y confirma una tarea programada que se ejecuta cada día a las 08:00" /><br/><b>«Cada día a las 8, revisa los issues nuevos y ordena los bugs»</b><br/><sub>Crea una tarea programada que se ejecuta puntual</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Dices «cada mañana a las 8, revisa los issues nuevos de wangzan101/Mika en GitHub, quédate con los bugs y ordénalos»; PainMod acuerda contigo el criterio de orden y confirma una tarea programada que se ejecuta cada día a las 08:00" /><br/><b>«Cada día a las 8, revisa los issues nuevos y ordena los bugs»</b><br/><sub>Crea una tarea programada que se ejecuta puntual</sub></td>
 </tr>
 </table>
 
@@ -86,7 +86,7 @@ También puedes decir:
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="En WeChat le envías a Mika «mira cuántas estrellas tiene wangzan101/Mika en GitHub y mándame una captura»; Mika lo comprueba en segundo plano y devuelve el texto y la captura a WeChat" /><br/><b>¿Fuera de casa? Envía una frase por WeChat</b><br/><sub>Los resultados vuelven a WeChat; Feishu también funciona</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="En WeChat le envías a PainMod «mira cuántas estrellas tiene wangzan101/Mika en GitHub y mándame una captura»; PainMod lo comprueba en segundo plano y devuelve el texto y la captura a WeChat" /><br/><b>¿Fuera de casa? Envía una frase por WeChat</b><br/><sub>Los resultados vuelven a WeChat; Feishu también funciona</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="A la izquierda, Claude en un ordenador encarga una tarea con una frase; a la derecha, PainMod en el móvil abre un gráfico de ventas de SUV en su pantalla en segundo plano, y el resultado vuelve al ordenador" /><br/><b>Los agentes de IA de tu ordenador pueden encargarle tareas</b><br/><sub>Una frase en Claude Code o Codex y se hace en el móvil (<a href="../computer.en.md">usar PainMod desde un ordenador</a>)</sub></td>
 </tr>
 </table>
@@ -106,7 +106,7 @@ También puedes decir:
 Después, prueba a decirle: «Pon alarmas mañana a las 9:40 y a las 10:00».
 
 > 💡 ¿Tienes un ordenador a mano? Envía esta frase al agente de IA de tu ordenador y lo instalará todo por ti:<br/>
-> `Sigue los pasos de https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md para instalar Mika en el móvil Android conectado por USB.`
+> `Sigue los pasos de https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md para instalar PainMod en el móvil Android conectado por USB.`
 
 ## Y más
 
@@ -178,7 +178,7 @@ El chat, la web y los archivos funcionan desde Android 10; manejar apps requiere
 
 **¿La app está en español?** Sí. La interfaz está en español, inglés, árabe, persa, chino simplificado, chino tradicional, japonés, coreano, portugués, ruso, indonesio, turco y vietnamita, sigue el idioma del sistema y se puede cambiar en Ajustes › Idioma y apariencia. El conocimiento integrado sobre apps y sitios web está escrito en chino, pero eso no te limita: el modelo lo entiende sin problema y puedes hablarle a PainMod en español.
 
-**¿De dónde vienen las actualizaciones?** Solo de los [Releases](https://github.com/wangzan101/Mika/releases) de este repositorio; también puedes actualizar desde la app en Acerca de Mika › Buscar actualizaciones.
+**¿De dónde vienen las actualizaciones?** Solo de los [Releases](https://github.com/wangzan101/Mika/releases) de este repositorio; también puedes actualizar desde la app en Acerca de PainMod › Buscar actualizaciones.
 
 Hay más respuestas en las [preguntas frecuentes](../faq.en.md).
 
@@ -209,7 +209,7 @@ flowchart LR
 - **Documentación**: toda la documentación y un orden de lectura sugerido están en el [índice de documentación](../README.en.md)
 - **Comunidad**: únete al [chat de grupo en X](https://x.com/i/chat/group_join/g2116926829198246025/48B52j5svL); para escribir al autor por WeChat, escanea el código QR de la app en Acerca de PainMod › Contactar con el autor (menciona «PainMod» en la solicitud)
 - **Sigue al autor**: X [@wangzan101](https://x.com/wangzan101)
-- **Informa de un problema**: [abre un issue](https://github.com/wangzan101/Mika/issues/new/choose); en la app, Acerca de Mika › Enviar comentarios permite adjuntar información de diagnóstico
+- **Informa de un problema**: [abre un issue](https://github.com/wangzan101/Mika/issues/new/choose); en la app, Acerca de PainMod › Enviar comentarios permite adjuntar información de diagnóstico
 - **Contribuye**: lo más fácil para empezar es añadir conocimiento de uso para una app o un sitio web (texto plano, sin programar); las contribuciones de código también son bienvenidas, consulta la [guía de contribución](../../.github/CONTRIBUTING.md)
 
 <p align="center">⭐ Si PainMod te ahorra tiempo, dale una estrella: ayuda a que más gente lo encuentre.</p>

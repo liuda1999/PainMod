@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 
 <div align="center">
 
@@ -63,7 +63,7 @@
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="AI 接打电话的接听页：自动接听来电待命中，可设接听范围、接听等待、始终由本人接听、开场白和给 AI 的交代" /><br/><b>来电它替你接，要办的事它替你打</b><br/><sub>挂断后给你摘要和待办</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="问「最近 7 天我刷得最多的是哪几个 App」，PainMod 直接读手机的使用时长，几秒出排行" /><br/><b>「最近 7 天我刷得最多的是哪几个 App？」</b><br/><sub>不开 App，几秒出排行</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="说「每天早上 8 点看看 GitHub 上 wangzan101/Mika 新开的 issue，挑出 bug 排个序发我」，Mika 定好排序规则，确认定时任务每天 08:00 运行" /><br/><b>「每天 8 点看看新开的 issue，挑出 bug 排个序」</b><br/><sub>建好定时任务，到点自己办</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="说「每天早上 8 点看看 GitHub 上 wangzan101/Mika 新开的 issue，挑出 bug 排个序发我」，PainMod 定好排序规则，确认定时任务每天 08:00 运行" /><br/><b>「每天 8 点看看新开的 issue，挑出 bug 排个序」</b><br/><sub>建好定时任务，到点自己办</sub></td>
 </tr>
 </table>
 
@@ -82,7 +82,7 @@
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="在微信里给 Mika 发「看看 GitHub 上 wangzan101/Mika 这个仓库现在多少 star，截图发我」，Mika 在后台查完，文字和截图发回微信" /><br/><b>人在外面，微信里发一句</b><br/><sub>结果发回微信；飞书也一样</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="在微信里给 PainMod 发「看看 GitHub 上 wangzan101/Mika 这个仓库现在多少 star，截图发我」，PainMod 在后台查完，文字和截图发回微信" /><br/><b>人在外面，微信里发一句</b><br/><sub>结果发回微信；飞书也一样</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="左边电脑上的 Claude 一句话派活，右边手机上 PainMod 在后台屏打开汽车之家查 SUV 销量榜，结果回到电脑" /><br/><b>电脑上的 AI 助手也能派活</b><br/><sub>Claude Code、Codex 一句话，手机上就办起来（<a href="../computer.md">从电脑使用 PainMod</a>）</sub></td>
 </tr>
 </table>
@@ -102,7 +102,7 @@
 然后试试说：「帮我订明早 9:40 和 10:00 的闹钟」。
 
 > 💡 手边有电脑？把下面这句话发给电脑上的 AI 助手，它会替你装好：<br/>
-> `请按 https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.md 的步骤，帮我把 Mika 安装到通过 USB 连着的安卓手机上。`
+> `请按 https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.md 的步骤，帮我把 PainMod 安装到通过 USB 连着的安卓手机上。`
 
 ## 还有这些
 

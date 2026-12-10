@@ -365,7 +365,7 @@ function screenStt() {
 function screenTts() {
   const vs = V(state.tts.v).voices;
   return `
-    <p class="lead">把文字读出来。朗读回答和通话里 Mika 的声音都用它。</p>
+    <p class="lead">把文字读出来。朗读回答和通话里 PainMod 的声音都用它。</p>
     <div class="label">正在用</div>
     ${nowCard('tts', 'speaker', '试听')}
     <div class="card" style="margin-top:10px">
@@ -406,7 +406,7 @@ function screenTalk() {
     <div class="label">对话节奏</div>
     <div class="card">
       ${row({ title: '对方说完的判断', sub: `静音 ${state.silence.toFixed(1)} 秒没有新字就算说完`, right: `<input class="slider" style="width:120px" type="range" min="0.6" max="4" step="0.1" value="${state.silence}" oninput="state.silence=+this.value;this.closest('.row').querySelector('.s').textContent='静音 '+(+this.value).toFixed(1)+' 秒没有新字就算说完'">` })}
-      ${row({ title: '对方开口就停下', sub: 'Mika 说话时对方说了话，就停下来听', right: sw(state.bargeIn, 'state.bargeIn=!state.bargeIn') })}
+      ${row({ title: '对方开口就停下', sub: 'PainMod 说话时对方说了话，就停下来听', right: sw(state.bargeIn, 'state.bargeIn=!state.bargeIn') })}
     </div>` : `
     <div class="label">实时语音模型</div>
     <div class="card">${row({ icon: 'bolt', title: '实时模型', sub: selName('rt'), right: chev, tap: "go('rt')" })}</div>
@@ -579,7 +579,7 @@ function phoneOut() {
     <button class="btn ghost" onclick="toast('正在听你说…说完自动填进上面')">${ICON.mic.replace('<svg', '<svg width="16" height="16" style="vertical-align:-3px;margin-right:6px"')}用说的交代任务</button>
     <button class="btn primary" onclick="go('phoneLive')">核对并拨打</button>
     <div style="display:flex;justify-content:center;margin-top:8px"><button class="mini" style="background:none">锁屏后再拨</button></div>
-    <div class="foot">「用说的交代任务」也走 听 → 想：你说，Mika 听完整理成上面这张任务单，你核对后再拨。</div>`;
+    <div class="foot">「用说的交代任务」也走 听 → 想：你说，PainMod 听完整理成上面这张任务单，你核对后再拨。</div>`;
 }
 
 const RECS = [
@@ -607,7 +607,7 @@ function screenPhoneRecord() {
     <div class="label">通话原文</div>
     <div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.8">
       <div style="color:var(--ink2)">对方：喂，你好，你有个快递……</div>
-      <div>Mika：你好，我是机主的助理，请问包裹可以放哪里？</div>
+      <div>PainMod：你好，我是机主的助理，请问包裹可以放哪里？</div>
       <div style="color:var(--ink2)">对方：我放门卫了啊。</div></div>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="margin:0">标为已处理</button><button class="btn ghost" style="margin:0">回拨并交代</button></div>`;
 }
@@ -622,15 +622,15 @@ function screenPhoneLive() {
         `<span class="tag ${i === 0 ? 'good' : ''}" style="font-size:12px;padding:3px 10px">${s}${i === 0 ? ' · 对方在说' : ''}</span>`).join('')}</div>
     </div>
     <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.8">
-      <div>Mika：你好，我是机主的助理，他现在不方便接听。</div>
+      <div>PainMod：你好，我是机主的助理，他现在不方便接听。</div>
       <div style="color:var(--ink2)">对方：哦，我是送快递的，你家有人吗</div>
-      <div>Mika：家里暂时没人，可以放门卫吗？</div>
+      <div>PainMod：家里暂时没人，可以放门卫吗？</div>
       <div style="color:var(--ink3)">对方：可以可以，那我……</div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
       <button class="btn ghost" style="margin:0">我来接</button><button class="btn ghost" style="margin:0">按键</button>
       <button class="btn" style="margin:0;background:var(--bad);color:#fff">挂断</button></div>
-    <div class="foot">顶上三格显示 Mika 现在在听、在想还是在说。对方静音 ${state.silence.toFixed(1)} 秒没新字，「听」才转到「想」。</div>`;
+    <div class="foot">顶上三格显示 PainMod 现在在听、在想还是在说。对方静音 ${state.silence.toFixed(1)} 秒没新字，「听」才转到「想」。</div>`;
 }
 
 function screenPhoneSetup() {
@@ -649,9 +649,9 @@ function screenPhoneSetup() {
 
 function screenCallAudio() {
   return `
-    <p class="lead">Mika 在电话里怎么听、怎么说。手机不一样，选这台能用的方式。</p>
+    <p class="lead">PainMod 在电话里怎么听、怎么说。手机不一样，选这台能用的方式。</p>
     <div class="card">
-      ${[['auto', '自动', '按系统能力自动选，选不出来就用转接'], ['direct', '直连', '直接播放和录制通话声音，大多数手机可用'], ['redirect', '转接', '经扬声器和麦克风转一道，对方听不到 Mika 时试这个']].map(([k, t, s]) =>
+      ${[['auto', '自动', '按系统能力自动选，选不出来就用转接'], ['direct', '直连', '直接播放和录制通话声音，大多数手机可用'], ['redirect', '转接', '经扬声器和麦克风转一道，对方听不到 PainMod 时试这个']].map(([k, t, s]) =>
         `<div class="row tap" onclick="state.audioMode='${k}';state.ready.audio=false;render()"><div class="radio ${state.audioMode === k ? 'on' : ''}"></div><div class="txt"><div class="t">${t}</div><div class="s">${s}</div></div></div>`).join('')}
     </div>
     <button class="btn primary" onclick="state.ready.audio=true;toast('已记录：两边都听得见');back()">打完测试电话，两边都听得见</button>
@@ -676,7 +676,7 @@ function screenPhoneTalk() {
   return `
     <div class="label">开场白</div>
     <div class="card"><div class="field"><input value="${state.greeting}" oninput="state.greeting=this.value" placeholder="留空 · 等对方先开口"></div></div>
-    <div class="foot">接起来先说这句；打出去时 Mika 按任务单自己开口。</div>
+    <div class="foot">接起来先说这句；打出去时 PainMod 按任务单自己开口。</div>
     <div class="label">接听交代</div>
     <div class="card">
       ${row({ title: '快递外卖', sub: '问清放哪、要不要回电；不代授权', right: '<span class="pill ok">长期</span>' })}
@@ -785,7 +785,7 @@ const NOTES = {
     <tr><td>声音</td><td>只能实时语音，要单独配火山</td><td>默认跟随语音设置的听和说</td></tr>
     <tr><td>开场白、时长</td><td>设置里「通话配置」弹窗</td><td>开场白放进接电话；时长放进「接起来怎么说」</td></tr></table></div>`,
   phoneLive: `<div class="note"><h3>⑫ 通话中</h3><ul>
-    <li>顶上「听 / 想 / 说」三格亮哪格，就是 Mika 现在在干什么，等的时候不会以为卡住了。</li>
+    <li>顶上「听 / 想 / 说」三格亮哪格，就是 PainMod 现在在干什么，等的时候不会以为卡住了。</li>
     <li>按钮还是「我来接 / 按键 / 挂断」。</li></ul></div>`,
   phoneSetup: `<div class="note"><h3>⑬ 准备清单</h3><ul>
     <li>听和说、电话权限和通知、音频助手、实测一通电话、后台待命，一页按顺序列完，每项旁边就是去做的按钮。</li>

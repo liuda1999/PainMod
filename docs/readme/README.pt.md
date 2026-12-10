@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="PainMod" width="88" />
@@ -66,7 +66,7 @@ Ele usa apps, navega na web, executa código, cria imagens e vídeos, atende e f
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="A aba de atendimento das chamadas com IA: o atendimento automático está em espera, com configurações de quem atender, quanto tempo esperar, quem você sempre atende pessoalmente, a saudação e as instruções para a IA" /><br/><b>Atende ligações por você e liga para resolver coisas</b><br/><sub>Ao desligar, você recebe um resumo e as pendências</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Perguntado quais apps foram mais usados nos últimos 7 dias, o PainMod lê direto as estatísticas de uso do celular e monta o ranking em segundos" /><br/><b>"Quais apps eu mais usei nos últimos 7 dias?"</b><br/><sub>Sem abrir nenhum app, ranking em segundos</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Diga &quot;todo dia às 8 da manhã, veja as issues novas de wangzan101/Mika no GitHub, separe os bugs e ordene por prioridade&quot;; o Mika combina as regras de ordenação e confirma uma tarefa agendada que roda todo dia às 08:00" /><br/><b>"Todo dia às 8, veja as issues novas e ordene os bugs"</b><br/><sub>Cria uma tarefa agendada que roda no horário</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Diga &quot;todo dia às 8 da manhã, veja as issues novas de wangzan101/Mika no GitHub, separe os bugs e ordene por prioridade&quot;; o PainMod combina as regras de ordenação e confirma uma tarefa agendada que roda todo dia às 08:00" /><br/><b>"Todo dia às 8, veja as issues novas e ordene os bugs"</b><br/><sub>Cria uma tarefa agendada que roda no horário</sub></td>
 </tr>
 </table>
 
@@ -85,7 +85,7 @@ Você também pode dizer:
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="No WeChat, mande para o Mika &quot;veja quantas estrelas wangzan101/Mika tem no GitHub e me mande uma captura de tela&quot;; o Mika verifica em segundo plano e devolve o texto e a captura no WeChat" /><br/><b>Na rua? Mande uma frase pelo WeChat</b><br/><sub>Os resultados voltam no WeChat; o Feishu também funciona</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="No WeChat, mande para o PainMod &quot;veja quantas estrelas wangzan101/Mika tem no GitHub e me mande uma captura de tela&quot;; o PainMod verifica em segundo plano e devolve o texto e a captura no WeChat" /><br/><b>Na rua? Mande uma frase pelo WeChat</b><br/><sub>Os resultados voltam no WeChat; o Feishu também funciona</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="À esquerda, o Claude no computador passa uma tarefa em uma frase; à direita, o PainMod no celular abre um gráfico de vendas de SUVs na tela em segundo plano, e o resultado volta para o computador" /><br/><b>Agentes de IA no seu computador podem passar tarefas para ele</b><br/><sub>Uma frase no Claude Code ou no Codex e a tarefa é feita no celular (<a href="../computer.en.md">usar o PainMod a partir do computador</a>)</sub></td>
 </tr>
 </table>
@@ -105,7 +105,7 @@ Você também pode dizer:
 Depois, experimente dizer: "Coloque alarmes para 9:40 e 10:00 amanhã de manhã".
 
 > 💡 Tem um computador por perto? Mande isto para o agente de IA dele, e ele configura tudo para você:<br/>
-> `Siga https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md para instalar o Mika no celular Android conectado por USB.`
+> `Siga https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md para instalar o PainMod no celular Android conectado por USB.`
 
 ## E tem mais
 
@@ -177,7 +177,7 @@ Chat, web e arquivos funcionam a partir do Android 10; usar apps exige Android 1
 
 **O app está em português?** Sim. A interface vem em português, inglês, árabe, persa, chinês simplificado, chinês tradicional, japonês, coreano, espanhol, russo, indonésio, turco e vietnamita, acompanha o idioma do sistema e pode ser trocada em Configurações › Idioma e aparência. O conhecimento embutido sobre apps e sites está escrito em chinês, mas isso não limita você: o modelo entende tudo, e você pode falar com o PainMod em português.
 
-**De onde vêm as atualizações?** Apenas das [Releases](https://github.com/wangzan101/Mika/releases) deste repositório; você também pode atualizar pelo app em Sobre o Mika › Verificar atualizações.
+**De onde vêm as atualizações?** Apenas das [Releases](https://github.com/wangzan101/Mika/releases) deste repositório; você também pode atualizar pelo app em Sobre o PainMod › Verificar atualizações.
 
 Mais respostas no [FAQ](../faq.en.md).
 
@@ -207,7 +207,7 @@ flowchart LR
 - **Documentação**: todos os documentos e uma ordem de leitura sugerida estão no [índice da documentação](../README.en.md)
 - **Comunidade**: entre no [chat em grupo no X](https://x.com/i/chat/group_join/g2116926829198246025/48B52j5svL); para falar com o autor pelo WeChat, escaneie o QR code no app em Sobre o PainMod › Falar com o autor (mencione o PainMod no pedido)
 - **Siga o autor**: X [@wangzan101](https://x.com/wangzan101)
-- **Relate um problema**: [abra uma issue](https://github.com/wangzan101/Mika/issues/new/choose); no app, Sobre o Mika › Enviar feedback pode anexar diagnósticos
+- **Relate um problema**: [abra uma issue](https://github.com/wangzan101/Mika/issues/new/choose); no app, Sobre o PainMod › Enviar feedback pode anexar diagnósticos
 - **Contribua**: o jeito mais fácil de começar é adicionar conhecimento de uso para um app ou site (texto simples, sem código); contribuições de código também são bem-vindas, veja o [guia de contribuição](../../.github/CONTRIBUTING.md)
 
 <p align="center">⭐ Se o PainMod economiza seu tempo, dê uma estrela — isso ajuda mais gente a encontrá-lo.</p>

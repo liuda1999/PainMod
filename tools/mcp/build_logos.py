@@ -89,7 +89,7 @@ DARK_MARK = "1A1A1A"
 
 
 def _fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "mika-build-logos"})
+    req = urllib.request.Request(url, headers={"User-Agent": "painmod-build-logos"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
 

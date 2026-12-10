@@ -242,7 +242,7 @@ const SCREENS = {
   call: { title: 'AI 接打电话', tab: '⑨ 电话设置' },
   callVoicePick: { title: '电话用的语音', tab: '⑩ 电话语音' },
   callAudio: { title: '手机通话音频', tab: '⑪ 通话音频' },
-  callTask: { title: '让 Mika 打个电话', tab: '⑫ 单次拨打' },
+  callTask: { title: '让 PainMod 打个电话', tab: '⑫ 单次拨打' },
 };
 let current = 'home';
 const navStack = [];
@@ -293,7 +293,7 @@ function probe(kind, id) {
     el.textContent = '正在听，请说一句…';
     setTimeout(() => { el.className = 'probe show ok'; el.textContent = '✓ 识别到「明天早上八点提醒我开会」· 首字 0.6 秒'; }, 1300);
   } else if (kind === 'tts') {
-    el.textContent = '▶ 正在播放「你好，我是 Mika。」';
+    el.textContent = '▶ 正在播放「你好，我是 PainMod。」';
     setTimeout(() => { el.className = 'probe show ok'; el.textContent = '✓ 播放正常 · 首声 0.4 秒'; }, 1300);
   } else {
     el.textContent = '正在连接…';
@@ -472,7 +472,7 @@ function screenCall() {
   const rt = callRtId();
   const audioSub = { auto: '自动选择', direct: '直连电话音频', redirect: '重定向电话音频' }[state.audioMode];
   return `
-    <p class="lead">Mika 替你接听或拨出电话。这一页只管电话自己的事；模型和账号用「语音」里配好的。</p>
+    <p class="lead">PainMod 替你接听或拨出电话。这一页只管电话自己的事；模型和账号用「语音」里配好的。</p>
     <div class="card">
       ${row({ icon: 'phone', title: '启用 AI 接打电话', right: '<div class="switch on"></div>' })}
     </div>
@@ -482,14 +482,14 @@ function screenCall() {
     </div>
     <div class="label">电话里说什么</div>
     <div class="card">
-      ${row({ title: '开场白', sub: '您好，我是机主的助理 Mika，请问有什么事？', right: chev })}
+      ${row({ title: '开场白', sub: '您好，我是机主的助理 PainMod，请问有什么事？', right: chev })}
       ${row({ title: '接听时的默认说明', sub: '问清来意，记下要点，不替机主做决定', right: chev })}
       ${row({ title: '单通最长时长', right: '<select class="sel"><option>3 分钟</option><option>5 分钟</option><option>10 分钟</option><option>不限</option></select>' })}
     </div>
     <div class="label">这台手机</div>
     <div class="card">
       ${row({ icon: 'phoneDevice', title: '手机通话音频', sub: audioSub + ' · ' + (state.audioVerified ? '双向声音已实测 ✓' : '还没实测双向声音'), right: (state.audioVerified ? '<span class="pill ok">已实测</span>' : '<span class="pill warn">待实测</span>') + chev, tap: "go('callAudio')" })}
-      ${row({ title: '自动接听', sub: state.audioVerified ? '来电时 Mika 先接' : '先完成一次双向声音实测才能开', right: `<div class="switch ${state.autoAnswer ? 'on' : ''}" style="${state.audioVerified ? '' : 'opacity:.4'}" onclick="if(!state.audioVerified){toast('先实测一次双向声音');go('callAudio')}else{state.autoAnswer=!state.autoAnswer;render()}"></div>` })}
+      ${row({ title: '自动接听', sub: state.audioVerified ? '来电时 PainMod 先接' : '先完成一次双向声音实测才能开', right: `<div class="switch ${state.autoAnswer ? 'on' : ''}" style="${state.audioVerified ? '' : 'opacity:.4'}" onclick="if(!state.audioVerified){toast('先实测一次双向声音');go('callAudio')}else{state.autoAnswer=!state.autoAnswer;render()}"></div>` })}
       ${row({ title: '默认 SIM 卡', sub: '每次询问', right: chev })}
       ${row({ title: '后台待命与通知', right: chev })}
     </div>
@@ -498,14 +498,14 @@ function screenCall() {
       ${row({ title: '通话摘要', sub: '挂断后用主模型整理要点（会把转写文字发给模型）', right: `<div class="switch ${state.summary ? 'on' : ''}" onclick="state.summary=!state.summary;render()"></div>` })}
       ${row({ title: '通话记录', right: chev })}
     </div>
-    <button class="btn ghost" onclick="go('callTask')">试试：让 Mika 打个电话</button>`;
+    <button class="btn ghost" onclick="go('callTask')">试试：让 PainMod 打个电话</button>`;
 }
 function screenCallVoicePick() {
   const opts = rtOptions();
   const followName = state.rt ? `${nameOf(opts, state.rt)} · ${state.rtVoice}` : '语音通话还没选模型';
   const sel = state.callRt || (opts[0] && opts[0].id);
   return `
-    <p class="lead">电话里 Mika 用的实时语音。默认和应用里的语音通话一样，想让电话里换个更正式的声音时再单独指定。</p>
+    <p class="lead">电话里 PainMod 用的实时语音。默认和应用里的语音通话一样，想让电话里换个更正式的声音时再单独指定。</p>
     <div class="card">
       <div class="row tap" onclick="state.callFollow=true;render()"><div class="radio ${state.callFollow ? 'on' : ''}"></div>
         <div class="txt"><div class="t">跟随「语音通话」</div><div class="s">${followName}</div></div>
@@ -525,7 +525,7 @@ function screenCallAudio() {
   const m = (id, t, sub) => `<div class="row tap" onclick="state.audioMode='${id}';state.audioVerified=false;state.autoAnswer=false;render()">
     <div class="radio ${state.audioMode === id ? 'on' : ''}"></div><div class="txt"><div class="t">${t}</div><div class="s">${sub}</div></div></div>`;
   return `
-    <p class="lead">这一项和选哪个模型无关，是这台手机能不能把电话里的声音交给 Mika、再把 Mika 的声音送进电话。</p>
+    <p class="lead">这一项和选哪个模型无关，是这台手机能不能把电话里的声音交给 PainMod、再把 PainMod 的声音送进电话。</p>
     <div class="label">音频通道</div>
     <div class="card">
       ${m('auto', '自动选择（推荐）', '按这台手机的系统能力检测，选能用的那种')}
@@ -535,7 +535,7 @@ function screenCallAudio() {
     <div class="label">双向声音实测</div>
     <div class="card">
       <div class="result"><div class="mark ${state.audioVerified ? 'ok' : ''}" style="${state.audioVerified ? '' : 'background:var(--warn-soft);color:var(--warn)'}">${state.audioVerified ? '✓' : '!'}</div>
-        <div class="txt"><div class="t">${state.audioVerified ? '对方能听到 Mika，Mika 能听到对方' : '还没实测'}</div>
+        <div class="txt"><div class="t">${state.audioVerified ? '对方能听到 PainMod，PainMod 能听到对方' : '还没实测'}</div>
         <div class="s">打一通真实电话（比如打给自己的另一部手机），通话结束后确认两边都听得到。</div></div></div>
       <div style="padding:0 14px 12px"><button class="mini" onclick="state.audioVerified=true;toast('原型：假设测试通话两边都听得到');render()">${state.audioVerified ? '重新实测' : '打一通测试电话'}</button></div>
     </div>
@@ -552,7 +552,7 @@ function screenCallTask() {
       ${row({ title: 'SIM 卡', sub: '卡 1', right: chev })}
       ${row({ title: '这一通的语音', right: `<select class="sel" onchange="state.taskRt=this.value;render()"><option value="follow" ${cur ? '' : 'selected'}>默认（${callRtId() ? nameOf(opts, callRtId()) + ' · ' + callVoiceName() : '未设置'}）</option>${opts.map(o => `<option value="${o.id}" ${cur === o.id ? 'selected' : ''}>${o.name}</option>`).join('')}</select>` })}
     </div>
-    <button class="btn ghost" onclick="toast('用同一个实时语音模型，先跟你口头对一遍要办的事')">先用语音跟 Mika 说一遍</button>
+    <button class="btn ghost" onclick="toast('用同一个实时语音模型，先跟你口头对一遍要办的事')">先用语音跟 PainMod 说一遍</button>
     <button class="btn primary" style="margin-top:10px" onclick="toast('原型：开始拨打')">核对后拨打</button>
     <div class="foot">临时换的语音只用于这一通，不改设置。</div>`;
 }
@@ -592,7 +592,7 @@ const NOTES = {
     <ul><li>补上现在<b>缺的选择入口</b>：目录里任何能做实时语音的模型都能在这里选。</li>
     <li>没有可用模型时，用一句话说明「为什么需要」，并直接列出能接的服务，而不是一个门禁页。</li>
     <li>应用内语音通话和 AI 接打电话<b>共用这一个选择</b>，单次拨打可以临时换。</li>
-    <li>通话里 Mika 怎么回答（同一会话、闲聊不起任务）是功能设计问题，不在这个原型里。</li></ul></div>`,
+    <li>通话里 PainMod 怎么回答（同一会话、闲聊不起任务）是功能设计问题，不在这个原型里。</li></ul></div>`,
   services: `<div class="note"><h3>⑤ 语音服务（账号）</h3>
     <ul><li>按来源分两组：<b>来自聊天账号</b>（只读、自动，标出能提供哪些语音）和<b>语音专用</b>（手机自带 + 用户接入的）。</li>
     <li>每个服务一行写清提供哪几种能力、哪部分已填。</li>
@@ -641,8 +641,8 @@ const NOTES = {
     <li>换通道 → 实测作废 → 自动接听关闭，和现在的规则一致，只是写在同一页上。</li></ul></div>`,
   callTask: `<div class="note"><h3>⑫ 单次拨打</h3>
     <ul><li>「这一通的语音」默认显示电话设置里的选择，临时换只影响这一通。</li>
-    <li>「先用语音跟 Mika 说一遍」就是现在的通话前语音口述，用的是同一个实时模型，不另配。</li>
-    <li>电话里 Mika 具体怎么说、怎么判断挂断，是功能设计，不在这个原型里。</li></ul></div>`,
+    <li>「先用语音跟 PainMod 说一遍」就是现在的通话前语音口述，用的是同一个实时模型，不另配。</li>
+    <li>电话里 PainMod 具体怎么说、怎么判断挂断，是功能设计，不在这个原型里。</li></ul></div>`,
 };
 
 function render() {

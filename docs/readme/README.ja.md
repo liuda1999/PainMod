@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 
 <div align="center">
 
@@ -67,7 +67,7 @@
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="AI 通話の応答タブ：着信の自動応答が待機中。応答する相手、応答までの待ち時間、常に自分で出る相手、最初のあいさつ、AI への指示を設定できる" /><br/><b>かかってきた電話に代わりに出て、用事の電話もかけてくれる</b><br/><sub>切ったあとに要約と ToDo</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="「この 7 日間でいちばん使ったアプリは？」と聞くと、PainMod はスマホの利用時間を直接読み取り、数秒でランキングを出す" /><br/><b>「この 7 日間でいちばん使ったアプリは？」</b><br/><sub>アプリを開かず、数秒でランキング</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="「毎朝 8 時に GitHub の wangzan101/Mika で新しく立った issue を見て、バグを選んで並べて送って」と言うと、Mika は並べ方のルールを決め、毎日 08:00 に動く定期タスクを確定する" /><br/><b>「毎日 8 時に新しい issue を見て、バグを並べて」</b><br/><sub>定期タスクを作り、時間になれば自分でこなす</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="「毎朝 8 時に GitHub の wangzan101/Mika で新しく立った issue を見て、バグを選んで並べて送って」と言うと、PainMod は並べ方のルールを決め、毎日 08:00 に動く定期タスクを確定する" /><br/><b>「毎日 8 時に新しい issue を見て、バグを並べて」</b><br/><sub>定期タスクを作り、時間になれば自分でこなす</sub></td>
 </tr>
 </table>
 
@@ -86,7 +86,7 @@
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="WeChat で Mika に「GitHub の wangzan101/Mika のスター数を見て、スクリーンショットを送って」と送ると、Mika がバックグラウンドで調べ、文章とスクリーンショットを WeChat に返す" /><br/><b>外出先から WeChat でひと言</b><br/><sub>結果は WeChat に返ってくる。Feishu でも同じ</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="WeChat で PainMod に「GitHub の wangzan101/Mika のスター数を見て、スクリーンショットを送って」と送ると、PainMod がバックグラウンドで調べ、文章とスクリーンショットを WeChat に返す" /><br/><b>外出先から WeChat でひと言</b><br/><sub>結果は WeChat に返ってくる。Feishu でも同じ</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="左はパソコン上の Claude がひと言で作業を頼む様子、右はスマホの PainMod がバックグラウンド画面で自動車アプリを開いて SUV の販売ランキングを調べ、結果がパソコンに返る様子" /><br/><b>パソコンの AI エージェントからも頼める</b><br/><sub>Claude Code や Codex でひと言いえば、スマホで作業が始まる（<a href="../computer.en.md">パソコンから PainMod を使う</a>）</sub></td>
 </tr>
 </table>
@@ -106,7 +106,7 @@
 あとは話しかけてみてください：「明日の朝 9:40 と 10:00 にアラームをセットして」。
 
 > 💡 パソコンが手元にあるなら、この一文をパソコンの AI エージェントに送れば、代わりにセットアップしてくれます：<br/>
-> `https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md の手順に従って、USB で接続している Android スマホに Mika をインストールしてください。`
+> `https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md の手順に従って、USB で接続している Android スマホに PainMod をインストールしてください。`
 
 ## ほかにも
 
@@ -178,7 +178,7 @@ API キーなしで、ChatGPT（Plus / Pro）、xAI / Grok、OpenRouter のア�
 
 **アプリは日本語に対応している？** はい。画面は日本語のほか英語、アラビア語、ペルシア語、簡体字中国語、繁体字中国語、韓国語、スペイン語、ポルトガル語、ロシア語、インドネシア語、トルコ語、ベトナム語に対応し、システムの言語に合わせて切り替わります（設定 › 言語と外観 でも変更可）。PainMod には日本語で話しかけて大丈夫です。内蔵のアプリ・サイト知識は中国語で書かれていますが、モデルは問題なく読めます。
 
-**アップデートはどこから？** このリポジトリの [Releases](https://github.com/wangzan101/Mika/releases) だけで公開しています。アプリの「Mika について › アップデートを確認」からもそのまま更新できます。
+**アップデートはどこから？** このリポジトリの [Releases](https://github.com/wangzan101/Mika/releases) だけで公開しています。アプリの「PainMod について › アップデートを確認」からもそのまま更新できます。
 
 ほかの質問と回答は [FAQ](../faq.en.md) にあります。
 
@@ -209,7 +209,7 @@ flowchart LR
 - **ドキュメント**：すべてのドキュメントとおすすめの読む順番は[ドキュメント一覧](../README.en.md)へ
 - **コミュニティ**：[X のグループチャット](https://x.com/i/chat/group_join/g2116926829198246025/48B52j5svL)に参加できます。WeChat で作者に連絡するには、アプリの「PainMod について › 作者に連絡」にある QR コードを読み取ってください（友達申請に「PainMod」と書いてください）
 - **作者をフォロー**：X [@wangzan101](https://x.com/wangzan101)
-- **問題を報告**：[Issue を作成](https://github.com/wangzan101/Mika/issues/new/choose)。アプリの「Mika について › フィードバックを送信」から診断情報を添えられます
+- **問題を報告**：[Issue を作成](https://github.com/wangzan101/Mika/issues/new/choose)。アプリの「PainMod について › フィードバックを送信」から診断情報を添えられます
 - **貢献する**：いちばん気軽なのは、アプリやサイトの使い方の知識を書き足すこと（プレーンテキストで、コードは不要）。コードでの貢献も歓迎します。[コントリビューションガイド](../../.github/CONTRIBUTING.md)をご覧ください
 
 <p align="center">⭐ PainMod が時間を節約してくれたら、Star を付けてより多くの人に見つけてもらいましょう。</p>

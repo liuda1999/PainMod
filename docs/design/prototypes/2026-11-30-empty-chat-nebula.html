@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mika 空对话 · App 星云</title>
+<title>PainMod 空对话 · App 星云</title>
 <style>
   :root {
     --bg: #ffffff; --ink: #121212; --ink2: #5c5c5c; --ink3: #9a9a9a; --fill: #f3f3f3; --hair: rgba(0,0,0,.08);
@@ -111,7 +111,7 @@
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg>
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>
     </div>
-    <div class="pillbar title">Mika</div>
+    <div class="pillbar title">PainMod</div>
     <div class="pillbar">
       <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
       <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
@@ -122,7 +122,7 @@
 
   <div class="under">
     <div class="greet" id="greet">夜深了</div>
-    <div class="value">说一句话，Mika 帮你把事办成</div>
+    <div class="value">说一句话，PainMod 帮你把事办成</div>
     <div class="link" id="link"></div>
   </div>
 
@@ -163,7 +163,7 @@ function chips(list) { return list.map(([n, t]) => `<div class="chip" data-app="
 r1.innerHTML = chips(EX1) + chips(EX1); r2.innerHTML = chips(EX2) + chips(EX2);
 
 // E:每个 App 一句示例,点星云图标就填进输入框
-const EXMAP = Object.fromEntries([...EX1, ...EX2, ['微信', '微信给妈妈发「早点睡」'], ['抖音极速版', '抖音极速版把今天的金币领了'], ['懂车帝', '懂车帝查一下这款车的落地价'], ['易车', '易车看看广州车展有什么新车'], ['360浏览器', '打开网页帮我把这张表填完'], ['汽水音乐', '汽水音乐放点适合跑步的歌'], ['flomo浮墨笔记', 'flomo 记一条：明天十点开会'], ['TikTok', 'TikTok 搜一下做饭的短视频'], ['Facebook', 'Facebook 看看朋友最近发了什么'], ['Discord', 'Discord 看一下群里有没有人@我'], ['WA Business', 'WhatsApp 给客户回一句「已发货」'], ['Uber Eats', 'Uber Eats 点一份披萨'], ['Netflix', 'Netflix 接着放我昨天看的那集'], ['LinkedIn', 'LinkedIn 看看谁看过我的主页'], ['Lyft', 'Lyft 叫一辆车去机场'], ['GitHub', '打开 Mika 的 GitHub 页面，点个 star']].map(([n, t]) => [n, t]));
+const EXMAP = Object.fromEntries([...EX1, ...EX2, ['微信', '微信给妈妈发「早点睡」'], ['抖音极速版', '抖音极速版把今天的金币领了'], ['懂车帝', '懂车帝查一下这款车的落地价'], ['易车', '易车看看广州车展有什么新车'], ['360浏览器', '打开网页帮我把这张表填完'], ['汽水音乐', '汽水音乐放点适合跑步的歌'], ['flomo浮墨笔记', 'flomo 记一条：明天十点开会'], ['TikTok', 'TikTok 搜一下做饭的短视频'], ['Facebook', 'Facebook 看看朋友最近发了什么'], ['Discord', 'Discord 看一下群里有没有人@我'], ['WA Business', 'WhatsApp 给客户回一句「已发货」'], ['Uber Eats', 'Uber Eats 点一份披萨'], ['Netflix', 'Netflix 接着放我昨天看的那集'], ['LinkedIn', 'LinkedIn 看看谁看过我的主页'], ['Lyft', 'Lyft 叫一辆车去机场'], ['GitHub', '打开 PainMod 的 GitHub 页面，点个 star']].map(([n, t]) => [n, t]));
 r3.innerHTML = chips([EX1[1], EX2[0], EX1[2], EX2[3], EX2[1]]);
 const ph = document.querySelector('.composer .ph'), PH = ph.innerHTML;
 function fill(t) { ph.innerHTML = t + '<span class="caret2"></span>'; ph.classList.add('filled'); }

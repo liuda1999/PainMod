@@ -312,9 +312,9 @@ function render() {
   } else {
     s.className = "screen";
     s.innerHTML = `<div class="status"><span>9:41</span><span>●●● 5G</span></div>
-      <div class="bar"><span class="ico">☰</span><span>Mika</span><span class="sp"></span><span class="ico">🎧</span></div>
+      <div class="bar"><span class="ico">☰</span><span>PainMod</span><span class="sp"></span><span class="ico">🎧</span></div>
       <div class="feed" id="f">${rows || '<div class="desk" style="color:var(--ink3)">有什么要我做的？</div>'}</div>${tray}
-      <div class="composer${active.length ? " joined" : ""}"><span class="round">＋</span><span class="in">和 Mika 说点什么</span><span class="round">🎤</span><span class="round go">↑</span></div>`;
+      <div class="composer${active.length ? " joined" : ""}"><span class="round">＋</span><span class="in">和 PainMod 说点什么</span><span class="round">🎤</span><span class="round go">↑</span></div>`;
   }
   const f = document.getElementById("f"); f.scrollTop = f.scrollHeight;
   document.getElementById("note").innerHTML = sc.note;

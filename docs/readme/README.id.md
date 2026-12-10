@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="PainMod" width="88" />
@@ -66,7 +66,7 @@ Cukup ucapkan. Semua di bawah ini adalah rekaman layar atau tangkapan layar asli
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="Tab menjawab pada panggilan AI: jawab otomatis dalam keadaan siaga, dengan pengaturan siapa yang dijawab, berapa lama menunggu, siapa yang selalu Anda jawab sendiri, salam pembuka, dan instruksi untuk AI" /><br/><b>Menjawab panggilan untuk Anda dan menelepon untuk menyelesaikan urusan</b><br/><sub>Setelah ditutup, Anda mendapat ringkasan dan daftar tindak lanjut</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Ditanya aplikasi mana yang paling sering dipakai dalam 7 hari terakhir, PainMod langsung membaca statistik penggunaan ponsel dan mengurutkannya dalam hitungan detik" /><br/><b>"Aplikasi apa yang paling sering saya pakai 7 hari terakhir?"</b><br/><sub>Tanpa membuka aplikasi apa pun, diurutkan dalam hitungan detik</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Ucapkan &quot;setiap pagi jam 8, periksa issue baru di wangzan101/Mika di GitHub, pilih yang berupa bug dan urutkan&quot;; Mika menyepakati aturan pengurutannya dan mengonfirmasi tugas terjadwal yang berjalan setiap hari pukul 08.00" /><br/><b>"Setiap hari jam 8, periksa issue baru dan urutkan bug-nya"</b><br/><sub>Membuat tugas terjadwal yang berjalan tepat waktu</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Ucapkan &quot;setiap pagi jam 8, periksa issue baru di wangzan101/Mika di GitHub, pilih yang berupa bug dan urutkan&quot;; PainMod menyepakati aturan pengurutannya dan mengonfirmasi tugas terjadwal yang berjalan setiap hari pukul 08.00" /><br/><b>"Setiap hari jam 8, periksa issue baru dan urutkan bug-nya"</b><br/><sub>Membuat tugas terjadwal yang berjalan tepat waktu</sub></td>
 </tr>
 </table>
 
@@ -85,7 +85,7 @@ Anda juga bisa mengucapkan:
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="Di WeChat, kirim ke Mika &quot;cek berapa bintang wangzan101/Mika di GitHub dan kirimi saya tangkapan layarnya&quot;; Mika memeriksanya di latar belakang lalu mengirim teks dan tangkapan layar kembali ke WeChat" /><br/><b>Sedang di luar? Kirim satu baris lewat WeChat</b><br/><sub>Hasilnya kembali ke WeChat; Feishu juga bisa</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="Di WeChat, kirim ke PainMod &quot;cek berapa bintang wangzan101/Mika di GitHub dan kirimi saya tangkapan layarnya&quot;; PainMod memeriksanya di latar belakang lalu mengirim teks dan tangkapan layar kembali ke WeChat" /><br/><b>Sedang di luar? Kirim satu baris lewat WeChat</b><br/><sub>Hasilnya kembali ke WeChat; Feishu juga bisa</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="Di kiri, Claude di komputer menyerahkan tugas dalam satu kalimat; di kanan, PainMod di ponsel membuka grafik penjualan SUV di layar latar belakangnya, dan hasilnya kembali ke komputer" /><br/><b>Agen AI di komputer Anda bisa menyerahkan tugas kepadanya</b><br/><sub>Satu kalimat di Claude Code atau Codex, dan tugasnya dikerjakan di ponsel (<a href="../computer.en.md">memakai PainMod dari komputer</a>)</sub></td>
 </tr>
 </table>
@@ -105,7 +105,7 @@ Anda juga bisa mengucapkan:
 Lalu coba ucapkan: "Pasang alarm jam 9.40 dan 10.00 besok pagi".
 
 > 💡 Ada komputer di dekat Anda? Kirim kalimat ini ke agen AI di komputer itu dan ia akan menyiapkan semuanya untuk Anda:<br/>
-> `Ikuti https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md untuk memasang Mika di ponsel Android yang tersambung lewat USB.`
+> `Ikuti https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md untuk memasang PainMod di ponsel Android yang tersambung lewat USB.`
 
 ## Dan lainnya
 
@@ -177,7 +177,7 @@ Obrolan, web, dan file berjalan mulai Android 10; mengoperasikan aplikasi butuh 
 
 **Apakah aplikasinya tersedia dalam bahasa Indonesia?** Ya. Antarmuka aplikasi tersedia dalam bahasa Indonesia, Inggris, Arab, Persia, Tionghoa Sederhana, Tionghoa Tradisional, Jepang, Korea, Spanyol, Portugis, Rusia, Turki, dan Vietnam, mengikuti bahasa sistem, dan bisa diganti di Pengaturan › Bahasa & tampilan. Pengetahuan bawaan tentang aplikasi dan situs web ditulis dalam bahasa Tionghoa, tetapi itu tidak membatasi Anda: model bisa membacanya dengan baik, dan Anda bisa berbicara dengan PainMod dalam bahasa Indonesia.
 
-**Dari mana pembaruan berasal?** Hanya dari [Releases](https://github.com/wangzan101/Mika/releases) repositori ini; Anda juga bisa memperbarui di aplikasi lewat Tentang Mika › Periksa pembaruan.
+**Dari mana pembaruan berasal?** Hanya dari [Releases](https://github.com/wangzan101/Mika/releases) repositori ini; Anda juga bisa memperbarui di aplikasi lewat Tentang PainMod › Periksa pembaruan.
 
 Jawaban lainnya ada di [FAQ](../faq.en.md).
 
@@ -207,7 +207,7 @@ flowchart LR
 - **Dokumentasi**: semua dokumen dan urutan baca yang disarankan ada di [indeks dokumentasi](../README.en.md)
 - **Komunitas**: gabung ke [obrolan grup di X](https://x.com/i/chat/group_join/g2116926829198246025/48B52j5svL); untuk menghubungi pembuatnya lewat WeChat, pindai kode QR di aplikasi pada Tentang PainMod › Hubungi pembuat (sebutkan PainMod dalam permintaan Anda)
 - **Ikuti pembuatnya**: X [@wangzan101](https://x.com/wangzan101)
-- **Laporkan masalah**: [buka issue](https://github.com/wangzan101/Mika/issues/new/choose); Tentang Mika › Kirim masukan di aplikasi bisa melampirkan data diagnostik
+- **Laporkan masalah**: [buka issue](https://github.com/wangzan101/Mika/issues/new/choose); Tentang PainMod › Kirim masukan di aplikasi bisa melampirkan data diagnostik
 - **Berkontribusi**: cara termudah untuk mulai adalah menambahkan pengetahuan penggunaan untuk sebuah aplikasi atau situs web (teks biasa, tanpa kode); kontribusi kode juga disambut, lihat [panduan kontribusi](../../.github/CONTRIBUTING.md)
 
 <p align="center">⭐ Jika PainMod menghemat waktu Anda, beri bintang — itu membantu lebih banyak orang menemukannya.</p>

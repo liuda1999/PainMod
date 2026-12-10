@@ -354,8 +354,8 @@ function sheetHtml(){
       <div class="sh"><div class="orb"></div><b>问这一屏</b><span class="x" data-close>×</span></div>
       <div class="shot"><i></i><div><b>你此刻的屏幕</b><span>某购物 · 9:41</span></div><span class="del">×</span></div>
       <div class="hints"><span>这双鞋值不值</span><span>帮我比比价</span><span>在这页帮我下单</span></div>
-      <div class="inp"><span class="ph">问点什么，或说要 Mika 做什么…</span><span class="mic">${I.mic}</span><span class="send">${I.send}</span></div>
-      <div class="lnk"><span>不写也能直接发</span><b>回到 Mika ›</b></div></div>`;
+      <div class="inp"><span class="ph">问点什么，或说要 PainMod 做什么…</span><span class="mic">${I.mic}</span><span class="send">${I.send}</span></div>
+      <div class="lnk"><span>不写也能直接发</span><b>回到 PainMod ›</b></div></div>`;
     case 'talk': return `<div class="sheet" style="top:200px">
       <div class="listen"><div class="sh" style="justify-content:center"><div class="orb"></div><b>在听…</b></div>
       <div class="wave">${Array.from({length:9},(_,i)=>`<i style="animation-delay:${(i%5)*.12}s"></i>`).join('')}</div>
@@ -363,10 +363,10 @@ function sheetHtml(){
       <div class="lbtns"><button>改一改</button><button class="y">说完了，发</button></div>
       <div class="lnk" style="justify-content:center"><span>停顿 2 秒自动发出 · 发到「订周六的票」那段对话</span></div></div></div>`;
     case 'type': return `<div class="sheet" style="top:120px">
-      <div class="sh"><div class="orb"></div><b>Mika</b><div class="seg2"><span class="on">接着「订周六的票」</span><span>新对话</span></div><span class="x" data-close>×</span></div>
+      <div class="sh"><div class="orb"></div><b>PainMod</b><div class="seg2"><span class="on">接着「订周六的票」</span><span>新对话</span></div><span class="x" data-close>×</span></div>
       <div class="thread"><div class="u">帮我订周六去杭州的高铁，上午的</div><div class="m">好的，已经订好 9:12 的 G7311，二等座，¥73。车票信息发到你短信了。</div></div>
-      <div class="inp"><span class="ph">想让 Mika 做什么？</span><span class="mic">${I.mic}</span><span class="send">${I.send}</span></div>
-      <div class="lnk"><span></span><b>回到 Mika ›</b></div></div>`;
+      <div class="inp"><span class="ph">想让 PainMod 做什么？</span><span class="mic">${I.mic}</span><span class="send">${I.send}</span></div>
+      <div class="lnk"><span></span><b>回到 PainMod ›</b></div></div>`;
     case 'fav': return `<div class="sheet" style="top:190px">
       <div class="sh"><div class="orb"></div><b>常用任务</b><span class="x" data-close>×</span></div>
       <div class="fav">${I.note}记一下这一屏<small>直接发</small></div>
@@ -384,7 +384,7 @@ function sheetHtml(){
       <div class="sh"><div class="orb"></div><b>比价 · 办好了</b><span class="x" data-close>×</span></div>
       <div class="result">这双跑步鞋三个平台里<b>这里最便宜</b>：¥128；另外两家是 ¥139 和 ¥145（含运费）。</div>
       <div class="inp"><span class="ph">接着说…</span><span class="mic">${I.mic}</span><span class="send">${I.send}</span></div>
-      <div class="lnk"><span></span><b>回到 Mika ›</b></div></div>`;
+      <div class="lnk"><span></span><b>回到 PainMod ›</b></div></div>`;
     case 'hide': return `<div class="toast">胶囊先躲开了，下一件事来了再出来<b data-undo>撤销</b></div>`;
     case 'custom': return customHtml();
   }
@@ -395,7 +395,7 @@ function urgentCard(){
     <div class="t"><i></i>要你确认付款<span class="x" style="margin-left:auto;color:var(--ink3);font-weight:400;font-size:20px" data-close>×</span></div>
     <div class="box"><div><span>App</span>某购物</div><div><span>商品</span>轻量跑步鞋 ×1</div><div><span>金额</span><b>¥128.00</b></div><div><span>地址</span>家 · 常用地址</div></div>
     <div class="lbtns"><button>不同意</button><button class="y">同意付款</button></div>
-    <div class="lnk"><span>处理完，胶囊变回入口</span><b>回到 Mika ›</b></div></div>`;
+    <div class="lnk"><span>处理完，胶囊变回入口</span><b>回到 PainMod ›</b></div></div>`;
 }
 function customHtml(){
   const row=(ic,t,s,right,pri)=>`<div class="srow"><span class="ico ${pri?'pri':''}">${ic}</span><div>${t}${s?`<span class="sub">${s}</span>`:''}</div>${right}</div>`;
@@ -416,9 +416,9 @@ function customHtml(){
     <div class="sgrp">可以换上</div>
     <div class="sbox">
       ${row(I.chat,'新对话','', '<span class="add">换上</span>')}
-      ${row(I.call,'语音通话','全屏和 Mika 说话','<span class="add">换上</span>')}
-      ${row(I.teach,'教 Mika','在这个 App 里示范一遍','<span class="add">换上</span>')}
-      ${row(I.open,'打开 Mika','', '<span class="add">换上</span>')}
+      ${row(I.call,'语音通话','全屏和 PainMod 说话','<span class="add">换上</span>')}
+      ${row(I.teach,'教 PainMod','在这个 App 里示范一遍','<span class="add">换上</span>')}
+      ${row(I.open,'打开 PainMod','', '<span class="add">换上</span>')}
       ${row(I.note,'一条常用任务','比如「记一下这一屏」，一点就发','<span class="add">选一条</span>')}
     </div>
     <div class="sgrp">手势</div>
@@ -445,10 +445,10 @@ function notes(){
     ? `<h2>A · 扇形</h2><div class="d">按钮沿弧线从胶囊飞出，字在按钮左边。5 个时是半圆，多出状态位变 6 个时弧线拉长一点。点胶囊（变成 ×）收回。</div>`
     : `<h2>B · 贴边竖排</h2><div class="d">一条玻璃竖栏从胶囊左边滑出，状态位和隐藏用细线隔开。点胶囊（变成 ×）收回。</div>`;
   const st = sub ? ({
-    screen:'先截好这一屏挂在输入框上，下面三条是按这一屏猜的说法。可以问，也可以说「在这页帮我…」让 Mika 接手。不写字直接发也行。',
+    screen:'先截好这一屏挂在输入框上，下面三条是按这一屏猜的说法。可以问，也可以说「在这页帮我…」让 PainMod 接手。不写字直接发也行。',
     talk:'点一下就开始听，不用一直按着；停顿 2 秒或点「说完了」就发。发到哪段对话写在下面。长按胶囊仍然是按住说、松开发。',
     type:'小输入框。顶上切「接着上次」还是「新对话」，默认接着最近那段。下面是那段对话的最近一来一回。',
-    fav:'就是 Mika 已有的「常用任务」。没有填写项的点了直接发，有填写项的先填再发。',
+    fav:'就是 PainMod 已有的「常用任务」。没有填写项的点了直接发，有填写项的先填再发。',
     progress:'只有在跑时才有这个入口。小画面、最近几步、停止、补一句话，和现在的任务卡片一样。',
     result:'刚办完的那件，结果停在胶囊上一段时间，期间点开最前面就是「看结果」，看过就消失。',
     hide:'胶囊滑出屏幕。下一件事（新任务、急事、结果）来了再出来；也可以撤销。全屏播放时自动隐藏另算。',
@@ -467,7 +467,7 @@ function notes(){
       <li><b>状态位</b>（有事才出现，排第一）：看进度 / 看结果</li>
       <li><b>固定 4 个</b>：问这一屏、说话、打字、常用任务（设置里能换）</li>
       <li><b>最后</b>：隐藏</li>
-      <li>急事不占位置；「打开 Mika」在各张小卡片的右下角</li></ul>
+      <li>急事不占位置；「打开 PainMod」在各张小卡片的右下角</li></ul>
     <h3>手势</h3><ul><li>点一下：出入口 · 长按：直接说话 · 双击：不再用</li></ul>
     <h3>想听你的</h3><ul class="ask">
       <li>A 和 B 哪个手感更对？</li>

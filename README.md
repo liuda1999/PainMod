@@ -63,7 +63,7 @@ Just say it. Everything below is a real screen recording or screenshot from a te
 <tr>
 <td align="center" valign="top"><img src="docs/media/readme/phone-auto-answer.webp" width="220" alt="The answer tab of AI calls: auto-answer is on standby, with settings for who to answer, how long to wait, who you always answer yourself, the greeting and instructions for the AI" /><br/><b>It answers calls for you and makes calls to get things done</b><br/><sub>You get a summary and to-dos after hang-up</sub></td>
 <td align="center" valign="top"><img src="docs/media/readme/data-app-usage.webp" width="220" alt="Asked which apps were used most in the last 7 days, PainMod reads the phone's usage stats directly and ranks them in seconds" /><br/><b>"Which apps did I use most in the last 7 days?"</b><br/><sub>No app opened, ranked in seconds</sub></td>
-<td align="center" valign="top"><img src="docs/media/readme/auto-daily-issues.webp" width="220" alt="Say &quot;every morning at 8, check new issues in wangzan101/Mika on GitHub, pick out the bugs and rank them&quot;; Mika agrees on the ranking rules and confirms a scheduled task that runs daily at 08:00" /><br/><b>"Every day at 8, check new issues and rank the bugs"</b><br/><sub>Sets up a scheduled task that runs on time</sub></td>
+<td align="center" valign="top"><img src="docs/media/readme/auto-daily-issues.webp" width="220" alt="Say &quot;every morning at 8, check new issues in wangzan101/Mika on GitHub, pick out the bugs and rank them&quot;; PainMod agrees on the ranking rules and confirms a scheduled task that runs daily at 08:00" /><br/><b>"Every day at 8, check new issues and rank the bugs"</b><br/><sub>Sets up a scheduled task that runs on time</sub></td>
 </tr>
 </table>
 
@@ -82,7 +82,7 @@ You can also say:
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="docs/media/readme/remote-wechat.webp" width="180" alt="In WeChat, send Mika &quot;check how many stars wangzan101/Mika has on GitHub and send me a screenshot&quot;; Mika checks in the background and sends the text and screenshot back to WeChat" /><br/><b>Out and about? Send one line in WeChat</b><br/><sub>Results come back to WeChat; Feishu works too</sub></td>
+<td align="center" width="26%"><img src="docs/media/readme/remote-wechat.webp" width="180" alt="In WeChat, send PainMod &quot;check how many stars wangzan101/Mika has on GitHub and send me a screenshot&quot;; PainMod checks in the background and sends the text and screenshot back to WeChat" /><br/><b>Out and about? Send one line in WeChat</b><br/><sub>Results come back to WeChat; Feishu works too</sub></td>
 <td align="center" width="74%"><img src="docs/media/readme/remote-computer.webp" width="700" alt="On the left, Claude on a computer hands off a task in one sentence; on the right, PainMod on the phone opens an SUV sales chart on its background screen, and the result goes back to the computer" /><br/><b>AI agents on your computer can hand it tasks</b><br/><sub>One sentence in Claude Code or Codex and it gets done on the phone (<a href="docs/computer.en.md">use PainMod from a computer</a>)</sub></td>
 </tr>
 </table>
@@ -102,7 +102,7 @@ You can also say:
 Then try saying: "Set alarms for 9:40 and 10:00 tomorrow morning".
 
 > 💡 Have a computer handy? Send this to the AI agent on it and it will set everything up for you:<br/>
-> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install Mika on the Android phone connected over USB.`
+> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install PainMod on the Android phone connected over USB.`
 
 ## And more
 

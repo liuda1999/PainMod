@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 
 <div dir="rtl">
 
@@ -69,7 +69,7 @@
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="زبانهٔ «پاسخ دادن» در «تماس هوش مصنوعی»: پاسخ خودکار در حالت آماده‌باش است، با تنظیماتی برای اینکه به چه کسانی پاسخ دهد، چقدر صبر کند، چه کسانی را همیشه خودتان جواب می‌دهید، متن خوشامد و دستورالعمل‌های هوش مصنوعی" /><br/><b>به‌جای شما تلفن را جواب می‌دهد و برای انجام کارها تماس می‌گیرد</b><br/><sub>بعد از قطع تماس، خلاصه و فهرست کارها به دستتان می‌رسد</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="در پاسخ به اینکه در 7 روز گذشته از کدام برنامه‌ها بیشتر استفاده شده، PainMod آمار استفادهٔ گوشی را مستقیم می‌خواند و در چند ثانیه رتبه‌بندی می‌کند" /><br/><b>«در 7 روز گذشته از کدام برنامه‌ها بیشتر استفاده کرده‌ام؟»</b><br/><sub>بدون باز کردن هیچ برنامه‌ای، رتبه‌بندی در چند ثانیه</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="بگویید «هر روز ساعت 8 صبح issueهای جدید wangzan101/Mika در GitHub را بررسی کن، باگ‌ها را جدا و رتبه‌بندی کن»؛ Mika دربارهٔ قواعد رتبه‌بندی با شما هماهنگ می‌شود و یک کار زمان‌بندی‌شده را تأیید می‌کند که هر روز ساعت 08:00 اجرا می‌شود" /><br/><b>«هر روز ساعت 8 issueهای جدید را بررسی کن و باگ‌ها را رتبه‌بندی کن»</b><br/><sub>یک کار زمان‌بندی‌شده می‌سازد که سر وقت اجرا می‌شود</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="بگویید «هر روز ساعت 8 صبح issueهای جدید wangzan101/Mika در GitHub را بررسی کن، باگ‌ها را جدا و رتبه‌بندی کن»؛ PainMod دربارهٔ قواعد رتبه‌بندی با شما هماهنگ می‌شود و یک کار زمان‌بندی‌شده را تأیید می‌کند که هر روز ساعت 08:00 اجرا می‌شود" /><br/><b>«هر روز ساعت 8 issueهای جدید را بررسی کن و باگ‌ها را رتبه‌بندی کن»</b><br/><sub>یک کار زمان‌بندی‌شده می‌سازد که سر وقت اجرا می‌شود</sub></td>
 </tr>
 </table>
 
@@ -88,7 +88,7 @@
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="در WeChat برای Mika بفرستید «ببین wangzan101/Mika در GitHub چند ستاره دارد و یک اسکرین‌شات برایم بفرست»؛ Mika در پس‌زمینه بررسی می‌کند و متن و اسکرین‌شات را به WeChat برمی‌گرداند" /><br/><b>بیرون هستید؟ یک خط در WeChat بفرستید</b><br/><sub>نتیجه به WeChat برمی‌گردد؛ Feishu هم کار می‌کند</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="در WeChat برای PainMod بفرستید «ببین wangzan101/Mika در GitHub چند ستاره دارد و یک اسکرین‌شات برایم بفرست»؛ PainMod در پس‌زمینه بررسی می‌کند و متن و اسکرین‌شات را به WeChat برمی‌گرداند" /><br/><b>بیرون هستید؟ یک خط در WeChat بفرستید</b><br/><sub>نتیجه به WeChat برمی‌گردد؛ Feishu هم کار می‌کند</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="در سمت چپ، Claude روی کامپیوتر با یک جمله کاری را واگذار می‌کند؛ در سمت راست، PainMod روی گوشی نمودار فروش SUVها را روی صفحهٔ پس‌زمینه‌اش باز می‌کند و نتیجه به کامپیوتر برمی‌گردد" /><br/><b>ایجنت‌های هوش مصنوعی روی کامپیوترتان می‌توانند کار به آن بسپارند</b><br/><sub>یک جمله در Claude Code یا Codex و کار روی گوشی انجام می‌شود (<a href="../computer.en.md">استفاده از PainMod از روی کامپیوتر</a>)</sub></td>
 </tr>
 </table>
@@ -108,7 +108,7 @@
 بعد امتحان کنید و بگویید: «برای فردا صبح ساعت 9:40 و 10:00 زنگ هشدار بگذار».
 
 > 💡 کامپیوتری دم دستتان است؟ این را برای ایجنت هوش مصنوعی روی آن بفرستید تا همه‌چیز را برایتان راه بیندازد:<br/>
-> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install Mika on the Android phone connected over USB.`
+> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install PainMod on the Android phone connected over USB.`
 
 ## و بیشتر
 

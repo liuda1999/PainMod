@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="PainMod" width="88" />
@@ -66,7 +66,7 @@ Cứ nói ra là được. Mọi thứ bên dưới đều là bản quay hoặc
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="Thẻ nghe máy của cuộc gọi AI: tự động nghe máy đang chờ, với các thiết lập nghe máy cho ai, chờ bao lâu, những ai bạn luôn tự nghe, lời chào và chỉ dẫn cho AI" /><br/><b>Nghe máy thay bạn và gọi điện để giải quyết việc</b><br/><sub>Gác máy xong bạn nhận được bản tóm tắt và việc cần làm</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Khi được hỏi ứng dụng nào được dùng nhiều nhất trong 7 ngày qua, PainMod đọc thẳng số liệu sử dụng của điện thoại và xếp hạng trong vài giây" /><br/><b>"7 ngày qua tôi dùng ứng dụng nào nhiều nhất?"</b><br/><sub>Không cần mở ứng dụng nào, xếp hạng trong vài giây</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Nói &quot;mỗi sáng lúc 8 giờ, kiểm tra issue mới của wangzan101/Mika trên GitHub, lọc ra các lỗi và xếp hạng chúng&quot;; Mika thống nhất quy tắc xếp hạng và xác nhận một tác vụ định kỳ chạy lúc 08:00 mỗi ngày" /><br/><b>"Mỗi ngày lúc 8 giờ, kiểm tra issue mới và xếp hạng các lỗi"</b><br/><sub>Tạo một tác vụ định kỳ chạy đúng giờ</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Nói &quot;mỗi sáng lúc 8 giờ, kiểm tra issue mới của wangzan101/Mika trên GitHub, lọc ra các lỗi và xếp hạng chúng&quot;; PainMod thống nhất quy tắc xếp hạng và xác nhận một tác vụ định kỳ chạy lúc 08:00 mỗi ngày" /><br/><b>"Mỗi ngày lúc 8 giờ, kiểm tra issue mới và xếp hạng các lỗi"</b><br/><sub>Tạo một tác vụ định kỳ chạy đúng giờ</sub></td>
 </tr>
 </table>
 
@@ -85,7 +85,7 @@ Bạn cũng có thể nói:
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="Trong WeChat, nhắn cho Mika &quot;xem wangzan101/Mika trên GitHub có bao nhiêu sao và gửi tôi ảnh chụp màn hình&quot;; Mika kiểm tra trong nền rồi gửi chữ và ảnh chụp màn hình về WeChat" /><br/><b>Đang ở ngoài? Gửi một dòng qua WeChat</b><br/><sub>Kết quả gửi về WeChat; Feishu cũng được</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="Trong WeChat, nhắn cho PainMod &quot;xem wangzan101/Mika trên GitHub có bao nhiêu sao và gửi tôi ảnh chụp màn hình&quot;; PainMod kiểm tra trong nền rồi gửi chữ và ảnh chụp màn hình về WeChat" /><br/><b>Đang ở ngoài? Gửi một dòng qua WeChat</b><br/><sub>Kết quả gửi về WeChat; Feishu cũng được</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="Bên trái, Claude trên máy tính giao việc bằng một câu; bên phải, PainMod trên điện thoại mở biểu đồ doanh số SUV trên màn hình nền, và kết quả quay về máy tính" /><br/><b>Các AI agent trên máy tính có thể giao việc cho nó</b><br/><sub>Một câu trong Claude Code hoặc Codex là việc được làm trên điện thoại (<a href="../computer.en.md">dùng PainMod từ máy tính</a>)</sub></td>
 </tr>
 </table>
@@ -105,7 +105,7 @@ Bạn cũng có thể nói:
 Sau đó thử nói: "Đặt báo thức lúc 9:40 và 10:00 sáng mai".
 
 > 💡 Có máy tính bên cạnh? Gửi câu này cho AI agent trên máy tính của bạn và nó sẽ cài đặt mọi thứ giúp bạn:<br/>
-> `Làm theo https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md để cài Mika lên điện thoại Android đang kết nối qua USB.`
+> `Làm theo https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md để cài PainMod lên điện thoại Android đang kết nối qua USB.`
 
 ## Còn nữa
 

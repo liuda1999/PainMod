@@ -394,7 +394,7 @@ const SC = [
   look:['空对话就是现在 app 的样子：大标题问候、一句能做什么、几张推荐卡；点卡把提示填进输入框。','右上角从“新建”铅笔换成 ⋯（里面有“新对话”）。'],
   ask:['空对话右上角的 ⋯ 还要不要（这时“新对话”没意义，只剩“通话记录”“任务”）？']},
  {g:'对话', id:'qa', n:'一问一答', d:'完整正文、标题、列表、表格', s:{feed:[...YESTERDAY, T('14:02'), U('帮我解释一下什么是番茄工作法，适合我这种老被打断的人吗？'), POMODORO]},
-  look:['回答是一整块浅灰底，左下角是小尖角，和原来的回答块一样；去掉了顶上的“Mika · 时长 · Token”和底下的朗读/复制/分享。','正文里的标题、编号、粗体、表格都照常渲染；两端对齐。','超过 5 分钟才插一行时间（“昨天 21:30”“14:02”）。'],
+  look:['回答是一整块浅灰底，左下角是小尖角，和原来的回答块一样；去掉了顶上的“PainMod · 时长 · Token”和底下的朗读/复制/分享。','正文里的标题、编号、粗体、表格都照常渲染；两端对齐。','超过 5 分钟才插一行时间（“昨天 21:30”“14:02”）。'],
   ask:['短回复（一两句）的灰块要不要收窄到文字宽度（现在短的收窄、长的占满）？']},
  {g:'对话', id:'think', n:'在想', d:'发出去，还没开始写', s:{feed:[...YESTERDAY, T('14:02'), U('写个 adb 命令，看手机当前前台是哪个 App'), {t:'think'}], mode:'busy'},
   look:['还没出字时是一个小灰块：三个点 + “在想”。','输入框右下角从发送变成停止（实心方块）。']},
@@ -416,12 +416,12 @@ const SC = [
   look:['展开后是这件事的全程：目标一行，下面每一步一个点，走过的灰点、正在做的蓝点，右边是用时。','底下两个按钮：停止、查看详细过程（进这件事的运行页，有截图和每一步的细节）。','展开时小窗让到进度条上方。'],
   ask:['展开的高度：现在最多 330，步骤多了在里面滑；要不要直接到半屏？']},
  {g:'办事', id:'pipBig', n:'虚拟屏放大', d:'点小窗变大，再点变回', s:{feed:[...YESTERDAY, ...ASK_WEATHER, ACK_WEATHER], tray:[TASK_W], pip:'run', pipBig:true, mode:'busy'},
-  look:['小窗放大到能看清内容；放大时上方出现关闭按钮（关掉只是这件事不再弹小窗，可从侧边栏“后台画面”再打开）。','画面上白圈是 Mika 正在点的地方。']},
+  look:['小窗放大到能看清内容；放大时上方出现关闭按钮（关掉只是这件事不再弹小窗，可从侧边栏“后台画面”再打开）。','画面上白圈是 PainMod 正在点的地方。']},
  {g:'办事', id:'ask', n:'要你选', d:'问题卡 + 橙色小窗', s:{feed:[...YESTERDAY, ...ASK_WEATHER, ACK_WEATHER, NEED_ASK], tray:[TASK_W_NEED], pip:'need', mode:'answer'},
   ask:['小窗会挡住问题卡的右半边（原来的设计也一样）。要不要等你处理时小窗自动缩成右下角一个橙色小圆点，点了再展开？'],
   look:['要你选的时候，对话里出现一张白卡：橙点 + “要你选”、问题、可点的选项；也可以直接打字回答。','进度条和小窗都变橙色，小窗慢慢呼吸、上面一个“等你处理”。','点一个选项试试：会回到“在办”。']},
  {g:'办事', id:'take', n:'要你接管', d:'要你本人在手机上点', s:{feed:[...YESTERDAY, ...ASK_WEATHER, ACK_WEATHER, NEED_TAKE], tray:[TASK_W_TAKE], pip:'need', mode:'answer'},
-  look:['需要你本人做的（同意条款、输密码、付款前确认），卡片写清楚为什么要你来，按钮是“去处理”和“停止这件事”。','“去处理”打开虚拟屏大图，你在里面点完，Mika 接着办。']},
+  look:['需要你本人做的（同意条款、输密码、付款前确认），卡片写清楚为什么要你来，按钮是“去处理”和“停止这件事”。','“去处理”打开虚拟屏大图，你在里面点完，PainMod 接着办。']},
  {g:'办事', id:'done', n:'办完了', d:'结果是完整正文', s:{feed:[...YESTERDAY, ...ASK_WEATHER, ACK_WEATHER, WEATHER_RESULT]},
   look:['办完后进度条和小窗都收起，结果作为一条普通回复出现，写全。','以后想回看这件事怎么办的：⋯ → 任务，或者在侧边栏的运行记录里。'],
   ask:['结果下面要不要留一个很淡的“查看过程 ›”（原来尾部那排按钮里唯一跟办事有关的）？现在按你说的全部去掉了。']},
@@ -429,7 +429,7 @@ const SC = [
    R(`<p><strong>这次没看成。</strong>天气 App 打开后一直转圈，等了三次（每次 20 秒）都没加载出来，像是网络不太好。</p><p>要不我换成上网查？或者你连上 Wi-Fi 后再叫我。</p>`),
    T('14:10'), U('再看看后天的'), R(`<p>好，我去看后天的。</p>`, {fit:true}),
    R(`<p>好，停下了。刚才走到“切换到上海”这一步，没有改动任何东西。</p>`, {fit:true})]},
-  look:['没办成也是一条普通回复：先一句结论，再说原因和你可以怎么做。','你按了停止，Mika 说一句停在哪一步、有没有动过东西。']},
+  look:['没办成也是一条普通回复：先一句结论，再说原因和你可以怎么做。','你按了停止，PainMod 说一句停在哪一步、有没有动过东西。']},
  {g:'办事', id:'two', n:'两件事一起', d:'进度条里两件', s:{feed:[...YESTERDAY, T('14:02'), U('看看明天上海会不会下雨，再看看手机还剩多少存储空间'),
    R(`<p>两件事我都去看：先看天气，存储空间接着看，看完一件告诉你一件。</p>`, {fit:true})], tray:[TASK_W, TASK_S_Q], trayOpen:true, pip:'run', mode:'busy'},
   look:['收起时只显示正在动的那件，右边“+1”表示还有一件；展开后两件都列出来，各自的状态和步骤。','排队的那件只有一行，轮到它才有步骤。'],
@@ -443,7 +443,7 @@ const SC = [
   look:['有事在办时按住说话，卡片标题变成“插话给『看明天上海的天气』”，说的话补给这件事。','进度条和小窗还在，让到语音卡上方。']},
 
  {g:'通话', id:'inCall', n:'聊天页 · 通话中', d:'顶上绿条，说的话进对话', s:{feed:[...YESTERDAY, C('语音通话 · 14:20'), U('明天上海下雨吗'), R(`<p>明天下午三点到七点有小雨，上午没事，下午出门带把伞。</p>`, {fit:true}), U('那后天呢'), R(`<p>后天转晴，20 到 25 度，挺舒服的。</p>`, {fit:true})], callBar:true},
-  look:['通话没挂、你回到聊天页时，顶上一条绿色“通话中 · 回到通话”和计时，点它回通话页。','通话里你说的、Mika 说的，和打字一样进这个对话，样子完全一样；开头一行“语音通话 · 14:20”。']},
+  look:['通话没挂、你回到聊天页时，顶上一条绿色“通话中 · 回到通话”和计时，点它回通话页。','通话里你说的、PainMod 说的，和打字一样进这个对话，样子完全一样；开头一行“语音通话 · 14:20”。']},
  {g:'通话', id:'callPage', n:'通话页', d:'只有这一通，没有 ⋯', s:{page:'call'},
   look:['通话页只放这一通：顶上“上次通话 ›”可以跳回聊天里看之前那段。','右上角不再有 ⋯（通话记录、通话设置挪到聊天页的 ⋯ 里）。','通话里派出去的事是一张卡片，在办时有“看画面”，点卡片进运行过程。','左上角 ⌄ 收起：通话不断，回到聊天页，顶上出现绿条。']},
  {g:'通话', id:'afterCall', n:'通话结束后', d:'通话行 + 接着打字', s:{feed:[...YESTERDAY, C('语音通话 · 14:20'), U('明天上海下雨吗'), R(`<p>明天下午三点到七点有小雨，上午没事，下午出门带把伞。</p>`, {fit:true}), U('那后天呢'), R(`<p>后天转晴，20 到 25 度，挺舒服的。</p>`, {fit:true}), C('通话结束 · 3:12'),
@@ -617,7 +617,7 @@ function overlayHtml(topY) {
 function callPage() {
   const bars = Array.from({length: 28}, (_, i) => { const c = 1 - Math.abs(i - 13.5) / 17.5; return `<i style="--h:${Math.round(6 + 22 * c)}px;animation-delay:${(i * 0.05).toFixed(2)}s"></i>`; }).join('');
   return `<div class="call"><div class="chdr"><button class="rb" data-act="collapse" title="收起">${ic('Chevron', 22, 'style="transform:rotate(90deg);color:var(--ink2)"')}</button>
-    <div class="cav">${ic('Spark', 22)}</div><div class="ctt"><b>和 Mika 通话中</b><div class="cst"><i></i>正在办事 · 可以接着聊</div></div></div>
+    <div class="cav">${ic('Spark', 22)}</div><div class="ctt"><b>和 PainMod 通话中</b><div class="cst"><i></i>正在办事 · 可以接着聊</div></div></div>
     <div class="chair"></div>
     <div class="cfeed">
       <div class="lcl">上次通话 · 昨天 21:40 ›</div>
@@ -650,7 +650,7 @@ function render(scrollEnd) {
       <div class="topfade" style="top:${st.callBar ? 36 : 0}px"></div>
       <div class="status${st.callBar ? ' green' : ''}"><span>14:23</span>${statusIcons()}</div>
       ${st.callBar ? `<div class="callbar" data-act="toCall">${ic('Handset', 15)}<span>通话中 · 回到通话</span><span class="ck">3:12</span></div>` : ''}
-      <div class="top" style="top:${topY}px"><button class="rb glass" title="菜单">${ic('Menu', 22)}</button><div class="tpill glass">Mika</div><button class="rb glass" data-act="menu" title="更多">${ic('More', 22)}</button></div>
+      <div class="top" style="top:${topY}px"><button class="rb glass" title="菜单">${ic('Menu', 22)}</button><div class="tpill glass">PainMod</div><button class="rb glass" data-act="menu" title="更多">${ic('More', 22)}</button></div>
       <div class="dock" id="dock">${trayHtml()}${pendHtml()}${composerHtml()}</div>
       <div id="pipslot"></div>${overlayHtml(topY)}<div class="navh"></div>`;
     ph.innerHTML = h;

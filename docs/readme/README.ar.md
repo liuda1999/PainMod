@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 998e1a483118 -->
+<!-- translated-from: README.md @ 0f3e7a6c0e46 -->
 
 <div dir="rtl">
 
@@ -69,7 +69,7 @@
 <tr>
 <td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="تبويب «الرد» في «مكالمات الذكاء الاصطناعي»: الرد التلقائي في وضع الاستعداد، مع إعدادات لمن يُرد عليه، ومدة الانتظار، ومن ترد عليهم بنفسك دائمًا، والتحية، والتعليمات الموجهة للذكاء الاصطناعي" /><br/><b>يرد على المكالمات نيابةً عنك ويجري مكالمات لإنجاز الأمور</b><br/><sub>وبعد إنهاء المكالمة تحصل على ملخص وقائمة مهام</sub></td>
 <td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="عند سؤاله عن التطبيقات الأكثر استخدامًا في آخر 7 أيام، يقرأ PainMod إحصاءات الاستخدام في الهاتف مباشرة ويرتّبها في ثوانٍ" /><br/><b>«ما التطبيقات التي استخدمتها أكثر في آخر 7 أيام؟»</b><br/><sub>دون فتح أي تطبيق، والترتيب جاهز في ثوانٍ</sub></td>
-<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="قل «كل صباح في الثامنة، تحقق من الـ issues الجديدة في wangzan101/Mika على GitHub، واستخرج الأخطاء ورتّبها»؛ يتفق Mika معك على قواعد الترتيب ويؤكد مهمة مجدولة تعمل يوميًا في الساعة 08:00" /><br/><b>«كل يوم في الثامنة، تحقق من الـ issues الجديدة ورتّب الأخطاء»</b><br/><sub>ينشئ مهمة مجدولة تعمل في موعدها</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="قل «كل صباح في الثامنة، تحقق من الـ issues الجديدة في wangzan101/Mika على GitHub، واستخرج الأخطاء ورتّبها»؛ يتفق PainMod معك على قواعد الترتيب ويؤكد مهمة مجدولة تعمل يوميًا في الساعة 08:00" /><br/><b>«كل يوم في الثامنة، تحقق من الـ issues الجديدة ورتّب الأخطاء»</b><br/><sub>ينشئ مهمة مجدولة تعمل في موعدها</sub></td>
 </tr>
 </table>
 
@@ -88,7 +88,7 @@
 
 <table>
 <tr>
-<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="في WeChat، أرسل إلى Mika «تحقق من عدد نجوم wangzan101/Mika على GitHub وأرسل لي لقطة شاشة»؛ يتحقق Mika في الخلفية ويعيد النص ولقطة الشاشة إلى WeChat" /><br/><b>خارج المنزل؟ أرسل سطرًا واحدًا في WeChat</b><br/><sub>تعود النتائج إلى WeChat؛ ويعمل Feishu أيضًا</sub></td>
+<td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="في WeChat، أرسل إلى PainMod «تحقق من عدد نجوم wangzan101/Mika على GitHub وأرسل لي لقطة شاشة»؛ يتحقق PainMod في الخلفية ويعيد النص ولقطة الشاشة إلى WeChat" /><br/><b>خارج المنزل؟ أرسل سطرًا واحدًا في WeChat</b><br/><sub>تعود النتائج إلى WeChat؛ ويعمل Feishu أيضًا</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="على اليسار، يسلّم Claude على الحاسوب مهمة بجملة واحدة؛ وعلى اليمين، يفتح PainMod على الهاتف مخطط مبيعات سيارات SUV على شاشته الخلفية، وتعود النتيجة إلى الحاسوب" /><br/><b>يمكن لوكلاء الذكاء الاصطناعي على حاسوبك أن يسلّموه المهام</b><br/><sub>جملة واحدة في Claude Code أو Codex وتُنجز المهمة على الهاتف (<a href="../computer.en.md">استخدام PainMod من الحاسوب</a>)</sub></td>
 </tr>
 </table>
@@ -108,7 +108,7 @@
 ثم جرّب أن تقول: «اضبط منبهين غدًا صباحًا على 9:40 و 10:00».
 
 > 💡 هل لديك حاسوب قريب؟ أرسل هذه الرسالة إلى وكيل الذكاء الاصطناعي عليه وسيُعدّ كل شيء نيابةً عنك:<br/>
-> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install Mika on the Android phone connected over USB.`
+> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install PainMod on the Android phone connected over USB.`
 
 ## والمزيد
 
@@ -180,7 +180,7 @@
 
 **هل التطبيق متوفر بالعربية؟** نعم. تتوفر واجهة التطبيق بالعربية والإنجليزية والفارسية والصينية المبسطة والصينية التقليدية واليابانية والكورية والإسبانية والبرتغالية والروسية والإندونيسية والتركية والفيتنامية، وتتبع لغة النظام، ويمكن تغييرها من الإعدادات › اللغة والمظهر. المعرفة المدمجة الخاصة بالتطبيقات والمواقع مكتوبة بالصينية، لكن ذلك لا يقيّدك: فالنموذج يقرؤها جيدًا، ويمكنك التحدث إلى PainMod بالعربية.
 
-**من أين تأتي التحديثات؟** من [صفحة الإصدارات (Releases)](https://github.com/wangzan101/Mika/releases) في هذا المستودع فقط؛ ويمكنك أيضًا الترقية من داخل التطبيق عبر حول Mika › التحقق من وجود تحديثات.
+**من أين تأتي التحديثات؟** من [صفحة الإصدارات (Releases)](https://github.com/wangzan101/Mika/releases) في هذا المستودع فقط؛ ويمكنك أيضًا الترقية من داخل التطبيق عبر حول PainMod › التحقق من وجود تحديثات.
 
 المزيد من الإجابات في [الأسئلة الشائعة](../faq.en.md).
 
@@ -210,7 +210,7 @@ flowchart LR
 - **التوثيق**: كل الوثائق وترتيب القراءة المقترح موجودة في [فهرس الوثائق](../README.en.md)
 - **المجتمع**: انضم إلى [مجموعة الدردشة على X](https://x.com/i/chat/group_join/g2116926829198246025/48B52j5svL)؛ وللتواصل مع المطوّر عبر WeChat، امسح رمز QR داخل التطبيق من حول PainMod › التواصل مع المطوّر (واذكر PainMod في طلبك)
 - **تابع المطوّر**: X ‏[@wangzan101](https://x.com/wangzan101)
-- **الإبلاغ عن مشكلة**: [افتح issue](https://github.com/wangzan101/Mika/issues/new/choose)؛ ويمكن لخيار حول Mika › إرسال ملاحظات في التطبيق إرفاق معلومات التشخيص
+- **الإبلاغ عن مشكلة**: [افتح issue](https://github.com/wangzan101/Mika/issues/new/choose)؛ ويمكن لخيار حول PainMod › إرسال ملاحظات في التطبيق إرفاق معلومات التشخيص
 - **المساهمة**: أسهل بداية هي إضافة معرفة باستخدام تطبيق أو موقع (نص عادي، لا حاجة إلى كتابة شيفرة)؛ والمساهمات البرمجية مرحَّب بها أيضًا، راجع [دليل المساهمة](../../.github/CONTRIBUTING.md)
 
 <p align="center">⭐ إن وفّر عليك PainMod وقتًا، فامنحه نجمة — فهذا يساعد مزيدًا من الناس على اكتشافه.</p>
