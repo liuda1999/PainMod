@@ -215,12 +215,24 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                     }
                     try {
                         overlay.speaking()
+                        // 2026-12-11 用户实测:短回复被逐句切成「有事再叫我」「好」两次播报,中间的合成间隙
+                        // 听起来像追加了一条单独回复——出队时把已排队的相邻句并成本次合成的同一 utterance
+                        // (最多再并 2 句、总长 ≤120 字);长回复的流式即时性不受影响(后到的句子下一轮合成),
+                        // 「生成完一句立刻播」的用户指令针对的是长回复的即时性,不适用于两三句的短收尾。
+                        var utterance = sentence
+                        var merged = 0
+                        while (merged < 2 && utterance.length < 120) {
+                            val next = ttsQueue.tryReceive().getOrNull() ?: break
+                            pending.decrementAndGet()
+                            merged++
+                            utterance += next
+                        }
                         // 回声过滤依据(问题 2):记录最近播报文本,收听层比对丢弃播报回声
                         synchronized(recentSpoken) {
-                            recentSpoken.append(sentence)
+                            recentSpoken.append(utterance)
                             if (recentSpoken.length > 400) recentSpoken.delete(0, recentSpoken.length - 400)
                         }
-                        speak(sentence)
+                        speak(utterance)
                         // 本句播到一半被打断:剩余段同上丢弃
                         if (bargeIn) {
                             runCatching { while (ttsQueue.tryReceive().isSuccess) { pending.decrementAndGet() } }
@@ -287,6 +299,9 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                     recordRequest = false,
                 )
             }
+            // TTS speaker 预热(2026-12-11 用户实测):懒创建把首条回复的合成启动排到播放期,
+            // 实测 26s 后才建 speaker,首句前后间隔被拉长成「两次回复」的观感;会话开始即后台预创建
+            scope.launch { runCatching { ensureSpeaker(false) } }
             overlay.listening()
             // 流式播报(2026-12-09 重构):模型每生成完一句(句末标点)立刻合成播放,不再等全文。
             // 管道与播放协程声明在 run() 顶部(见上);每轮收听前等 pending 归零(见回复完成后)。
@@ -594,9 +609,15 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             // 第 1/2 层(漏洞 1 修复,压测 2026-12-10):电平持续 <400ms 丢弃短促尖峰/环境噪声——
             // 只对整段引擎(!live,Level 由 PcmRecorder 逐块可靠发出)生效;流式引擎(系统识别等)
             // Level 事件频率不定,靠事件计数会误杀正常输入,由黑名单+partial 稳定性兜底
-            if (!session.live && liveVoiceMs < 400) {
+            // 2026-12-11 用户实测修复:电平表会早切(软语音尾音低于门限),「没事了。」(实测 350ms)
+            // 这类多字有效文本被误杀后智能体失聪——识别已产出 ≥2 个字/数字时以文本为准放行,
+            // 语气词黑名单与回声过滤仍会兜底;纯标点/单字尖峰照旧丢弃
+            if (!session.live && liveVoiceMs < 400 && !rescueShortVoice(text)) {
                 android.util.Log.d("WakeConv", "drop: voice too short (${liveVoiceMs}ms) text=${text.take(12)}")
                 return ""
+            }
+            if (!session.live && liveVoiceMs < 400) {
+                android.util.Log.i("WakeConv", "rescue: level ${liveVoiceMs}ms below gate but text is meaningful, accept")
             }
             if (isMeaningless(text)) return ""
             // 回声过滤(问题 2):识别文本含最近播报的 ≥12 字连续片段 → 播报尾音回声,丢弃
@@ -865,3 +886,10 @@ internal fun splitLongSentenceForTest(sentence: String, max: Int = MAX_SENTENCE_
 
 /** 单字汉字数字:数量指令场景保留(如"删三张")。 */
 internal val CHINESE_DIGIT_WORDS = setOf("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千", "万")
+
+/**
+ * 电平门限放行判定(2026-12-11 用户实测修复):识别文本含 ≥2 个字/数字即视为真实语音——
+ * 电平表对软语音尾音会早切(实测「没事了。」只剩 350ms),以识别结果为准;
+ * 语气词黑名单(isMeaningless)与回声过滤在此之后仍会兜底。
+ */
+internal fun rescueShortVoice(text: String): Boolean = text.count { it.isLetterOrDigit() } >= 2
