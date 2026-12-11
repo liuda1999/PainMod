@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">Мини-приложения</string>
     <string name="dev_miniapp_selftest">Самопроверка мини-приложений</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">"Сделай мне мини-приложение: "</string>
     <string name="miniapp_add_to_home">Добавить на главный экран</string>
     <string name="miniapp_shortcut_failed">Главный экран не поддерживает добавление ярлыков</string>
-    <string name="miniapp_pin_capsule">Закрепить в капсуле</string>
-    <string name="miniapp_capsule_pick">Какую ячейку капсулы заменить?</string>
-    <string name="miniapp_capsule_pinned">Закреплено в капсуле</string>
-    <string name="miniapp_capsule_already">Уже закреплено в капсуле</string>
-    <string name="miniapp_capsule_deleted">Удалённое мини-приложение</string>
     <string name="miniapp_chat_wrote">Записано в «%1$s»</string>
     <string name="miniapp_chat_undo">Отменить</string>
     <string name="miniapp_chat_undo_failed">Не удалось отменить</string>

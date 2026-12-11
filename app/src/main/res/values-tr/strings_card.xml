@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">Önce diğer devri bitirin, sonra bu</string>
+    <string name="card_hint_answer">PainMod\'yı yanıtla…</string>
+    <string name="card_hint_continue">Konuşmaya devam…</string>
+    <string name="card_approve_once">Yalnızca bu kez onayla</string>
+    <string name="card_continue_last">Son sohbeti sürdür</string>
+    <plurals name="card_queued_behind">
+        <item quantity="one">Bundan sonra %1$d daha sizi bekliyor</item>
+        <item quantity="other">Bundan sonra %1$d daha sizi bekliyor</item>
+    </plurals>
+    <string name="card_held">Beklemede</string>
+    <string name="card_handed_over">Sizdesiniz</string>
+    <string name="card_running">Çalışıyor</string>
+    <string name="card_done">Tamamlandı</string>
+    <string name="card_failed">Olmadı</string>
+    <string name="card_stopped">Durduruldu</string>
+    <string name="card_done_tap">Tamamlandı · sonucu görmek için dokunun</string>
+    <string name="card_failed_tap">Olmadı · nedenini görmek için dokunun</string>
+    <string name="card_needs_you">Size ihtiyaç duyuyor: %1$s</string>
+    <string name="card_handle_it">bir bak</string>
+    <string name="card_needs_ok">Onayınızı gerektiriyor: %1$s</string>
+    <string name="card_asks">PainMod soruyor: %1$s</string>
+    <string name="card_hold_why">Beklemede: %1$s</string>
+    <string name="card_you_handle">Sıra sizde</string>
+    <string name="card_thinking">Sonraki adımı düşünüyor</string>
+    <string name="card_run_continuing">Devam ediyor</string>
+    <string name="card_replay">Bir rota izleniyor %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="one">Aynı anda %1$d adım</item>
+        <item quantity="other">Aynı anda %1$d adım</item>
+    </plurals>
+    <string name="voice_answer_title">PainMod\'yı yanıtlama</string>
+    <string name="voice_continue_title">\“%1$s\” devam ediyor</string>
+    <string name="voice_steered">Göreve söylendi: %1$s</string>
+    <string name="voice_answered">Yanıtlandı: %1$s</string>
+    <string name="voice_sent">Gönderildi: %1$s</string>
+    <string name="voice_need_mic">PainMod\'da mikrofona izin vermek için dokunun</string>
+    <string name="voice_not_ready">Ses girişi hazır değil · dokunun</string>
+    <string name="voice_service_need_mic">Konuşma tanıma henüz kaydedemiyor · dokunun</string>
+    
+    <string name="and_more">" ve daha fazlası"</string>
+    <string name="pip_size_smaller">Daha küçük önizleme</string>
+    <string name="pip_size_larger">Daha büyük önizleme</string>
+    <string name="pip_size_reset">Önizleme boyutunu sıfırla</string>
+</resources>

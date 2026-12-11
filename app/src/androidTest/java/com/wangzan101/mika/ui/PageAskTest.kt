@@ -19,10 +19,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.browser.PageAskMode
 import com.wangzan101.mika.browser.UserBrowser
-import com.wangzan101.mika.capsule.CapsuleModel
-import com.wangzan101.mika.capsule.CapsuleRun
-import com.wangzan101.mika.capsule.ChatThread
-import com.wangzan101.mika.capsule.ThreadItem
+import com.wangzan101.mika.card.CardRuns
+import com.wangzan101.mika.card.RunSnapshot
+import com.wangzan101.mika.card.ChatThread
+import com.wangzan101.mika.card.ThreadItem
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.task.TaskGate
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -49,9 +49,8 @@ class PageAskTest {
 
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var chat: PageChat
-    private val model = CapsuleModel()
 
-    private fun card(state: TaskState) = model.cardRunOf(CapsuleRun("run-1", "conv-1", state, goal = "挑一个评价最好的", onScreen = true))
+    private fun card(state: TaskState) = CardRuns.of(RunSnapshot("run-1", "conv-1", state, goal = "挑一个评价最好的", onScreen = true))
     private val thread = ChatThread(listOf(ThreadItem.User("u0", "挑一个评价最好的"), ThreadItem.Answer("a0", "好的，我先看一下这一页。")))
 
     private fun start() {
@@ -83,7 +82,7 @@ class PageAskTest {
         compose.onNodeWithText(PageAskCopy.FROM_PAGE, substring = true).assertIsDisplayed()
         compose.onNodeWithTag("page-panel-open-chat").assertIsDisplayed()
         compose.onNodeWithText("好的，我先看一下这一页。").assertIsDisplayed()
-        compose.onNodeWithTag("capsule-stop").assertIsDisplayed()
+        compose.onNodeWithTag("card-stop").assertIsDisplayed()
 
         // 你在页面上动手:收成小卡片,顶上一条「继续」,不再亮光边
         compose.runOnIdle { chat.show("conv-1", card(TaskState.Held(TaskGate.paused(TaskGate.USER_ON_PAGE))), thread) }

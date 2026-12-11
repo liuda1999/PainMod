@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">ممکن است ورود به برخی سایت‌ها باقی مانده باشد؛ برای پاک کردن همه‌چیز از «خروج از همه» استفاده کنید.</string>
     <string name="web_challenged_note">PainMod اخیراً در این سایت با CAPTCHA یا مسدود شدن دسترسی روبه‌رو شده است. اگر این مشکل ادامه دارد، داده‌های سایت (کوکی‌ها و فضای ذخیره‌سازی وب) را پاک کنید و دوباره وارد شوید.</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">صفحهٔ دیگری نگه داشته شد</string>
     <string name="kept_reason_app_exit">PainMod بسته شد</string>
     <string name="kept_chat_sub">یک صفحهٔ وب در پس‌زمینه در حال اجراست</string>
-    <string name="kept_capsule">صفحهٔ پس‌زمینه در حال اجراست</string>
     <string name="kept_card_title">صفحهٔ پس‌زمینه</string>
     <string name="kept_card_left">%1$s باقی مانده</string>
     <string name="kept_card_from">از گفتگوی «%1$s»</string>

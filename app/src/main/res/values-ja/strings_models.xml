@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="model_context_title">コンテキストと圧縮</string>
     <string name="model_context_note">空欄の項目は自動の値を使います。設定は、このプロバイダーとモデルを使うすべての役割に、次のタスクから反映されます。</string>
@@ -195,7 +195,7 @@
     <string name="speech_system_silent_note">前回、このスマホで応答しませんでした。もう一度選ぶと再試行します</string>
     <string name="speech_tag_silent">応答なし</string>
     <string name="speech_tag_speech">音声</string>
-    <string name="speech_off_note">テキストボックスとカプセルでは、長押しして話せません</string>
+    <string name="speech_off_note">テキストボックスでは、長押しして話せません</string>
     <string name="speech_footer">音声モデルらしいものだけを表示しています。お使いのモデルが見当たらない場合は、名前を入力してください。選ぶと、短い音声をテストとして文字に変換します。</string>
     <string name="models_daily_token_budget">プロバイダーの1日の Token 予算</string>
     <string name="models_daily_token_budget_sub">ローカル暦日で、このプロバイダーの全モデル・全用途について報告された入力・出力 Token を集計します。予算に達すると次のリクエストを止めます。実行中のリクエストで超過する場合があり、未報告の使用量は 0 です。ローカル日付が変わると再開します。</string>

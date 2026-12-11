@@ -137,7 +137,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         GroupLabel(stringResource(R.string.logo_group))
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.CUSTOM_LOGO)) {
-                // 悬浮胶囊和 App 内的 logo 换成用户的图;关于页和桌面图标不变
+                // App 内的 logo 换成用户的图;关于页和桌面图标不变
                 ListRow(
                     null, stringResource(if (logoVersion != 0L) R.string.skin_change else R.string.skin_pick), first = true,
                     note = stringResource(R.string.logo_about),

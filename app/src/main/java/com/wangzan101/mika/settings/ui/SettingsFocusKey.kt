@@ -43,14 +43,6 @@ object SettingsFocusKey {
     const val CUSTOM_LOGO = "custom_logo"
     const val APP_LANGUAGE = "app_language"
 
-    // 悬浮胶囊
-    const val CAPSULE_IDLE_OPACITY = "capsule_idle_opacity"
-    const val CAPSULE_CARD_SIZE = "capsule_card_size"
-    const val CAPSULE_HIDE_AT_EDGE = "capsule_hide_at_edge"
-    const val CAPSULE_HIDE_FULLSCREEN = "capsule_hide_fullscreen"
-    const val CAPSULE_QUICK_SETTINGS = "capsule_quick_settings"
-    const val CAPSULE_HOLD_TO_TALK = "capsule_hold_to_talk"
-
     // 通知
     const val SCHEDULED_QUIET = "scheduled_quiet"
     const val LIVE_TASK_UPDATES = "live_task_updates"
@@ -103,12 +95,6 @@ object SettingsFocusKey {
         BACKGROUND_SKIN,
         CUSTOM_LOGO,
         APP_LANGUAGE,
-        CAPSULE_IDLE_OPACITY,
-        CAPSULE_CARD_SIZE,
-        CAPSULE_HIDE_AT_EDGE,
-        CAPSULE_HIDE_FULLSCREEN,
-        CAPSULE_QUICK_SETTINGS,
-        CAPSULE_HOLD_TO_TALK,
         SCHEDULED_QUIET,
         LIVE_TASK_UPDATES,
         RECENTS_EXCLUSION,

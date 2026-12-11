@@ -28,6 +28,13 @@ class MikaColors(
     val hair: Color,
     /** 卡片描边。 */
     val edge: Color,
+    /** 金属卡片:垂直渐变的顶/底两档(浅色是亮银,深色是深灰蓝)。 */
+    val cardTop: Color,
+    val cardBottom: Color,
+    /** 卡片 1dp 描边:浅色是亮棱(半透明白,像光打在棱上),深色是低透明白。 */
+    val cardBorder: Color,
+    /** 卡片顶部内侧那条高光亮线。 */
+    val cardHighlight: Color,
     val accent: Color,
     val accentSoft: Color,
     /** 强调色上的文字和图标。 */
@@ -68,6 +75,7 @@ class MikaColors(
     /** 换一种强调色,其余不变;淡底的透明度和原来一样(浅色 10%、深色 16%)。 */
     fun withAccent(accent: Color, onAccent: Color) = MikaColors(
         bg = bg, surface = surface, fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair, edge = edge,
+        cardTop = cardTop, cardBottom = cardBottom, cardBorder = cardBorder, cardHighlight = cardHighlight,
         accent = accent, accentSoft = accent.copy(alpha = if (isDark) 0x29 / 255f else 0x1A / 255f), onAccent = onAccent,
         ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft, bad = bad, badSoft = badSoft,
         neutralSoft = neutralSoft, answer = answer, greySoft = greySoft, glass = glass, glassEdge = glassEdge,
@@ -76,13 +84,14 @@ class MikaColors(
     )
 
     /**
-     * 聊天页用的颜色:浅色下页面是纯白,PainMod 的回答是浅灰实色气泡,用户气泡是实色淡强调色;
-     * 深色下回答是比页面亮一级的实色。实色不叠透明黑,避免发灰发脏。
+     * 聊天页用的颜色:页面底是和卡片体系协调的中性底(浅色冷灰、深色近黑),PainMod 的回答是浅灰实色气泡,
+     * 用户气泡是实色淡强调色。实色不叠透明黑,避免发灰发脏。
      */
     fun forChat(): MikaColors {
-        val page = if (isDark) bg else surface
+        val page = bg
         return MikaColors(
             bg = page, surface = surface, fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair, edge = edge,
+            cardTop = cardTop, cardBottom = cardBottom, cardBorder = cardBorder, cardHighlight = cardHighlight,
             accent = accent, accentSoft = accentSoft, onAccent = onAccent,
             ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft, bad = bad, badSoft = badSoft,
             neutralSoft = neutralSoft, answer = if (isDark) Color(0xFF1C1C1F) else Color(0xFFF4F5F7), greySoft = greySoft,
@@ -93,19 +102,20 @@ class MikaColors(
     }
 
     /**
-     * 简约列表页(设置、AI 电话)的配色:浅灰页面上放纯白分组,分组不描边不投影。
-     * 深色下页面纯黑,分组深灰。浅色底对齐 iOS grouped(#F2F2F7),分隔线是能看见的一档。
+     * 简约列表页(设置、AI 电话)的配色:页面是比卡片冷一档的中性底,卡片走同一套金属渐变(浅色带柔和投影,
+     * 深色只靠描边和高光)。浅色底和卡片底之间留出看得见的一档,分隔线照旧。
      */
     fun forPlainList(): MikaColors = MikaColors(
-        bg = if (isDark) Color(0xFF000000) else Color(0xFFF2F2F7),
-        surface = if (isDark) Color(0xFF1C1C1E) else Color(0xFFFFFFFF),
+        bg = if (isDark) Color(0xFF0A0C0F) else Color(0xFFE7EAEF),
+        surface = if (isDark) Color(0xFF23262D) else Color(0xFFF9FAFC),
         fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft,
         hair = if (isDark) Color(0x1FFFFFFF) else Color(0x1F000000),
         edge = Color.Transparent,
+        cardTop = cardTop, cardBottom = cardBottom, cardBorder = cardBorder, cardHighlight = cardHighlight,
         accent = accent, accentSoft = accentSoft, onAccent = onAccent,
         ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft, bad = bad, badSoft = badSoft,
         neutralSoft = neutralSoft, answer = answer, greySoft = greySoft, glass = glass, glassEdge = glassEdge,
-        cardShadow = Color.Transparent, floatShadow = floatShadow, thumb = thumb, series = series, seriesOther = seriesOther,
+        cardShadow = cardShadow, floatShadow = floatShadow, thumb = thumb, series = series, seriesOther = seriesOther,
         grid = grid, isDark = isDark,
     )
 
@@ -115,8 +125,8 @@ class MikaColors(
 }
 
 val LightColors = MikaColors(
-    bg = Color(0xFFF7F7F8),
-    surface = Color(0xFFFFFFFF),
+    bg = Color(0xFFEDF0F4),
+    surface = Color(0xFFF9FAFC),
     fill = Color(0x0A000000),
     ink = Color(0xFF1C1C1E),
     ink2 = Color(0xFF5F6068),
@@ -124,6 +134,10 @@ val LightColors = MikaColors(
     inkSoft = Color(0xFF4A4A50),
     hair = Color(0x12000000),
     edge = Color(0x0D000000),
+    cardTop = Color(0xFFF9FAFC),
+    cardBottom = Color(0xFFF1F3F7),
+    cardBorder = Color(0x80FFFFFF),
+    cardHighlight = Color(0xFFFFFFFF),
     accent = Color(0xFF0A7CFF),
     accentSoft = Color(0x1A0A7CFF),
     onAccent = Color(0xFFFFFFFF),
@@ -139,7 +153,7 @@ val LightColors = MikaColors(
     greySoft = Color(0x1F767680),
     glass = Color(0xB8FFFFFF),
     glassEdge = Color(0x0F000000),
-    cardShadow = Color(0xFF000000),
+    cardShadow = Color(0xFF2A3546),
     floatShadow = Color(0xFF000000),
     thumb = Color(0xFFFFFFFF),
     series = listOf(Color(0xFF2A78D6), Color(0xFFEB6834), Color(0xFF1BAF7A)),
@@ -149,8 +163,8 @@ val LightColors = MikaColors(
 )
 
 val DarkColors = MikaColors(
-    bg = Color(0xFF0E0E10),
-    surface = Color(0xFF1A1A1D),
+    bg = Color(0xFF0D0F13),
+    surface = Color(0xFF1E2127),
     fill = Color(0x0FFFFFFF),
     ink = Color(0xFFF2F2F4),
     ink2 = Color(0xFFA4A5AD),
@@ -158,6 +172,10 @@ val DarkColors = MikaColors(
     inkSoft = Color(0xFFC6C6CD),
     hair = Color(0x14FFFFFF),
     edge = Color(0x0FFFFFFF),
+    cardTop = Color(0xFF23262D),
+    cardBottom = Color(0xFF1A1C22),
+    cardBorder = Color(0x26FFFFFF),
+    cardHighlight = Color(0x38FFFFFF),
     accent = Color(0xFF3D97FF),
     accentSoft = Color(0x293D97FF),
     onAccent = Color(0xFFFFFFFF),

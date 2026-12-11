@@ -1,11 +1,11 @@
-package com.wangzan101.mika.voice.ui
+﻿package com.wangzan101.mika.voice.ui
 
 import android.content.Context
 import android.content.ContextWrapper
 import android.speech.tts.TextToSpeech
 import com.wangzan101.mika.core.model.TtsCapabilities
 import com.wangzan101.mika.core.model.TtsRequest
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.settings.VoiceSettings
 import com.wangzan101.mika.voice.SystemTtsEngine
 import com.wangzan101.mika.voice.SystemTtsEngineInfo

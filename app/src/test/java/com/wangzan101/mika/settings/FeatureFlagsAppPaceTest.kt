@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import com.wangzan101.mika.core.cap.phone.OperatingPace
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
@@ -8,7 +8,7 @@ import org.junit.Test
 
 /** 按应用操作节奏:首次读取把内置 careful App 预置为「像人」,之后只看存下的列表;删光也不再重新预置。 */
 class FeatureFlagsAppPaceTest {
-    private fun flags() = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private fun flags() = FeatureFlags(MemoryPrefs())
 
     @Test fun seedsBuiltInCarefulAppsOnFirstRead() {
         val f = flags()
@@ -36,13 +36,13 @@ class FeatureFlagsAppPaceTest {
         f.setAppPaceOverrides(mapOf("com.\"we\\ird\"" to OperatingPace.HUMAN))
         assertEquals(mapOf("com.\"we\\ird\"" to OperatingPace.HUMAN), f.appPaceOverrides())
         // 手写进来的坏值:认不出的档名跳过(向前兼容,旧版存的档位新版改名不至于整表作废)
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         prefs.edit().putString("app_pace_overrides", """{"com.a":"FAST","com.b":"quick"}""").commit()
         assertEquals(mapOf("com.a" to OperatingPace.FAST), FeatureFlags(prefs).appPaceOverrides())
     }
 
     @Test fun corruptStoredJsonFallsBackToSeeding() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         prefs.edit().putString("app_pace_overrides", "{oops").commit()
         val overrides = FeatureFlags(prefs).appPaceOverrides()
         assertEquals(GuideCatalog.loadBundled().carefulApps().associateWith { OperatingPace.HUMAN }, overrides)

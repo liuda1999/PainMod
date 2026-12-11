@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="model_context_title">Konteks dan pemadatan</string>
     <string name="model_context_note">Kolom kosong memakai nilai otomatis. Pengaturan berlaku pada tugas berikutnya untuk semua peran yang memakai penyedia dan model ini.</string>
@@ -193,7 +193,7 @@
     <string name="speech_system_silent_note">Tidak merespons di ponsel ini terakhir kali. Pilih lagi untuk mencoba ulang</string>
     <string name="speech_tag_silent">Tanpa respons</string>
     <string name="speech_tag_speech">Ucapan</string>
-    <string name="speech_off_note">Kotak teks dan kapsul tidak bisa ditahan untuk bicara</string>
+    <string name="speech_off_note">Kotak teks tidak bisa ditahan untuk bicara</string>
     <string name="speech_footer">Hanya model yang tampak seperti model ucapan yang dicantumkan. Jika model Anda tidak ada, ketik namanya; klip pendek akan disalin sebagai uji saat Anda memilihnya.</string>
     <string name="models_daily_token_budget">Anggaran token harian penyedia</string>
     <string name="models_daily_token_budget_sub">Menghitung token input dan output yang dilaporkan untuk semua model dan penggunaan penyedia ini dalam hari kalender lokal. Saat batas tercapai, permintaan berikutnya diblokir; permintaan yang sedang berjalan dapat melampauinya. Penggunaan yang tidak dilaporkan dihitung 0 dan direset saat tanggal lokal berubah.</string>

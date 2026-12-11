@@ -45,7 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.assistant.AssistantUi
-import com.wangzan101.mika.capsule.CapsuleTalk
+import com.wangzan101.mika.card.HoldTalk
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -62,7 +62,7 @@ private const val HOLD_MS = 300L
 @Composable
 internal fun AssistantPanel(
     ui: AssistantUi,
-    talk: CapsuleTalk,
+    talk: HoldTalk,
     onSend: () -> Unit,
     onDismiss: () -> Unit,
     onMicTap: () -> Unit,
@@ -168,7 +168,7 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
 
 /** 在听时的字(按住说的、点一下听写的都显示在这里),或一句提示。 */
 @Composable
-private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenMika: () -> Unit) {
+private fun Heard(ui: AssistantUi, talk: HoldTalk, onOpenMika: () -> Unit) {
     val colors = MikaTheme.colors
     val state by talk.hold.state.collectAsState()
     when (val s = state) {
@@ -188,7 +188,7 @@ private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenMika: () -> Unit) {
 
 /** 话筒:按住说话、松开发出;点一下开始听写、再点一下结束(字进输入框)。 */
 @Composable
-private fun MicButton(talk: CapsuleTalk, onTap: () -> Unit, onHoldStart: () -> Unit, onHoldEnd: () -> Unit) {
+private fun MicButton(talk: HoldTalk, onTap: () -> Unit, onHoldStart: () -> Unit, onHoldEnd: () -> Unit) {
     val colors = MikaTheme.colors
     val listening = talk.active && !talk.released
     val desc = stringResource(R.string.assistant_mic)

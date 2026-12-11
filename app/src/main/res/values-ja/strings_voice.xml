@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Chat composer: hold to talk -->
     <string name="voice_placeholder_idle">入力、または長押しで話す</string>
@@ -44,25 +44,4 @@
     <string name="voice_permission_title">PainMod にマイクが必要です</string>
     <string name="voice_permission_body">長押しして話している間あなたの声を聞くために、PainMod は録音が必要です。以前に拒否されたため、スマホは再度確認しません。システム設定の PainMod の権限ページで、マイクをオンにしてください。</string>
     <string name="voice_permission_open">設定を開く</string>
-    <!-- Floating capsule: long press to talk -->
-    <string name="capsule_voice_talk">話す</string>
-    <string name="capsule_voice_send">送信</string>
-    <string name="capsule_voice_answer_title">PainMod に答える</string>
-    <string name="capsule_voice_continue_title">「%1$s」の続き</string>
-    <string name="capsule_voice_cancel">キャンセル</string>
-    <string name="capsule_voice_edit">編集</string>
-    <string name="capsule_voice_foot_send_up">指を離すと送信 · 上にドラッグでキャンセルか編集</string>
-    <string name="capsule_voice_foot_send_down">指を離すと送信 · 下にドラッグでキャンセルか編集</string>
-    <string name="capsule_voice_foot_convert_up">指を離すと変換して送信 · 上にドラッグでキャンセルか編集</string>
-    <string name="capsule_voice_foot_convert_down">指を離すと変換して送信 · 下にドラッグでキャンセルか編集</string>
-    <string name="capsule_voice_foot_edit">指を離す · 言葉が入力欄に入った状態でカードが開きます</string>
-    <string name="capsule_voice_foot_cancel">指を離す · これを破棄します</string>
-    <string name="capsule_voice_foot_a11y">終わったら、カプセルの操作から「送信」を選んでください</string>
-    <string name="capsule_voice_steered">タスクに伝えました: %1$s</string>
-    <string name="capsule_voice_answered">回答しました: %1$s</string>
-    <string name="capsule_voice_sent">送信しました: %1$s</string>
-    <string name="capsule_voice_need_mic">タップして PainMod のマイクを許可</string>
-    <string name="capsule_voice_not_ready">音声入力の準備ができていません · タップ</string>
-    <string name="capsule_voice_service_need_mic">音声認識がまだ録音できません · タップ</string>
-    <string name="capsule_voice_open">PainMod を開く</string>
 </resources>

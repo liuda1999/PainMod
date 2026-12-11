@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">一部のログイン情報が残っている可能性があります。すべて消去するには「すべてログアウト」を使ってください。</string>
     <string name="web_challenged_note">このサイトで、PainMod は最近 CAPTCHA かアクセスのブロックにぶつかりました。繰り返し起こる場合は、このサイトのデータ(Cookie とウェブストレージ)を消去して、もう一度ログインしてください。</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">別のページが残されました</string>
     <string name="kept_reason_app_exit">PainMod が終了</string>
     <string name="kept_chat_sub">1 つのウェブページがバックグラウンドで動作中</string>
-    <string name="kept_capsule">バックグラウンドのページが動作中</string>
     <string name="kept_card_title">バックグラウンドのページ</string>
     <string name="kept_card_left">残り %1$s</string>
     <string name="kept_card_from">チャット「%1$s」から</string>

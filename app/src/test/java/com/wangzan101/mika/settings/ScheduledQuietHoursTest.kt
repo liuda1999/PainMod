@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,7 +8,7 @@ import java.time.LocalTime
 
 class ScheduledQuietHoursTest {
     @Test fun preferencesRoundTripTheWindowAndKeepItWhenDisabled() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val custom = ScheduledQuietHours(true, LocalTime.of(22, 15), LocalTime.of(7, 30))
         assertEquals(ScheduledQuietHours.DEFAULT, FeatureFlags(prefs).scheduledQuietHours())
         FeatureFlags(prefs).setScheduledQuietHours(custom)

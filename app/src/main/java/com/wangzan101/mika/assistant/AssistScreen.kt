@@ -1,4 +1,4 @@
-package com.wangzan101.mika.assistant
+﻿package com.wangzan101.mika.assistant
 
 import android.app.assist.AssistStructure
 import android.content.Context
@@ -24,7 +24,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 
 /**
- * 默认数字助理被叫出来时,系统交来的前台界面结构([AssistState],一个 Activity 一份)和截图,整理成和胶囊截屏同一种 [CapturedScreen]:
+ * 默认数字助理被叫出来时,系统交来的前台界面结构([AssistState],一个 Activity 一份)和截图,整理成 [CapturedScreen]:
  * 画面编成 JPEG,屏上的字从界面结构里读(密码框不收,位置换成 0–999 的中心点);结构里没字时退回无障碍读树、认字。
  * 截图为 null(页面防截屏、用户在系统里关了「使用屏幕截图」)时只记下是哪个 App、截不到。认不出前台 App、前台是 PainMod 自己时为 null。
  */

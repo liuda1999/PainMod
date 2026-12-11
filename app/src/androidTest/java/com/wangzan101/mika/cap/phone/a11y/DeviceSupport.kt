@@ -129,8 +129,8 @@ object DeviceSupport {
     }
 
     /**
-     * 在 [displayId] 上替用户按坐标点 [x],[y]。落点被 PainMod 自己的窗口(悬浮胶囊、提示条)盖住时不点、返回 false:
-     * 按坐标点下去会点到 PainMod 的按钮上(胶囊上的「停止」会把任务取消),而真人看得见胶囊,不会这样点。
+     * 在 [displayId] 上替用户按坐标点 [x],[y]。落点被 PainMod 自己的窗口(提示条)盖住时不点、返回 false:
+     * 按坐标点下去会点到 PainMod 的按钮上,而真人看得见那个窗口,不会这样点。
      */
     fun tapAsUser(displayId: Int, x: Int, y: Int): Boolean {
         if (coveredByMika(displayId, x, y)) return false

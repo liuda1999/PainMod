@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * 按住说话的状态机:按下、上滑取消或直接发送、松开、到点收尾、收会话的事件,算出界面此刻该显示什么。
- * 不碰界面也不碰手势,对话输入栏和悬浮胶囊共用;会话由调用方开好再交进来([press]),
+ * 不碰界面也不碰手势,对话输入栏和助手面板共用;会话由调用方开好再交进来([press]),
  * 事件由调用方收了转进来([onEvent]),[tick] 由调用方按住时定时调(计时、到 [maxMs] 收尾;会话不封顶时不收尾)。
  * 手还按着时会话自己先结束了(手机自带识别一段说完不再重开、中途出错但已听到字):结果先留着,
  * 等手指离开再按那时的落点处理——停在取消上就丢掉,否则才交出去;这样不会在用户想取消时把字发出去。
@@ -70,7 +70,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
     /** 手指从按下处往上移了 [upPx];超过 [thresholdPx] 就是「松开取消」,移回来又恢复。 */
     fun drag(upPx: Float, thresholdPx: Float) = armCancel(upPx > thresholdPx)
 
-    /** 手指此刻在不在「取消」上;悬浮胶囊的落点不是上滑距离,由它直接告诉这里。 */
+    /** 手指此刻在不在「取消」上;助手面板的落点不是上滑距离,由它直接告诉这里。 */
     fun armCancel(armed: Boolean) = aim(cancel = armed, send = false)
 
     /** 手指此刻的落点:取消、直接发送,或都不是(松开填进输入框)。两个不会同时为真,取消优先。 */

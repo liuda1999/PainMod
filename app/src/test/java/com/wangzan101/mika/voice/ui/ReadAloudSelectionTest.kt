@@ -1,6 +1,5 @@
-package com.wangzan101.mika.voice.ui
-
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest
+﻿package com.wangzan101.mika.voice.ui
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.settings.VoiceSettings
 import com.wangzan101.mika.voice.model.MemoryVoiceCatalogBackend
 import com.wangzan101.mika.voice.model.TtsBinding
@@ -24,7 +23,7 @@ class ReadAloudSelectionTest {
         upsertModel(VoiceModel("b", "m", "M", tts = TtsBinding(TtsProtocol.OpenAiSpeech, endpoint = "http://b/v1", voice = "own")))
     }
     private val environment = voiceTestEnvironment(catalog)
-    private val settings = VoiceSettings(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private val settings = VoiceSettings(MemoryPrefs())
     private val a = VoiceModelRef("a", "m", VoiceCapability.TTS)
     private val b = VoiceModelRef("b", "m", VoiceCapability.TTS)
 

@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat.ui
+﻿package com.wangzan101.mika.chat.ui
 
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
@@ -203,7 +203,7 @@ fun steerLabel(state: SteerState, paused: Boolean = false): String? = when (stat
 }
 
 /**
- * 插话能不能取回编辑。悬浮胶囊插的带着屏幕、浏览器页上选了字插的带着页面说明,取回来时输入框开头是
+ * 插话能不能取回编辑。助手面板插的带着屏幕、浏览器页上选了字插的带着页面说明,取回来时输入框开头是
  * `[[screen:…]]` 那一行或几行页面说明原文,删掉就丢了屏幕和页面,改坏就认不出页面,这两种不给编辑。
  */
 internal fun editableSteer(text: String): Boolean = !UserScreenMessage.has(text) && AttachedPage.parse(text).page == null
@@ -244,7 +244,7 @@ enum class ComposerMode {
     Answer,
 }
 
-/** 悬浮胶囊里任务进行中发补充消息时,这句话交给谁:当前任务(下一步带上),还是这个对话的下一件任务(聊天页走前台,不再用它)。 */
+/** 任务进行中发补充消息时,这句话交给谁:当前任务(下一步带上),还是这个对话的下一件任务(聊天页走前台,不再用它)。 */
 enum class FollowUpMode { Steer, Queue }
 
 data class ChatUi(

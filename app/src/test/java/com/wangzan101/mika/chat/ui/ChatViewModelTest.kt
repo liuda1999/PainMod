@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat.ui
+﻿package com.wangzan101.mika.chat.ui
 
 import com.wangzan101.mika.i18n.ChineseTexts
 import com.wangzan101.mika.task.TaskGate
@@ -2243,7 +2243,7 @@ class ChatViewModelTest {
         assertNull(store.pinnedAt("c"))
     }
 
-    /** 删掉的对话又有人往里存了(悬浮胶囊接着在那个编号里说):侧栏重新列出它。 */
+    /** 删掉的对话又有人往里存了(别处接着在那个编号里说):侧栏重新列出它。 */
     @Test fun aDeletedConversationThatIsWrittenAgainIsListedAgain() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded"))
@@ -2742,7 +2742,7 @@ class ChatViewModelTest {
         assertEquals(SteerState.Received, vm.ui.value.exchanges.single().steers.last().state)
     }
 
-    // 悬浮胶囊带着屏幕、浏览器页带着页面说明插的话也显示在对话里:取回编辑会把标记原文放进输入框,只给撤回,不给编辑
+    // 助手面板带着屏幕、浏览器页带着页面说明插的话也显示在对话里:取回编辑会把标记原文放进输入框,只给撤回,不给编辑
     @Test fun steersWithAScreenOrAPageCanOnlyBeWithdrawn() = runTest {
         val vm = vm()
         vm.send("当前任务", ok)
@@ -2764,7 +2764,7 @@ class ChatViewModelTest {
         assertTrue(editableSteer(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.PainMod, "明天有雨"), "改这句话")))
     }
 
-    // 任务在跑时别处插的话(悬浮胶囊等)挂在这一问一答下面;去向由服务报回来
+    // 任务在跑时别处插的话(助手面板等)挂在这一问一答下面;去向由服务报回来
     @Test fun steerFromElsewhereShowsWhereItWent() = runTest {
         val vm = vm()
         vm.send("订明天的会议室", ok)
@@ -2992,12 +2992,12 @@ class ChatViewModelTest {
         assertEquals(listOf("今天晴", null), vm.ui.value.exchanges.single().steers.map { it.finished })
     }
 
-    // ---- 别处(悬浮胶囊、定时任务)开始的任务和存下的轮次 ----
+    // ---- 别处(定时任务)开始的任务和存下的轮次 ----
 
     /** 服务的状态带着对话编号([shown])。 */
     private fun TestScope.taggedVm(store: ConversationStore, endedRunId: MutableStateFlow<String?> = MutableStateFlow(null)) = ChatViewModel(
         backgroundScope, state, stage, actions, store, endedRunId = endedRunId,
-        shownTask = shown, activeConversations = active, runGoal = { if (it == "a") "胶囊里说的" else null }, steers = steerFlow, activities = acts,
+        shownTask = shown, activeConversations = active, runGoal = { if (it == "a") "别处说的" else null }, steers = steerFlow, activities = acts,
     ).also { runCurrent() }
 
     /** 服务显示的任务换了状态:带编号的那份先写,和服务里一样。 */
@@ -3096,7 +3096,7 @@ class ChatViewModelTest {
         vm.openConversation("a")
         active.value = listOf("a")
         serve("a", TaskState.Running(1, "打开设置"))
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("查天气", "别处说的"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.last().status)
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
         steerFlow.value = listOf(SteerNote("m1", "只看顺丰的", SteerState.Joined))
@@ -3104,9 +3104,9 @@ class ChatViewModelTest {
         assertEquals(listOf("只看顺丰的"), vm.ui.value.exchanges.last().steers.map { it.text })
         ended.value = "r2"
         serve("a", TaskState.Succeeded("好了"))
-        store.append("a", Turn("胶囊里说的", "好了", "succeeded", runId = "r2", steers = listOf("只看顺丰的")))
+        store.append("a", Turn("别处说的", "好了", "succeeded", runId = "r2", steers = listOf("只看顺丰的")))
         runCurrent()
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("查天气", "别处说的"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(listOf("只看顺丰的"), vm.ui.value.exchanges.last().steers.map { it.text })
     }
 
@@ -3118,7 +3118,7 @@ class ChatViewModelTest {
         shown.value = "a" to TaskState.Running(2, "看屏幕")
         vm.openConversation("a")
         assertTrue("show:a" in calls)
-        assertEquals("胶囊里说的", vm.ui.value.exchanges.single().goal)
+        assertEquals("别处说的", vm.ui.value.exchanges.single().goal)
         assertEquals(ExchangeStatus.Working, vm.ui.value.exchanges.single().status)
 
         // 回到前台时再接一次:已经在跟,不另起一条
@@ -3158,7 +3158,7 @@ class ChatViewModelTest {
         active.value = listOf("a")
         serve("a", TaskState.Running(1, "打开设置"))
         assertEquals("a", vm.ui.value.conversationId)
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("查天气", "别处说的"), vm.ui.value.exchanges.map { it.goal })
     }
 
     // ---- 别处开始的任务,按服务里真实的先后:先显示(状态送出),再登记进任务列表 ----
@@ -3182,14 +3182,14 @@ class ChatViewModelTest {
         runCurrent()
     }
 
-    // 屏上这个对话里别处(悬浮胶囊)发的话:在跑时就显示那句话和步骤,和在这里发的一样
+    // 屏上这个对话里别处发的话:在跑时就显示那句话和步骤,和在这里发的一样
     @Test fun runStartedElsewhereShowsMessageWhileRunning() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("a", Turn("查天气", "晴", "succeeded", runId = "r1"))
         val vm = registryVm(store)
         vm.openConversation("a")
-        startedElsewhere("a", "胶囊里说的")
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        startedElsewhere("a", "别处说的")
+        assertEquals(listOf("查天气", "别处说的"), vm.ui.value.exchanges.map { it.goal })
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
         shown.value = "a" to TaskState.Running(1, "打开设置", "phone_launch_app")
         state.value = shown.value!!.second
@@ -3199,20 +3199,20 @@ class ChatViewModelTest {
         // 回到前台再接一次:不另起一条
         vm.refresh()
         assertEquals(2, vm.ui.value.exchanges.size)
-        assertEquals("胶囊里说的", vm.ui.value.exchanges.last().goal)
+        assertEquals("别处说的", vm.ui.value.exchanges.last().goal)
         endedRun.value = "r2"
         serve("a", TaskState.Succeeded("好了"))
-        store.append("a", Turn("胶囊里说的", "好了", "succeeded", runId = "r2"))
+        store.append("a", Turn("别处说的", "好了", "succeeded", runId = "r2"))
         runCurrent()
-        assertEquals(listOf("查天气", "胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("查天气", "别处说的"), vm.ui.value.exchanges.map { it.goal })
     }
 
     // 屏上还没有对话时接上别处开始的任务:那句话也在
     @Test fun adoptedRunShowsItsMessage() = runTest {
         val vm = registryVm(ConversationStore(tmp.newFolder()))
-        startedElsewhere("a", "胶囊里说的")
+        startedElsewhere("a", "别处说的")
         assertEquals("a", vm.ui.value.conversationId)
-        assertEquals(listOf("胶囊里说的"), vm.ui.value.exchanges.map { it.goal })
+        assertEquals(listOf("别处说的"), vm.ui.value.exchanges.map { it.goal })
     }
 
     // 别处在新对话里开始的任务:侧栏列在进行中;打开它(回到 PainMod)就看到那句话和在跑的状态
@@ -3330,10 +3330,10 @@ class ChatViewModelTest {
         assertFalse(vm.ui.value.pip.closed)
     }
 
-    // ---------- 胶囊接着哪个对话 ----------
-    // 胶囊不看对话文件最后被谁写过,而是看界面此刻在哪个对话:这三处改动各告诉它一次。
+    // ---------- 此刻在哪个对话 ----------
+    // 对话文件最后被谁写过不可靠,看界面此刻在哪个对话:这三处改动各记下一次。
 
-    @Test fun newChatTellsTheCapsuleItIsAFreshOne() = runTest {
+    @Test fun newChatRemembersItIsFresh() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val vm = vm(store)
         assertEquals(null, store.currentChat())
@@ -3341,7 +3341,7 @@ class ChatViewModelTest {
         assertEquals(CurrentChat.Fresh, store.currentChat())
     }
 
-    @Test fun openingAConversationTellsTheCapsuleWhichOne() = runTest {
+    @Test fun openingAConversationRemembersWhichOne() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("c-old", Turn("查天气", "晴", "succeeded"))
         val vm = vm(store)
@@ -3349,8 +3349,8 @@ class ChatViewModelTest {
         assertEquals(CurrentChat.Open("c-old"), store.currentChat())
     }
 
-    /** 新对话里说的第一句话定下编号:胶囊之后接着这个对话,不是上一个。 */
-    @Test fun theFirstMessageInANewChatTellsTheCapsuleItsId() = runTest {
+    /** 新对话里说的第一句话定下编号:之后接着这个对话,不是上一个。 */
+    @Test fun theFirstMessageInANewChatRemembersItsId() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val vm = vm(store)
         vm.newConversation()
@@ -3359,7 +3359,7 @@ class ChatViewModelTest {
         assertTrue(id != null)
         assertEquals(CurrentChat.Open(id!!), store.currentChat())
         emit(TaskState.Succeeded("晴"))
-        // 结束后还是它:胶囊不会跳回上一个对话
+        // 结束后还是它:不会跳回上一个对话
         assertEquals(CurrentChat.Open(id), store.currentChat())
     }
 

@@ -126,15 +126,13 @@ internal fun TaskService.answerTooLate() = Handler(Looper.getMainLooper()).post 
 
 /**
  * 等待接管或回答时另发的醒目通知;其余状态没有。
- * 悬浮胶囊正显示在亮着的屏幕上时照发,但安静地进通知栏(胶囊已经变橙,见 [alertQuietly]);锁屏、胶囊关着或画不出来时照旧弹出。
  */
 internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): Notification? {
     if (!awaitingUser(run, state)) return null
-    val quiet = (application as com.wangzan101.mika.MikaApp).capsule.showing.value
     if (state is TaskState.WaitingConfirmation) {
         return ConfirmationNotifier.build(
             this, CHANNEL_ATTENTION, state, TaskService::class.java, ACTION_APPROVE, ACTION_DECLINE, openApp(run.conversationId),
-            codeOffset = SLOT_STRIDE * run.slot, runExtra = EXTRA_RUN to run.key, quiet = quiet,
+            codeOffset = SLOT_STRIDE * run.slot, runExtra = EXTRA_RUN to run.key,
         )
     }
     if (state is TaskState.WaitingTakeover && !takeoverFirst(run)) return null
@@ -163,7 +161,6 @@ internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): 
         .setCategory(Notification.CATEGORY_REMINDER)
         .setOnlyAlertOnce(true) // 同一次等待里换按钮不再响铃;离开等待时撤掉,下一次会重新提醒
         .setContentIntent(openApp(run.conversationId))
-    if (quiet) b.alertQuietly()
     when (state) {
         is TaskState.WaitingTakeover -> takeoverActions(run).forEach(b::addAction)
         is TaskState.WaitingInput -> {

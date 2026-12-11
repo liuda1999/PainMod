@@ -1,11 +1,11 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FeatureFlagsStepLimitTest {
-    private fun flags() = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private fun flags() = FeatureFlags(MemoryPrefs())
 
     @Test fun defaultsToNoLimit() {
         assertNull(flags().taskStepLimit())

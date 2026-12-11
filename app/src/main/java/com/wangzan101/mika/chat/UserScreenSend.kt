@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat
+﻿package com.wangzan101.mika.chat
 
 import android.content.Context
 import android.util.Log
@@ -12,7 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * 用户截下的屏幕连同附言发出,悬浮胶囊和默认数字助理共用:先看这一屏的 App 还让不让分享,存进这句话要去的那个对话
+ * 用户截下的屏幕连同附言发出,默认数字助理的助手面板用:先看这一屏的 App 还让不让分享,存进这句话要去的那个对话
  * ([conversationId] 这时才取,新对话这时就定下编号),存完再看一次,写成带屏幕的一句话([UserScreenMessage])交给 [submit]。
  * 不让分享了就提示、调 [onExpired];存不下就不发。在主线程调,[scope] 也在主线程。
  */

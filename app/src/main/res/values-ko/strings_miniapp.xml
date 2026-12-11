@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">미니 앱</string>
     <string name="dev_miniapp_selftest">미니 앱 자체 점검</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">"미니 앱을 만들어 줘: "</string>
     <string name="miniapp_add_to_home">홈 화면에 추가</string>
     <string name="miniapp_shortcut_failed">홈 화면이 바로가기 추가를 지원하지 않습니다</string>
-    <string name="miniapp_pin_capsule">캡슐에 고정</string>
-    <string name="miniapp_capsule_pick">캡슐의 어느 칸을 바꿀까요?</string>
-    <string name="miniapp_capsule_pinned">캡슐에 고정했습니다</string>
-    <string name="miniapp_capsule_already">이미 캡슐에 고정되어 있습니다</string>
-    <string name="miniapp_capsule_deleted">삭제된 미니 앱</string>
     <string name="miniapp_chat_wrote">%1$s에 기록했습니다</string>
     <string name="miniapp_chat_undo">실행 취소</string>
     <string name="miniapp_chat_undo_failed">실행 취소하지 못했습니다</string>

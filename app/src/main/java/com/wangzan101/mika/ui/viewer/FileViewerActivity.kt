@@ -1,4 +1,4 @@
-package com.wangzan101.mika.ui.viewer
+﻿package com.wangzan101.mika.ui.viewer
 
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
@@ -20,7 +20,7 @@ import com.wangzan101.mika.ui.theme.systemBarsFor
 
 /**
  * App 里的文件查看页:网页、Markdown、PDF、图片和文本类文件在这里直接看,不用另找 App。
- * 自成一个 Activity,对话里的文件卡片之外,别处(悬浮胶囊、通知)也能用 [FileViewer.open] 打开。
+ * 自成一个 Activity,对话里的文件卡片之外,通知里也能用 [FileViewer.open] 打开。
  */
 class FileViewerActivity : ComponentActivity() {
     // 安卓 12 及以前套上 App 里选的语言;13 起系统自己套

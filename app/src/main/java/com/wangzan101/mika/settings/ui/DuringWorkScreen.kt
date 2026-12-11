@@ -362,5 +362,3 @@ private fun ParallelRow(p: ParallelSetting, onMax: (Int) -> Unit, modifier: Modi
         )
     }
 }
-
-// ---------- 悬浮胶囊 ----------

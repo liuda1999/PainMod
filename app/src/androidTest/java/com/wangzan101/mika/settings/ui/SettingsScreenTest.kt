@@ -17,7 +17,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.wangzan101.mika.capsule.CapsuleMode
 import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.cap.sandbox.SandboxStatus
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
@@ -37,7 +36,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import org.junit.runner.RunWith
 import com.wangzan101.mika.core.cap.phone.OperatingPace
-import com.wangzan101.mika.capsule.ui.CapsuleScreen
 import com.wangzan101.mika.ui.awaitOne
 import com.wangzan101.mika.ui.clickInDialog
 
@@ -89,7 +87,7 @@ class SettingsScreenTest {
             SettingsContent(
                 status = ready, androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},
                 onOpenMessagingChannels = {}, onOpenProactive = {}, onOpenAppAccess = {}, onOpenSmsLogin = {},
-                onOpenDuringWork = {}, capsuleMode = CapsuleMode.Always, onOpenCapsule = {}, onOpenNotifications = {},
+                onOpenDuringWork = {}, onOpenNotifications = {},
                 onOpenMemory = {}, onOpenBackup = {}, onOpenRecommendations = {}, onOpenPersonas = {}, onOpenAdvancedCategory = {},
                 versionName = "0.1.0", onOpenAbout = {}, onPersonalStart = {}, autoArchiveDays = 7, onOpenAutoArchive = {},
             )
@@ -332,35 +330,6 @@ class SettingsScreenTest {
         compose.onNodeWithText("像人").performClick()
         compose.onNodeWithText("快（默认）").performClick()
         assertEquals(listOf(OperatingPace.HUMAN, OperatingPace.FAST), picked)
-    }
-
-    /** 高级类「悬浮胶囊」一行写着当前的选择。 */
-    @Test
-    fun capsuleRowShowsCurrentChoice() {
-        compose.setContent {
-            AdvancedCategoryScreen(onBack = {}, capsuleMode = CapsuleMode.Always)
-        }
-        compose.awaitOne("一直显示").assertIsDisplayed()
-    }
-
-    /** 悬浮胶囊子页三选一,选了回调新值;页脚说明用的是无障碍服务。 */
-    @Test
-    fun capsulePageOffersThreeChoices() {
-        var mode by mutableStateOf(CapsuleMode.DuringTasks)
-        val picked = mutableListOf<CapsuleMode>()
-        compose.setContent { CapsuleScreen(mode, onMode = { picked += it; mode = it }, onBack = {}) }
-        compose.awaitOne("有任务时显示").assertIsDisplayed()
-        compose.onNodeWithText("关闭").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("贴边自动隐藏").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("全屏时隐藏胶囊").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("允许添加到快捷设置").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("几秒没碰后的显示程度", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("前台应用铺满屏幕", substring = true).assertDoesNotExist()
-        // 脚注在三个选项下面,矮屏或大字号时要滚一下才看得到
-        compose.onNodeWithText("无障碍服务", substring = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("一直显示").performScrollTo().performClick()
-        compose.onNodeWithText("关闭").performScrollTo().performClick()
-        assertEquals(listOf(CapsuleMode.Always, CapsuleMode.Off), picked)
     }
 
     /** 「全部清除」先问一句;确认后清空,条数变成 0、按钮消失;取消则不动。 */
@@ -688,15 +657,6 @@ class SettingsScreenTest {
         compose.onAllNodesWithText("允许 PainMod 发通知").assertCountEquals(0)
         compose.onAllNodesWithText("静默显示在通知栏", substring = true).assertCountEquals(0)
         compose.onNodeWithText("需要你接管、确认、回答时").assertIsDisplayed()
-    }
-
-    /** 悬浮胶囊:两条滑杆说明删掉,三模式差异说明保留。 */
-    @Test
-    fun capsuleOmitsSliderDetails() {
-        compose.setContent { CapsuleScreen(CapsuleMode.DuringTasks, onMode = {}, onBack = {}) }
-        compose.onAllNodesWithText("几秒没碰后", substring = true).assertCountEquals(0)
-        compose.onAllNodesWithText("整体缩放", substring = true).assertCountEquals(0)
-        compose.onNodeWithText("有任务时显示").assertIsDisplayed()
     }
 
     /** 高级:网页搜索的目录说明删掉(行尾值仍显示)。 */

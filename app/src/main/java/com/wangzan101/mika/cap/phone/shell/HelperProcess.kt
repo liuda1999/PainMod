@@ -1,4 +1,4 @@
-package com.wangzan101.mika.cap.phone.shell
+﻿package com.wangzan101.mika.cap.phone.shell
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
@@ -225,7 +225,7 @@ object HelperProcess {
         /**
          * PainMod 死了一会儿还没回来:按它最后交来的心愿决定拉不拉。拉的话先写回无障碍服务(被强行停止时系统会把它拿掉),
          * 再重新交接:拿 PainMod 的 provider 时系统会把它的进程起来(provider 不受后台启动限制,也不显示界面),
-         * Application 照常创建,胶囊和别的服务跟着起来。shell 能拿任意 App 的 provider(`content` 命令用的同一条路)。
+         * Application 照常创建,别的服务跟着起来。shell 能拿任意 App 的 provider(`content` 命令用的同一条路)。
          */
         private fun maybeRestore() {
             val now = System.currentTimeMillis()

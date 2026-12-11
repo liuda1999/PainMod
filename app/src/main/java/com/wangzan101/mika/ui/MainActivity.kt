@@ -1,4 +1,4 @@
-package com.wangzan101.mika.ui
+﻿package com.wangzan101.mika.ui
 
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -328,7 +328,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // 用户先前点了「完全退出」:打开 PainMod 就回来,胶囊和退出时略过的启动工作在这里补上
+        // 用户先前点了「完全退出」:打开 PainMod 就回来,退出时略过的启动工作在这里补上
         com.wangzan101.mika.MikaQuit.resume(this)
         // 主人亲手打开 PainMod:清掉「系统里被主动停止」的记录,按已有授权重新排上来电待命的周期检查
         CallStandbyRecoveryJob.onOwnerOpenedApp(application as MikaApp)
@@ -443,7 +443,7 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(EXTRA_OPEN_TEACH)
     }
 
-    /** 胶囊菜单「语音聊天」直开:信号 +1 交给界面层;读一次就摘掉,旋转不重复触发。 */
+    /** 「语音聊天」直开:信号 +1 交给界面层;读一次就摘掉,旋转不重复触发。 */
     private fun takeVoiceCall(intent: Intent) {
         if (!intent.getBooleanExtra(EXTRA_OPEN_VOICE_CALL, false)) return
         voiceCallSignal++

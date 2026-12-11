@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings.ui.models
+﻿package com.wangzan101.mika.settings.ui.models
 
 import com.wangzan101.mika.core.model.ApiKeyText
 import com.wangzan101.mika.core.model.Capabilities
@@ -20,7 +20,7 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.settings.AesGcmKeyCipher
 import com.wangzan101.mika.settings.BaseUrlUpdate
 import com.wangzan101.mika.settings.ClientSetup
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.settings.KeyCipher
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.ProviderPresets

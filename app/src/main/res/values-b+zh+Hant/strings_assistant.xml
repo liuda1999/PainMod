@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assistant_hint">問問 痛苦模組…</string>
     <string name="assistant_this_screen">這一屏</string>
@@ -12,7 +12,7 @@
     <string name="assistant_mic">按住說話，點一下轉文字</string>
     <string name="assistant_role_title">設為預設數位助理</string>
     <string name="assistant_role_on">長按電源鍵或主畫面鍵叫出 痛苦模組，帶上目前螢幕</string>
-    <string name="assistant_role_off">把 痛苦模組 設為預設數位助理，長按就能叫出，不用膠囊</string>
+    <string name="assistant_role_off">把 痛苦模組 設為預設數位助理，長按就能叫出</string>
     <string name="assistant_role_held">已設定</string>
     <string name="assistant_role_not_held">未設定</string>
     <string name="assistant_role_set_now">用內建助手一鍵設定</string>

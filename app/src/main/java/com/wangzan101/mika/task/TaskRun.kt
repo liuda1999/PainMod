@@ -1,4 +1,4 @@
-package com.wangzan101.mika.task
+﻿package com.wangzan101.mika.task
 
 import android.graphics.Bitmap
 import android.os.IBinder
@@ -226,7 +226,7 @@ class TaskRun(
     internal var feedTitle: String? = null
     /**
      * 给人看的用户那句:条件检查显示条件原文,数据来源的 Run 显示它的名字,别的显示 [goal](小应用页面填进来的值前后那对看不见的标记去掉,见 [PageValues])。
-     * 对话、通知、胶囊卡片、浏览器页内卡片、屏幕列表、远程查看都显示这一句,不显示 [goal]。
+     * 对话、通知、浏览器页内卡片、屏幕列表、远程查看都显示这一句,不显示 [goal]。
      */
     internal val shownGoal: String get() = triggerCondition ?: feedTitle ?: PageValues.plain(goal)
     internal var triggerThreadId: String? = null
@@ -321,7 +321,7 @@ class TaskRun(
     val frames: StateFlow<Bitmap?> get() = runState.frames
     /** 个人助手的缩略图只收本任务获准展示的手机画面。 */
     val phoneFrames: StateFlow<Bitmap?> get() = runState.phoneFrames
-    /** 本任务到此刻的活动(实际做过的事);悬浮胶囊的卡片按任务取,不只看显示中的那个。 */
+    /** 本任务到此刻的活动(实际做过的事)。 */
     val activities: StateFlow<List<RunEvent.Activity>> get() = runState.activities
     /** 本任务的虚拟屏编号;屏到用到系统命令、事件工具或第一次打开 App 时才建,之前和释放之后为 -1。 */
     val displayId: StateFlow<Int> get() = runState.displayId
@@ -331,7 +331,7 @@ class TaskRun(
     val pipSoundOn: StateFlow<Boolean> get() = runState.pipSoundOn
     /** 此刻在用内置浏览器(工具的界面是网页);没用、任务结束后为 false。 */
     val webOpen: StateFlow<Boolean> get() = runState.webOpen
-    /** 本任务进行中插的话和它们的去向;悬浮胶囊的对话卡片按任务取。 */
+    /** 本任务进行中插的话和它们的去向。 */
     val steers: StateFlow<List<SteerNote>> get() = runState.steers
 
     /** 让界面显示这个任务:成为显示中的任务,并把自己的各项抄到服务对外的流。 */

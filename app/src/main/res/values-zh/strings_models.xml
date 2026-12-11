@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="model_context_title">上下文与压缩</string>
     <string name="model_context_note">留空使用自动值。同一服务商的同一模型在各用途间共用这份设置，下次任务生效。</string>
@@ -202,7 +202,7 @@
     <string name="speech_system_silent_note">上次在这台手机上没有响应，重新选它可以再试</string>
     <string name="speech_tag_silent">没响应</string>
     <string name="speech_tag_speech">语音</string>
-    <string name="speech_off_note">输入框和胶囊不能按住说话</string>
+    <string name="speech_off_note">输入框不能按住说话</string>
     <string name="speech_footer">只列像语音模型的；列表里没有的可以手填模型名，选的时候先试转一小段。</string>
     <string name="models_daily_token_budget">服务商每日 Token 预算</string>
     <string name="models_daily_token_budget_sub">按本地日历日统计这家所有模型和用途的已报告输入与输出 Token。达到预算后不再发起下一次请求；在途请求可能超量，未报告用量按 0 计。本地日期变更后自动恢复。</string>

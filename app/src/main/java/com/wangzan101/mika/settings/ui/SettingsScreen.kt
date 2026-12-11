@@ -32,11 +32,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.R
-import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.sandbox.SandboxState
 import com.wangzan101.mika.cap.web.WebProxy
-import com.wangzan101.mika.capsule.CapsuleMode
-import com.wangzan101.mika.capsule.CapsuleSetup
 import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.cap.sandbox.SandboxStatus
 import com.wangzan101.mika.core.model.ModelRole
@@ -92,9 +89,6 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.mika.about.ui.AboutCopy
 import com.wangzan101.mika.about.ui.TrailingValue
 import com.wangzan101.mika.backup.ui.BackupScreen
-import com.wangzan101.mika.capsule.ui.CapsuleEntriesScreen
-import com.wangzan101.mika.capsule.ui.CapsuleScreen
-import com.wangzan101.mika.capsule.ui.CapsuleSettingsCopy
 import com.wangzan101.mika.chat.ui.AutoArchiveDialog
 import com.wangzan101.mika.files.ui.DeviceDirectoriesScreen
 import com.wangzan101.mika.mcp.ui.McpScreen
@@ -238,9 +232,6 @@ fun SettingsScreen(
     var externalSchedule by remember { mutableStateOf(flags.externalSchedule()) }
     var autoArchiveDays by remember { mutableStateOf(flags.autoArchiveDays()) }
     var editingAutoArchive by remember { mutableStateOf(false) }
-    val capsuleMode by remember(flags) { flags.capsuleModeChanges() }.collectAsState(flags.capsuleMode())
-    var capsuleIdleOpacity by remember { mutableStateOf(flags.capsuleIdleOpacity()) }
-    var capsuleCardScale by remember { mutableStateOf(flags.capsuleCardScale()) }
     // 换语言时界面会重建,这里每次进来读一次即可
     val language = remember { AppLanguage.current(context) }
     var speed by remember { mutableStateOf(flags.speedFlags()) }
@@ -348,7 +339,6 @@ fun SettingsScreen(
             onOpenAppAccess = { page = SettingsPage.AppAccess },
             onOpenSmsLogin = { page = SettingsPage.SmsLogin },
             onOpenDuringWork = { page = SettingsPage.DuringWork },
-            capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
             onOpenNotifications = { page = SettingsPage.Notifications },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             personalStart = personalStart,
@@ -418,7 +408,6 @@ fun SettingsScreen(
             proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
             webSearch = webSearch, onOpenWebSearch = { editingSearch = true },
             onOpenFiles = onOpenFiles,
-            capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             personalStart = personalStart,
             onPersonalStart = { flags.setPersonalStart(it); personalStart = it },
@@ -496,18 +485,6 @@ fun SettingsScreen(
             onOpenWorkflows = { page = SettingsPage.Workflows })
         SettingsPage.Checklists -> SavedChecklistsScreen(savedChecklists, onBack = back)
         SettingsPage.Workflows -> WorkflowsScreen(workflows, onBack = back)
-        SettingsPage.Capsule -> CapsuleScreen(
-            capsuleMode, onMode = {
-                flags.setCapsuleMode(it)
-                if (CapsuleSetup.needsAccessibility(it, ScreenAccessibility.instance.value != null)) onFix(Fix.OpenAccessibility)
-            }, onBack = back,
-            idleOpacity = capsuleIdleOpacity,
-            onIdleOpacity = { flags.setCapsuleIdleOpacity(it); capsuleIdleOpacity = it },
-            cardScale = capsuleCardScale,
-            onCardScale = { flags.setCapsuleCardScale(it); capsuleCardScale = it },
-            onOpenEntries = { page = SettingsPage.CapsuleEntries },
-        )
-        SettingsPage.CapsuleEntries -> CapsuleEntriesScreen(onBack = back)
         SettingsPage.Plugins -> PluginsScreen(pluginRegistry, onBack = back)
         SettingsPage.EnvVars -> EnvVarSettingsScreen(remember { com.wangzan101.mika.settings.EnvVarStore.get(context) }, onBack = back)
         SettingsPage.Sandbox -> SandboxScreen(onBack = back)
@@ -652,9 +629,6 @@ internal fun SettingsContent(
     onOpenAppAccess: () -> Unit = {},
     onOpenSmsLogin: () -> Unit = {},
     onOpenDuringWork: () -> Unit = {},
-    /** 悬浮胶囊此刻的选择,写在「悬浮胶囊」一行的右边。 */
-    capsuleMode: CapsuleMode = CapsuleMode.DEFAULT,
-    onOpenCapsule: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     /** 此刻选的界面语言,写在「语言与外观」一行的右边。 */
     language: AppLanguage = AppLanguage.System,
@@ -922,9 +896,6 @@ internal fun AdvancedCategoryScreen(
     webSearch: WebSearchConfig? = null,
     onOpenWebSearch: () -> Unit = {},
     onOpenFiles: () -> Unit = {},
-    /** 悬浮胶囊此刻的选择,写在「悬浮胶囊」一行的右边。 */
-    capsuleMode: CapsuleMode = CapsuleMode.DEFAULT,
-    onOpenCapsule: () -> Unit = {},
     /** 此刻选的界面语言,写在「语言与外观」一行的右边。 */
     language: AppLanguage = AppLanguage.System,
     onOpenLanguage: () -> Unit = {},
@@ -964,10 +935,6 @@ internal fun AdvancedCategoryScreen(
         }
         GroupCard {
             ListRow(MikaIcons.Paperclip, stringResource(R.string.file_library_title), first = true, onClick = onOpenFiles) { RowChevron() }
-            ListRow(MikaIcons.Message, CapsuleSettingsCopy.TITLE, onClick = onOpenCapsule) {
-                RowValue(CapsuleSettingsCopy.label(capsuleMode))
-                RowChevron()
-            }
             ListRow(MikaIcons.Globe, stringResource(R.string.settings_language_appearance), onClick = onOpenLanguage) {
                 RowValue(languageLabel(language))
                 RowChevron()

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">다른 직접 처리를 먼저 끝낸 다음 이 작업을 진행하세요</string>
+    <string name="card_hint_answer">PainMod에게 답하기…</string>
+    <string name="card_hint_continue">이어서 말하기…</string>
+    <string name="card_approve_once">이번 한 번만 승인</string>
+    <string name="card_continue_last">지난 채팅 이어가기</string>
+    <plurals name="card_queued_behind">
+        <item quantity="other">이 작업 다음으로 %1$d건이 더 기다리고 있어요</item>
+    </plurals>
+    <string name="card_held">대기 중</string>
+    <string name="card_handed_over">직접 처리 중</string>
+    <string name="card_running">작업 중</string>
+    <string name="card_done">완료</string>
+    <string name="card_failed">실패했어요</string>
+    <string name="card_stopped">중지됨</string>
+    <string name="card_done_tap">완료 · 눌러서 결과 보기</string>
+    <string name="card_failed_tap">실패 · 눌러서 이유 보기</string>
+    <string name="card_needs_you">확인이 필요해요: %1$s</string>
+    <string name="card_handle_it">확인해 보세요</string>
+    <string name="card_needs_ok">승인이 필요해요: %1$s</string>
+    <string name="card_asks">PainMod의 질문: %1$s</string>
+    <string name="card_hold_why">대기 중: %1$s</string>
+    <string name="card_you_handle">내 차례</string>
+    <string name="card_thinking">다음 단계를 생각하는 중</string>
+    <string name="card_run_continuing">이어서 진행 중</string>
+    <string name="card_replay">경로를 따라 진행 중 %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="other">%1$d단계 한 번에</item>
+    </plurals>
+    <string name="voice_answer_title">PainMod에게 답하는 중</string>
+    <string name="voice_continue_title">“%1$s” 이어가는 중</string>
+    <string name="voice_steered">작업에 전달함: %1$s</string>
+    <string name="voice_answered">답변함: %1$s</string>
+    <string name="voice_sent">보냄: %1$s</string>
+    <string name="voice_need_mic">눌러서 PainMod의 마이크 허용</string>
+    <string name="voice_not_ready">음성 입력이 준비되지 않았어요 · 누르기</string>
+    <string name="voice_service_need_mic">음성 인식이 아직 녹음할 수 없어요 · 누르기</string>
+    
+    <string name="and_more">" 외"</string>
+    <string name="pip_size_smaller">미리보기 축소</string>
+    <string name="pip_size_larger">미리보기 확대</string>
+    <string name="pip_size_reset">크기 초기화</string>
+</resources>

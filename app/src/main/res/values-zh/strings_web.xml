@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">个别网站的登录可能仍在,如需彻底清除请用「全部退出」。</string>
     <string name="web_challenged_note">痛苦模组 最近在这个网站上碰到过人机验证或访问拦截。如果一直这样,可以清除这个网站的数据(Cookie 与网页存储)后重新登录。</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">留下了另一页</string>
     <string name="kept_reason_app_exit">痛苦模组 退出了</string>
     <string name="kept_chat_sub">后台保持着 1 个网页</string>
-    <string name="kept_capsule">后台网页运行中</string>
     <string name="kept_card_title">后台网页</string>
     <string name="kept_card_left">还剩 %1$s</string>
     <string name="kept_card_from">来自对话「%1$s」</string>

@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat.ui
+﻿package com.wangzan101.mika.chat.ui
 import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.chat.RetryAttachmentStatus
 import com.wangzan101.mika.chat.CurrentChat
@@ -180,7 +180,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         }
     }
 
-    /** 这个对话的编号定下来了:绑上草稿时选的项目,告诉悬浮胶囊此刻在这个对话(新开的对话到这一刻才有编号)。 */
+    /** 这个对话的编号定下来了:绑上草稿时选的项目,记下此刻在这个对话(新开的对话到这一刻才有编号)。 */
     private fun claim(id: String) {
         val boundProject = (_ui.value.projectId ?: store.projectId(id))?.takeIf { projectStore == null || projectStore.get(it) != null }
         if (boundProject != null && store.projectId(id) != boundProject) {

@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat.ui
+﻿package com.wangzan101.mika.chat.ui
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -42,8 +42,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.PhoneServices
-import com.wangzan101.mika.capsule.previewFrames
-import com.wangzan101.mika.capsule.sameFrame
+import com.wangzan101.mika.ui.components.previewFrames
+import com.wangzan101.mika.ui.components.sameFrame
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.i18n.tr
@@ -88,7 +88,7 @@ fun orderedScreens(rows: List<ScreenRow>): List<ScreenRow> =
 
 /**
  * 侧栏「进行中」旁边进来的「后台屏」页:每个在跑的任务一张卡,写它在做什么、正在用哪个 App、状态,能展开看实时画面。
- * 只读——停任务、回对话还是在对话页和胶囊里做;点卡片回到任务所在的对话。
+ * 只读——停任务、回对话还是在对话页里做;点卡片回到任务所在的对话。
  *
  * 数据取自各任务自己的流(状态、屏、画面、做过的事),不是服务对外的「显示中的任务」那一份:
  * 并行时没在显示的那几块屏照样是实的。最上面的 App 只在任务又做了一件事时重查,不轮询。

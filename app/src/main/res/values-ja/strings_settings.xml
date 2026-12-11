@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_personal_start">起動時にパーソナルアシスタントを開く</string>
     <string name="language_title">言語</string>
@@ -74,24 +74,6 @@
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>
-    <string name="capsule_settings_title">フローティングカプセル</string>
-    <string name="capsule_settings_sub">ほかのアプリを使っている間も、画面上でタスクの進行状況を確認できます</string>
-    <string name="capsule_settings_foot">カプセルは、すでにオンになっている PainMod のユーザー補助サービスで表示するので、追加の権限は不要です。そのサービスがオフの場合や、表示できない場合でも、通知は届きます。</string>
-    <string name="capsule_settings_background">スマホによっては、バックグラウンドのアプリが終了されます。カプセルが消える場合は、スマホのシステム設定で、PainMod のバックグラウンド実行と自動起動を許可してください。</string>
-    <string name="capsule_mode_off">オフ</string>
-    <string name="capsule_mode_tasks">タスク中</string>
-    <string name="capsule_mode_always">常に表示</string>
-    <string name="capsule_mode_off_detail">通知のみ</string>
-    <string name="capsule_mode_tasks_detail">タスクの実行中や対応待ちの間だけ表示し、終わって数秒後に消えます</string>
-    <string name="capsule_mode_always_detail">タスクがないときも、PainMod のアイコンを画面に表示し続けます</string>
-    <string name="capsule_idle_opacity">待機時の不透明度</string>
-    <string name="capsule_idle_opacity_detail">数秒間操作しないときの表示の濃さ。対応が必要な状態は常に完全不透明で表示します</string>
-    <string name="capsule_card_size">カードサイズ</string>
-    <string name="capsule_card_size_detail">展開したカードと文字をまとめて拡大・縮小します。しまったカプセルは変わりません</string>
-    <string name="capsule_card_size_small">小</string>
-    <string name="capsule_card_size_normal">標準</string>
-    <string name="capsule_card_size_large">大</string>
-    <string name="capsule_card_size_xlarge">特大</string>
     <string name="routes_saved">保存した手順</string>
     <string name="loading">読み込み中</string>
     <plurals name="routes_count">
@@ -151,7 +133,7 @@
     <string name="skin_change">別の画像を選ぶ</string>
     <string name="logo_group">ロゴ</string>
     <string name="logo_reset">標準のロゴに戻す</string>
-    <string name="logo_about">フローティングカプセルとアプリ内のロゴがこの画像になります。ホーム画面のアイコンは変わりません。</string>
+    <string name="logo_about">アプリ内のロゴがこの画像になります。ホーム画面のアイコンは変わりません。</string>
     <string name="skin_scrim">画像の暗さ</string>
     <string name="skin_position">画像の位置</string>
     <string name="skin_blur">ぼかし</string>
@@ -259,8 +241,8 @@
     <string name="mcp_custom_budget">タスクあたりのコスト上限</string>
     <string name="settings_show_task_cost">タスクの費用を表示</string>
     <string name="quit_title">PainMod を完全に終了</string>
-    <string name="quit_row_sub">バックグラウンドのタスクを停止し、フローティングカプセルを閉じます</string>
-    <string name="quit_confirm_body">実行中のタスクは停止し、フローティングカプセルと通知は消えます。次に PainMod を開くと元に戻ります。</string>
+    <string name="quit_row_sub">バックグラウンドのタスクを停止します</string>
+    <string name="quit_confirm_body">実行中のタスクは停止し、通知は消えます。次に PainMod を開くと元に戻ります。</string>
     <string name="quit_confirm_action">終了</string>
     <string name="settings_task_token_budget">タスクごとの Token 予算</string>
     <string name="settings_task_token_budget_sub">プロバイダーが報告した入力・出力 Token のみを集計します。予算に達すると次のリクエストを開始しません。実行中のリクエストで予算を超える場合があり、使用量が報告されない呼び出しは 0 として扱います。</string>

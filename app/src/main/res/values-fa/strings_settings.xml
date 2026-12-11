@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="language_title">زبان</string>
     <string name="language_prompt_title">زبان</string>
@@ -88,24 +88,6 @@
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>
     </plurals>
-    <string name="capsule_settings_title">کپسول شناور</string>
-    <string name="capsule_settings_sub">هنگام استفاده از برنامه‌های دیگر، پیشرفت کار را روی صفحه ببینید</string>
-    <string name="capsule_settings_foot">کپسول با سرویس دسترس‌پذیری فعال PainMod نمایش داده می‌شود و به مجوز اضافی نیاز ندارد. اگر سرویس خاموش باشد یا نتواند کپسول را نمایش دهد، همچنان اعلان دریافت می‌کنید.</string>
-    <string name="capsule_settings_background">بعضی گوشی‌ها برنامه‌ها را در پس‌زمینه می‌بندند. اگر کپسول ناپدید شد، در تنظیمات سیستم اجازهٔ اجرا در پس‌زمینه و شروع خودکار را به PainMod بدهید.</string>
-    <string name="capsule_mode_off">خاموش</string>
-    <string name="capsule_mode_tasks">هنگام انجام کار</string>
-    <string name="capsule_mode_always">همیشه</string>
-    <string name="capsule_mode_off_detail">فقط اعلان‌ها</string>
-    <string name="capsule_mode_tasks_detail">هنگام اجرای کار یا انتظار برای شما ظاهر می‌شود و چند ثانیه پس از آن ناپدید می‌شود</string>
-    <string name="capsule_mode_always_detail">حتی بدون کار، نماد PainMod را روی صفحه نگه می‌دارد</string>
-    <string name="capsule_idle_opacity">میزان وضوح در حالت غیرفعال</string>
-    <string name="capsule_idle_opacity_detail">پس از چند ثانیه بدون لمس اعمال می‌شود؛ موارد نیازمند توجه شما کاملاً قابل مشاهده می‌مانند</string>
-    <string name="capsule_card_size">اندازهٔ کارت</string>
-    <string name="capsule_card_size_detail">کارت بازشده و متنش با هم کوچک و بزرگ می‌شوند؛ کپسول جمع‌شده تغییر نمی‌کند</string>
-    <string name="capsule_card_size_small">کوچک</string>
-    <string name="capsule_card_size_normal">استاندارد</string>
-    <string name="capsule_card_size_large">بزرگ</string>
-    <string name="capsule_card_size_xlarge">بسیار بزرگ</string>
     <string name="routes_saved">مسیرهای ذخیره‌شده</string>
     <string name="loading">در حال بارگذاری</string>
     <plurals name="routes_count">
@@ -166,7 +148,7 @@
     <string name="skin_change">انتخاب تصویر دیگر</string>
     <string name="logo_group">لوگو</string>
     <string name="logo_reset">استفاده از لوگوی پیش‌فرض</string>
-    <string name="logo_about">کپسول شناور و لوگوی داخل برنامه از این تصویر استفاده می‌کنند. نماد صفحهٔ اصلی تغییر نمی‌کند.</string>
+    <string name="logo_about">لوگوی داخل برنامه از این تصویر استفاده می‌کند. نماد صفحهٔ اصلی تغییر نمی‌کند.</string>
     <string name="skin_scrim">کم‌رنگ کردن تصویر</string>
     <string name="skin_position">جای تصویر</string>
     <string name="skin_blur">تاری</string>
@@ -273,8 +255,8 @@
     <string name="mcp_custom_preview">طول پیش‌نمایش نتیجه</string>
     <string name="mcp_custom_budget">بودجه هزینه هر کار</string>
     <string name="quit_title">خروج کامل از PainMod</string>
-    <string name="quit_row_sub">کارهای پس‌زمینه را متوقف و کپسول شناور را پنهان می‌کند</string>
-    <string name="quit_confirm_body">کارهای در حال اجرا متوقف می‌شوند و کپسول شناور و اعلان‌ها ناپدید می‌شوند. با باز کردن دوبارهٔ PainMod همه‌چیز برمی‌گردد.</string>
+    <string name="quit_row_sub">کارهای پس‌زمینه را متوقف می‌کند</string>
+    <string name="quit_confirm_body">کارهای در حال اجرا متوقف می‌شوند و اعلان‌ها ناپدید می‌شوند. با باز کردن دوبارهٔ PainMod همه‌چیز برمی‌گردد.</string>
     <string name="quit_confirm_action">خروج</string>
     <string name="settings_task_token_budget">سقف توکن برای هر کار</string>
     <string name="settings_task_token_budget_sub">فقط توکن‌های ورودی و خروجی گزارش‌شده توسط ارائه‌دهنده حساب می‌شوند. با رسیدن به سقف، درخواست دیگری ارسال نمی‌شود. درخواست در حال اجرا ممکن است مصرف را از سقف بگذراند؛ تماس‌های بدون مصرف گزارش‌شده صفر حساب می‌شوند.</string>

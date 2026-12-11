@@ -2,14 +2,6 @@ package com.wangzan101.mika.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.wangzan101.mika.capsule.CapsuleCardScale
-import com.wangzan101.mika.capsule.CapsuleDock
-import com.wangzan101.mika.capsule.CardDocking
-import com.wangzan101.mika.capsule.CapsuleIdleOpacity
-import com.wangzan101.mika.capsule.CapsuleLauncher
-import com.wangzan101.mika.capsule.CapsuleMode
-import com.wangzan101.mika.capsule.DockSide
-import com.wangzan101.mika.capsule.LaunchSlot
 import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.cap.phone.OperatingPace
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
@@ -385,30 +377,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     fun setPersona(on: Boolean) {
         prefs.edit().putBoolean(PERSONA, on).commit()
     }
-    /** 悬浮胶囊:关闭、有任务时显示(默认)、一直显示。 */
-    fun capsuleMode(): CapsuleMode = CapsuleMode.parse(prefs.getString(CAPSULE_MODE, null))
-
-    fun setCapsuleMode(mode: CapsuleMode) {
-        val previous = capsuleMode()
-        val edit = prefs.edit().putString(CAPSULE_MODE, mode.name)
-        val resume = if (mode != CapsuleMode.Off) mode else previous
-        if (resume != CapsuleMode.Off) edit.putString(CAPSULE_RESUME_MODE, resume.name)
-        edit.commit()
-    }
-
-    /** Quick Settings restores the user's previous non-off mode. */
-    fun toggleCapsule() {
-        val saved = CapsuleMode.parse(prefs.getString(CAPSULE_RESUME_MODE, null))
-        setCapsuleMode(if (capsuleMode() == CapsuleMode.Off) saved.takeIf { it != CapsuleMode.Off } ?: CapsuleMode.Always else CapsuleMode.Off)
-    }
-
-    fun capsuleHideAtEdge(): Boolean = prefs.getBoolean(CAPSULE_HIDE_AT_EDGE, false)
-    fun setCapsuleHideAtEdge(on: Boolean) { prefs.edit().putBoolean(CAPSULE_HIDE_AT_EDGE, on).commit() }
-    fun capsuleHideAtEdgeChanges(): Flow<Boolean> = booleanChanges(CAPSULE_HIDE_AT_EDGE, ::capsuleHideAtEdge)
-
-    fun capsuleHideFullscreen(): Boolean = prefs.getBoolean(CAPSULE_HIDE_FULLSCREEN, false)
-    fun setCapsuleHideFullscreen(on: Boolean) { prefs.edit().putBoolean(CAPSULE_HIDE_FULLSCREEN, on).commit() }
-    fun capsuleHideFullscreenChanges(): Flow<Boolean> = booleanChanges(CAPSULE_HIDE_FULLSCREEN, ::capsuleHideFullscreen)
 
     private fun booleanChanges(prefKey: String, value: () -> Boolean): Flow<Boolean> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
@@ -419,73 +387,9 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.distinctUntilChanged()
 
-    /** 胶囊开关的当前值,之后每次改动再发一次。 */
-    fun capsuleModeChanges(): Flow<CapsuleMode> = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            // 清空全部设置时 key 为 null
-            if (key == null || key == CAPSULE_MODE) trySend(capsuleMode())
-        }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        send(capsuleMode())
-        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }.distinctUntilChanged()
-
-    /** 胶囊静置后的不透明度;只认 20/40/70/100,默认 40。 */
-    fun capsuleIdleOpacity(): CapsuleIdleOpacity = CapsuleIdleOpacity.parse(prefs.getInt(CAPSULE_IDLE_OPACITY, CapsuleIdleOpacity.DEFAULT.percent))
-
-    fun setCapsuleIdleOpacity(opacity: CapsuleIdleOpacity) {
-        prefs.edit().putInt(CAPSULE_IDLE_OPACITY, opacity.percent).commit()
-    }
-
-    fun capsuleIdleOpacityChanges(): Flow<CapsuleIdleOpacity> = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == CAPSULE_IDLE_OPACITY) trySend(capsuleIdleOpacity())
-        }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        send(capsuleIdleOpacity())
-        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }.distinctUntilChanged()
-
-    /** 展开的胶囊卡片整体缩放的档位;只认 85/100/115/130,默认 100(标准)。 */
-    fun capsuleCardScale(): CapsuleCardScale = CapsuleCardScale.parse(prefs.getInt(CAPSULE_CARD_SCALE, CapsuleCardScale.DEFAULT.percent))
-
-    fun setCapsuleCardScale(scale: CapsuleCardScale) {
-        prefs.edit().putInt(CAPSULE_CARD_SCALE, scale.percent).commit()
-    }
-
-    fun capsuleCardScaleChanges(): Flow<CapsuleCardScale> = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == CAPSULE_CARD_SCALE) trySend(capsuleCardScale())
-        }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        send(capsuleCardScale())
-        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }.distinctUntilChanged()
-
-    /** 点开胶囊后扇形里能换的那四格,按从上到下的顺序;没存过或存坏了就是默认四个。 */
-    fun capsuleSlots(): List<LaunchSlot> = CapsuleLauncher.parse(prefs.getString(CAPSULE_SLOTS, null))
-
-    fun setCapsuleSlots(slots: List<LaunchSlot>) {
-        prefs.edit().putString(CAPSULE_SLOTS, CapsuleLauncher.format(slots)).commit()
-    }
-
-    fun capsuleSlotsChanges(): Flow<List<LaunchSlot>> = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == CAPSULE_SLOTS) trySend(capsuleSlots())
-        }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        send(capsuleSlots())
-        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }.distinctUntilChanged()
-
-    /** 长按胶囊直接说话;默认开。 */
-    fun capsuleHoldToTalk(): Boolean = prefs.getBoolean(CAPSULE_HOLD_TO_TALK, true)
-    fun setCapsuleHoldToTalk(on: Boolean) { prefs.edit().putBoolean(CAPSULE_HOLD_TO_TALK, on).commit() }
-    fun capsuleHoldToTalkChanges(): Flow<Boolean> = booleanChanges(CAPSULE_HOLD_TO_TALK, ::capsuleHoldToTalk)
-
     /**
      * 用户点了「完全退出」,要到下次打开 PainMod 的界面为止([com.wangzan101.mika.MikaQuit])。
-     * 在这期间进程可能被无障碍服务重新拉起:胶囊不画、后台服务不补起、自动恢复也不做,直到用户自己打开 App。
+     * 在这期间进程可能被无障碍服务重新拉起:后台服务不补起、自动恢复也不做,直到用户自己打开 App。
      */
     fun quitRequested(): Boolean = prefs.getBoolean(QUIT_REQUESTED, false)
 
@@ -513,26 +417,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         send(quitRequested())
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.distinctUntilChanged()
-
-    /** 胶囊停在哪:左边还是右边、高度占可摆范围的比例;没拖过时在右上角。 */
-    fun capsuleDock(): CapsuleDock = CapsuleDock(
-        if (prefs.getString(CAPSULE_SIDE, null) == DockSide.Left.name) DockSide.Left else DockSide.Right,
-        prefs.getFloat(CAPSULE_HEIGHT, 0f).coerceIn(0f, 1f),
-    )
-
-    fun setCapsuleDock(dock: CapsuleDock) {
-        prefs.edit().putString(CAPSULE_SIDE, dock.side.name).putFloat(CAPSULE_HEIGHT, dock.fraction).apply()
-    }
-
-    /**
-     * 展开的卡片停在哪:上边在可摆范围里的比例(见 [com.wangzan101.mika.capsule.CardDocking.release]);没记过时最高的卡片在正中。
-     * 以前按固定高的卡片记的比例正好就是它的上边比例,照样读。
-     */
-    fun capsuleCardFraction(): Float = prefs.getFloat(CAPSULE_CARD_HEIGHT, CardDocking.DEFAULT_FRACTION).coerceIn(0f, 1f)
-
-    fun setCapsuleCardFraction(fraction: Float) {
-        prefs.edit().putFloat(CAPSULE_CARD_HEIGHT, fraction.coerceIn(0f, 1f)).apply()
-    }
 
     companion object {
         const val PREFS = "feature_flags"
@@ -601,20 +485,9 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val SKIN_HUE = "skin_hue"
         private const val LOGO_VERSION = "logo_version"
         private val SKIN_KEYS = setOf(SKIN_VERSION, SKIN_SCRIM, SKIN_BLUR, SKIN_FOCUS, SKIN_ACCENT_FOLLOW, SKIN_HUE)
-        private const val CAPSULE_MODE = "capsule_mode"
-        private const val CAPSULE_RESUME_MODE = "capsule_resume_mode"
-        private const val CAPSULE_HIDE_AT_EDGE = "capsule_hide_at_edge"
-        private const val CAPSULE_HIDE_FULLSCREEN = "capsule_hide_fullscreen"
-        private const val CAPSULE_IDLE_OPACITY = "capsule_idle_opacity"
-        private const val CAPSULE_CARD_SCALE = "capsule_card_scale"
-        private const val CAPSULE_SLOTS = "capsule_slots"
-        private const val CAPSULE_HOLD_TO_TALK = "capsule_hold_to_talk"
         private const val QUIT_REQUESTED = "quit_requested"
         private const val QUIT_KEEPS_SCHEDULES = "quit_keeps_schedules"
         private const val EXIT_AFTER_SCHEDULED = "exit_after_scheduled"
-        private const val CAPSULE_SIDE = "capsule_side"
-        private const val CAPSULE_HEIGHT = "capsule_height"
-        private const val CAPSULE_CARD_HEIGHT = "capsule_card_height"
 
         fun get(context: Context) = FeatureFlags(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
     }

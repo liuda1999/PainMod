@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">Termine primeiro a outra tarefa que precisa de você, depois esta</string>
+    <string name="card_hint_answer">Responder ao PainMod…</string>
+    <string name="card_hint_continue">Continue a conversa…</string>
+    <string name="card_approve_once">Aprovar só desta vez</string>
+    <string name="card_continue_last">Continuar a última conversa</string>
+    <plurals name="card_queued_behind">
+        <item quantity="one">Depois desta, mais %1$d espera por você</item>
+        <item quantity="many">Depois desta, mais %1$d esperam por você</item>
+        <item quantity="other">Depois desta, mais %1$d esperam por você</item>
+    </plurals>
+    <string name="card_held">Em espera</string>
+    <string name="card_handed_over">Com você</string>
+    <string name="card_running">Trabalhando</string>
+    <string name="card_done">Concluído</string>
+    <string name="card_failed">Não deu certo</string>
+    <string name="card_stopped">Parado</string>
+    <string name="card_done_tap">Concluído · toque para ver o resultado</string>
+    <string name="card_failed_tap">Não deu certo · toque para ver o motivo</string>
+    <string name="card_needs_you">Precisa de você: %1$s</string>
+    <string name="card_handle_it">dê uma olhada</string>
+    <string name="card_needs_ok">Precisa da sua aprovação: %1$s</string>
+    <string name="card_asks">O PainMod pergunta: %1$s</string>
+    <string name="card_hold_why">Em espera: %1$s</string>
+    <string name="card_you_handle">Sua vez</string>
+    <string name="card_thinking">Pensando no próximo passo</string>
+    <string name="card_run_continuing">Continuando</string>
+    <string name="card_replay">Seguindo um roteiro %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="one">%1$d passo de uma vez</item>
+        <item quantity="many">%1$d passos de uma vez</item>
+        <item quantity="other">%1$d passos de uma vez</item>
+    </plurals>
+    <string name="voice_answer_title">Respondendo ao PainMod</string>
+    <string name="voice_continue_title">Continuando “%1$s”</string>
+    <string name="voice_steered">Disse à tarefa: %1$s</string>
+    <string name="voice_answered">Respondido: %1$s</string>
+    <string name="voice_sent">Enviado: %1$s</string>
+    <string name="voice_need_mic">Toque para permitir o microfone no PainMod</string>
+    <string name="voice_not_ready">A entrada por voz não está pronta · toque</string>
+    <string name="voice_service_need_mic">O reconhecimento de fala ainda não pode gravar · toque</string>
+    
+    <string name="and_more">" e mais"</string>
+    <string name="pip_size_smaller">Reduzir prévia</string>
+    <string name="pip_size_larger">Ampliar prévia</string>
+    <string name="pip_size_reset">Redefinir tamanho</string>
+</resources>

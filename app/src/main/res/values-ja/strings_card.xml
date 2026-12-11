@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">先に別の引き継ぎを済ませてから、こちらをお願いします</string>
+    <string name="card_hint_answer">PainMod に答える…</string>
+    <string name="card_hint_continue">会話を続ける…</string>
+    <string name="card_approve_once">今回だけ許可</string>
+    <string name="card_continue_last">前回のチャットを続ける</string>
+    <plurals name="card_queued_behind">
+        <item quantity="other">このあと、あと %1$d 件が待っています</item>
+    </plurals>
+    <string name="card_held">保留中</string>
+    <string name="card_handed_over">操作中です</string>
+    <string name="card_running">作業中</string>
+    <string name="card_done">完了</string>
+    <string name="card_failed">うまくいきませんでした</string>
+    <string name="card_stopped">停止しました</string>
+    <string name="card_done_tap">完了 · タップで結果を見る</string>
+    <string name="card_failed_tap">うまくいきませんでした · タップで理由を見る</string>
+    <string name="card_needs_you">対応が必要: %1$s</string>
+    <string name="card_handle_it">確認する</string>
+    <string name="card_needs_ok">許可が必要: %1$s</string>
+    <string name="card_asks">PainMod からの質問: %1$s</string>
+    <string name="card_hold_why">保留中: %1$s</string>
+    <string name="card_you_handle">あなたの番です</string>
+    <string name="card_thinking">次の一手を考え中</string>
+    <string name="card_run_continuing">続行中</string>
+    <string name="card_replay">手順をたどっています %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="other">%1$d ステップを一度に</item>
+    </plurals>
+    <string name="voice_answer_title">PainMod に答える</string>
+    <string name="voice_continue_title">「%1$s」の続き</string>
+    <string name="voice_steered">タスクに伝えました: %1$s</string>
+    <string name="voice_answered">回答しました: %1$s</string>
+    <string name="voice_sent">送信しました: %1$s</string>
+    <string name="voice_need_mic">タップして PainMod のマイクを許可</string>
+    <string name="voice_not_ready">音声入力の準備ができていません · タップ</string>
+    <string name="voice_service_need_mic">音声認識がまだ録音できません · タップ</string>
+    
+    <string name="and_more">" など"</string>
+    <string name="pip_size_smaller">プレビューを縮小</string>
+    <string name="pip_size_larger">プレビューを拡大</string>
+    <string name="pip_size_reset">サイズをリセット</string>
+</resources>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">Miniaplicaciones</string>
     <string name="dev_miniapp_selftest">Autoprueba de miniaplicaciones</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">"Hazme una miniaplicación: "</string>
     <string name="miniapp_add_to_home">Añadir a la pantalla de inicio</string>
     <string name="miniapp_shortcut_failed">Tu pantalla de inicio no admite añadir accesos directos</string>
-    <string name="miniapp_pin_capsule">Fijar en la cápsula</string>
-    <string name="miniapp_capsule_pick">¿Qué espacio de la cápsula reemplazar?</string>
-    <string name="miniapp_capsule_pinned">Fijada en la cápsula</string>
-    <string name="miniapp_capsule_already">Ya está fijada en la cápsula</string>
-    <string name="miniapp_capsule_deleted">Miniaplicación eliminada</string>
     <string name="miniapp_chat_wrote">Anotado en %1$s</string>
     <string name="miniapp_chat_undo">Deshacer</string>
     <string name="miniapp_chat_undo_failed">No se pudo deshacer</string>

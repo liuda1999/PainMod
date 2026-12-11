@@ -20,19 +20,19 @@ import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.task.TriggerRuntime
 
 /**
- * 完全退出 PainMod:用户滑掉界面、或进程被系统回收时,无障碍服务还开着,悬浮胶囊和后台任务会一直在。
+ * 完全退出 PainMod:用户滑掉界面、或进程被系统回收时,无障碍服务还开着,后台任务会一直在。
  * 这里由用户明确点「退出」来做一次真正的退出:
- * 记下退出标记([FeatureFlags.quitRequested]),收起浮层,停掉任务、电脑连接和几个前台服务,收掉通知,最后结束进程。
+ * 记下退出标记([FeatureFlags.quitRequested]),停掉任务、电脑连接和几个前台服务,收掉通知,最后结束进程。
  * 无障碍服务本身不关(那是用户自己的系统设置,下次打开 PainMod 还要用);系统把它重新绑起来时,进程按退出标记安静地待着,
- * 不画胶囊、不补起电脑连接、也不替用户恢复,直到用户自己打开 PainMod([resume])。
+ * 不补起电脑连接、也不替用户恢复,直到用户自己打开 PainMod([resume])。
  */
 object MikaQuit {
     private val handler = Handler(Looper.getMainLooper())
     private var exit: Runnable? = null
 
     /**
-     * 从这里退出。界面在前台时传 Activity(顺带关掉这一屏);悬浮胶囊等没有界面的地方传应用上下文。
-     * 先立刻收起胶囊、停服务,过 [EXIT_DELAY_MS] 再清一遍通知并结束进程,留一点时间让服务停下来的善后做完
+     * 从这里退出。界面在前台时传 Activity(顺带关掉这一屏);没有界面的地方传应用上下文。
+     * 先停服务,过 [EXIT_DELAY_MS] 再清一遍通知并结束进程,留一点时间让服务停下来的善后做完
      * (任务服务销毁时会标中断、关掉留在后台的那一页)。
      */
     fun quit(context: Context) {
@@ -80,15 +80,12 @@ object MikaQuit {
         handler.post {
             exit?.let(handler::removeCallbacks)
             exit = null
-            app.capsule.resume()
         }
         flags.setQuitRequested(false)
         app.resumeAfterQuit()
     }
 
     private fun stopAll(app: MikaApp) {
-        // 浮层挂在无障碍服务上,进程结束前也可能还活着:先当场拆掉,别等进程
-        runCatching { app.capsule.stopNow() }
         // 来电待命的周期检查一并撤掉;重新打开 PainMod 时按原授权再排上
         CallStandbyRecoveryJob.reconcile(app, authorized = false)
         runCatching { RuntimePreparer.stop(app) }
@@ -107,7 +104,7 @@ object MikaQuit {
     }
 
     /**
-     * 用户又打开了 PainMod:撤掉还没执行的退出,清掉退出标记,让胶囊和启动时略过的事(没结束的运行的善后、
+     * 用户又打开了 PainMod:撤掉还没执行的退出,清掉退出标记,让启动时略过的事(没结束的运行的善后、
      * 运行环境准备)照常。进程已经被结束、系统重新拉起来时走的也是这里。
      */
     fun resume(context: Context) {
@@ -117,7 +114,6 @@ object MikaQuit {
         val flags = FeatureFlags.get(app)
         if (!flags.quitRequested()) return
         flags.setQuitRequested(false)
-        app.capsule.resume()
         app.resumeAfterQuit()
     }
 

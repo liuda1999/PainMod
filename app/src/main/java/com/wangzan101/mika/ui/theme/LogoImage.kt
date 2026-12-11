@@ -20,7 +20,7 @@ data class LogoCrop(val left: Int, val top: Int, val side: Int)
 /**
  * 自定义 logo:用户从相册选的一张图,居中裁成正方形、边长不超过 [SIDE],存在 `files/logo/logo.webp`。
  * 重新编码,原图的 EXIF 不带进来。版本号在 [FeatureFlags.logoVersion],0 是默认 logo。
- * App 内和悬浮胶囊的 logo 跟着换;关于页始终用原 logo。
+ * App 内的 logo 跟着换;关于页始终用原 logo。
  */
 object LogoImage {
     const val SIDE = 512

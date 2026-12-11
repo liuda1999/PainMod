@@ -1,10 +1,10 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.capsule.CapsuleCards
-import com.wangzan101.mika.capsule.CapsuleKind
-import com.wangzan101.mika.capsule.CapsuleRun
-import com.wangzan101.mika.capsule.CardContent
-import com.wangzan101.mika.capsule.CardRun
+import com.wangzan101.mika.card.Cards
+import com.wangzan101.mika.card.RunKind
+import com.wangzan101.mika.card.RunSnapshot
+import com.wangzan101.mika.card.CardContent
+import com.wangzan101.mika.card.CardRun
 import com.wangzan101.mika.core.agent.GateReason
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.i18n.ChineseTexts
@@ -49,7 +49,7 @@ class QueuedStateTest {
         assertEquals("已暂停" to "挪走了", TaskService.describe(TaskState.Held(TaskGate.paused("挪走了"))))
     }
 
-    @Test fun capsuleCardHasNoContinue() {
-        assertEquals(CardContent.Held(why, false), CapsuleCards.content(CardRun(CapsuleRun("a", "c-a", queued, goal = "订会议室"), CapsuleKind.Held, "")))
+    @Test fun cardHasNoContinueWhenQueued() {
+        assertEquals(CardContent.Held(why, false), Cards.content(CardRun(RunSnapshot("a", "c-a", queued, goal = "订会议室"), RunKind.Held, "")))
     }
 }

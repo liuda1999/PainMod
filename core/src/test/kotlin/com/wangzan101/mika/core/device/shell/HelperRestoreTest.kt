@@ -12,32 +12,30 @@ class HelperRestoreTest {
     private val yes = RestoreWish(revive = true, accessibility = true)
 
     @Test
-    fun wishFollowsCapsuleModeTasksAndAccessibility() {
-        assertTrue(RestoreWish.of(capsuleAlways = true, taskRunning = false, accessibilityWanted = true, accessibilityOn = false).revive)
-        assertTrue(RestoreWish.of(capsuleAlways = false, taskRunning = true, accessibilityWanted = true, accessibilityOn = false).revive)
-        // 无障碍还开着:异常死亡后也要回来并恢复授权,不能只在常驻胶囊或有任务时才修
-        val accessibility = RestoreWish.of(capsuleAlways = false, taskRunning = false, accessibilityWanted = true, accessibilityOn = true)
+    fun wishFollowsTasksAndAccessibility() {
+        assertTrue(RestoreWish.of(taskRunning = true, accessibilityWanted = true, accessibilityOn = false).revive)
+        // 无障碍还开着:异常死亡后也要回来并恢复授权,不能只在有任务时才修
+        val accessibility = RestoreWish.of(taskRunning = false, accessibilityWanted = true, accessibilityOn = true)
         assertTrue(accessibility.revive)
         assertTrue(accessibility.accessibility)
-        assertEquals(RestoreWish.NONE, RestoreWish.of(capsuleAlways = false, taskRunning = false, accessibilityWanted = true, accessibilityOn = false))
+        assertEquals(RestoreWish.NONE, RestoreWish.of(taskRunning = false, accessibilityWanted = true, accessibilityOn = false))
     }
 
     @Test
     fun explicitExitSuppressesEveryRestorePath() {
         for (input in listOf(
-            RestoreWish.of(capsuleAlways = true, taskRunning = false, accessibilityWanted = true, accessibilityOn = true, userExited = true),
-            RestoreWish.of(capsuleAlways = false, taskRunning = true, accessibilityWanted = true, accessibilityOn = true, userExited = true),
-            RestoreWish.of(capsuleAlways = false, taskRunning = false, accessibilityWanted = true, accessibilityOn = true, userExited = true),
+            RestoreWish.of(taskRunning = true, accessibilityWanted = true, accessibilityOn = true, userExited = true),
+            RestoreWish.of(taskRunning = false, accessibilityWanted = true, accessibilityOn = true, userExited = true),
         )) assertEquals(RestoreWish.NONE, input)
     }
 
     @Test
     fun accessibilityOnlyWhenWantedAndOn() {
-        assertTrue(RestoreWish.of(true, false, accessibilityWanted = true, accessibilityOn = true).accessibility)
+        assertTrue(RestoreWish.of(true, accessibilityWanted = true, accessibilityOn = true).accessibility)
         // 用户在 PainMod 里关掉了替我打开无障碍
-        assertFalse(RestoreWish.of(true, false, accessibilityWanted = false, accessibilityOn = true).accessibility)
+        assertFalse(RestoreWish.of(true, accessibilityWanted = false, accessibilityOn = true).accessibility)
         // 用户趁 PainMod 活着在系统设置里关掉了
-        assertFalse(RestoreWish.of(true, false, accessibilityWanted = true, accessibilityOn = false).accessibility)
+        assertFalse(RestoreWish.of(true, accessibilityWanted = true, accessibilityOn = false).accessibility)
     }
 
     @Test

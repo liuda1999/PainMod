@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">Aplikasi mini</string>
     <string name="dev_miniapp_selftest">Uji mandiri aplikasi mini</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">"Buatkan aplikasi mini: "</string>
     <string name="miniapp_add_to_home">Tambahkan ke layar utama</string>
     <string name="miniapp_shortcut_failed">Layar utama tidak mendukung penambahan pintasan</string>
-    <string name="miniapp_pin_capsule">Sematkan ke kapsul</string>
-    <string name="miniapp_capsule_pick">Ganti slot kapsul yang mana?</string>
-    <string name="miniapp_capsule_pinned">Disematkan ke kapsul</string>
-    <string name="miniapp_capsule_already">Sudah disematkan ke kapsul</string>
-    <string name="miniapp_capsule_deleted">Aplikasi mini yang dihapus</string>
     <string name="miniapp_chat_wrote">Dicatat di %1$s</string>
     <string name="miniapp_chat_undo">Urungkan</string>
     <string name="miniapp_chat_undo_failed">Tidak dapat diurungkan</string>

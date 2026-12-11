@@ -118,14 +118,6 @@ internal object SettingsSearchIndex {
 
         SettingsSearchEntry("advanced", Page(SettingsPage.AdvancedCategory), ADVANCED),
         SettingsSearchEntry("files", SettingsDestination.Files, R.string.file_library_title, listOf(ADVANCED)),
-        SettingsSearchEntry("capsule", Page(SettingsPage.Capsule), R.string.capsule_settings_title, listOf(ADVANCED)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_IDLE_OPACITY, R.string.capsule_idle_opacity, listOf(ADVANCED, R.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_CARD_SIZE, R.string.capsule_card_size, listOf(ADVANCED, R.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_AT_EDGE, R.string.capsule_hide_at_edge, listOf(ADVANCED, R.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_FULLSCREEN, R.string.capsule_hide_fullscreen, listOf(ADVANCED, R.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_QUICK_SETTINGS, R.string.capsule_tile_enabled, listOf(ADVANCED, R.string.capsule_settings_title)),
-        SettingsSearchEntry("capsule_entries", Page(SettingsPage.CapsuleEntries), R.string.capsule_entries_title, listOf(ADVANCED, R.string.capsule_settings_title)),
-        pageItem(SettingsPage.CapsuleEntries, SettingsFocusKey.CAPSULE_HOLD_TO_TALK, R.string.capsule_entries_hold_to_talk, listOf(ADVANCED, R.string.capsule_settings_title, R.string.capsule_entries_title)),
         SettingsSearchEntry("language", Page(SettingsPage.Language), R.string.settings_language_appearance, listOf(ADVANCED)),
         pageItem(
             SettingsPage.Language,

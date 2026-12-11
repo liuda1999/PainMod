@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
@@ -12,7 +12,7 @@ import org.junit.Test
 /** 「完全退出」的标记:默认没有,记下后跨进程还在,松开时发一次。 */
 class FeatureFlagsQuitTest {
     @Test fun quitDefaultsOffAndIsKept() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         assertEquals(false, FeatureFlags(prefs).quitRequested())
         FeatureFlags(prefs).setQuitRequested(true)
         assertEquals(true, FeatureFlags(prefs).quitRequested())
@@ -21,7 +21,7 @@ class FeatureFlagsQuitTest {
     }
 
     @Test fun changesEmitCurrentThenEachChange() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(MemoryPrefs())
         assertEquals(false, flags.quitChanges().first())
         val seen = mutableListOf<Boolean>()
         val job = launch { flags.quitChanges().take(2).toList(seen) }

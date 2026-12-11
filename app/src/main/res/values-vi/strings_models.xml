@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="model_context_title">Ngữ cảnh và nén ngữ cảnh</string>
     <string name="model_context_note">Các trường để trống sẽ dùng giá trị tự động. Cài đặt áp dụng ở tác vụ tiếp theo cho mọi vai trò dùng nhà cung cấp và mô hình này.</string>
@@ -201,7 +201,7 @@
     <string name="speech_system_silent_note">Lần trước không phản hồi trên điện thoại này. Hãy chọn lại để thử lại</string>
     <string name="speech_tag_silent">Không phản hồi</string>
     <string name="speech_tag_speech">Giọng nói</string>
-    <string name="speech_off_note">Hộp văn bản và viên nang không thể giữ để nói</string>
+    <string name="speech_off_note">Hộp văn bản không thể giữ để nói</string>
     <string name="speech_footer">Chỉ các mô hình trông giống mô hình giọng nói mới được liệt kê. Nếu mô hình của bạn bị thiếu, hãy nhập tên của nó; một đoạn âm thanh ngắn sẽ được chuyển thành văn bản để kiểm tra khi bạn chọn nó.</string>
     <string name="models_daily_token_budget">Ngân sách token hằng ngày</string>
     <string name="models_daily_token_budget_sub">Tính mọi mô hình và mục đích của nhà cung cấp này trong ngày theo lịch địa phương. Chỉ token đầu vào và đầu ra đã báo cáo mới được tính. Khi đạt giới hạn, yêu cầu tiếp theo sẽ bị chặn; các yêu cầu đang thực hiện có thể vượt quá giới hạn. Đặt lại khi ngày địa phương thay đổi.</string>

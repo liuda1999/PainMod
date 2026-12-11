@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import com.wangzan101.mika.core.search.DeepSeekSearch
 import com.wangzan101.mika.core.search.DirectFetch
@@ -11,7 +11,7 @@ import com.wangzan101.mika.core.search.WebSearch
 import com.wangzan101.mika.core.search.WebSearchProvider
 import com.wangzan101.mika.core.search.WebSearchResult
 import com.wangzan101.mika.core.search.YouSearch
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import java.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

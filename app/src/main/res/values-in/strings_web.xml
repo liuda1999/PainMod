@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">Sebagian akun masuk mungkin masih tersisa; gunakan “Keluar dari semua” untuk menghapus semuanya.</string>
     <string name="web_challenged_note">PainMod baru-baru ini terkena CAPTCHA atau pemblokiran akses di situs ini. Jika terus terjadi, hapus data situs ini (cookie dan penyimpanan web) lalu masuk lagi.</string>
@@ -40,7 +40,6 @@
     <string name="kept_reason_replaced">halaman lain dipertahankan</string>
     <string name="kept_reason_app_exit">PainMod keluar</string>
     <string name="kept_chat_sub">1 halaman web berjalan di latar belakang</string>
-    <string name="kept_capsule">Halaman latar belakang berjalan</string>
     <string name="kept_card_title">Halaman latar belakang</string>
     <string name="kept_card_left">Sisa %1$s</string>
     <string name="kept_card_from">Dari obrolan “%1$s”</string>

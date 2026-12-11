@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">Mini uygulamalar</string>
     <string name="dev_miniapp_selftest">Mini uygulama öz testi</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">"Bana bir mini uygulama yap: "</string>
     <string name="miniapp_add_to_home">Ana ekrana ekle</string>
     <string name="miniapp_shortcut_failed">Ana ekranın kısayol eklemeyi desteklemiyor</string>
-    <string name="miniapp_pin_capsule">Kapsüle sabitle</string>
-    <string name="miniapp_capsule_pick">Kapsülde hangi yuva değişsin?</string>
-    <string name="miniapp_capsule_pinned">Kapsüle sabitlendi</string>
-    <string name="miniapp_capsule_already">Zaten kapsüle sabitli</string>
-    <string name="miniapp_capsule_deleted">Silinmiş mini uygulama</string>
     <string name="miniapp_chat_wrote">%1$s içine kaydedildi</string>
     <string name="miniapp_chat_undo">Geri al</string>
     <string name="miniapp_chat_undo_failed">Geri alınamadı</string>

@@ -1,11 +1,11 @@
-package com.wangzan101.mika.media
+﻿package com.wangzan101.mika.media
 
 import com.wangzan101.mika.core.model.StreamingTtsModel
 import com.wangzan101.mika.core.model.TtsCapabilities
 import com.wangzan101.mika.core.model.TtsModel
 import com.wangzan101.mika.core.model.TtsRequest
 import com.wangzan101.mika.core.model.TtsResponse
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.settings.TtsProtocol
 import com.wangzan101.mika.settings.VoiceChoice
 import com.wangzan101.mika.settings.VoiceSettings

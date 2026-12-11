@@ -1,6 +1,6 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch

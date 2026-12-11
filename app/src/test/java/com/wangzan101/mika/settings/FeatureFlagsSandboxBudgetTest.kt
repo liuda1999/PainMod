@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -6,7 +6,7 @@ import org.junit.Test
 /** 每任务沙箱命令累计时长:默认 30 分钟,只认那几档,别的值按默认算。 */
 class FeatureFlagsSandboxBudgetTest {
     @Test fun defaultsToThirtyMinutesAndKeepsOnlyKnownTiers() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val flags = FeatureFlags(prefs)
         assertEquals(30, flags.sandboxBudgetMinutes())
         flags.setSandboxBudgetMinutes(120)

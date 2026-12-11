@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="voice_placeholder_idle">Ketik, atau tahan untuk bicara</string>
     <string name="voice_placeholder_busy">Ketik ke tugas, atau tahan untuk bicara</string>
@@ -43,24 +43,4 @@
     <string name="voice_permission_title">PainMod memerlukan mikrofon</string>
     <string name="voice_permission_body">Untuk mendengar Anda saat menahan untuk bicara, PainMod perlu merekam audio. Izin ini pernah ditolak, jadi ponsel tidak akan bertanya lagi. Aktifkan mikrofon di halaman izin PainMod pada setelan sistem.</string>
     <string name="voice_permission_open">Buka setelan</string>
-    <string name="capsule_voice_talk">Bicara</string>
-    <string name="capsule_voice_send">Kirim</string>
-    <string name="capsule_voice_answer_title">Menjawab PainMod</string>
-    <string name="capsule_voice_continue_title">Melanjutkan “%1$s”</string>
-    <string name="capsule_voice_cancel">Batal</string>
-    <string name="capsule_voice_edit">Ubah</string>
-    <string name="capsule_voice_foot_send_up">Lepaskan untuk mengirim · seret ke atas untuk membatalkan atau mengubah</string>
-    <string name="capsule_voice_foot_send_down">Lepaskan untuk mengirim · seret ke bawah untuk membatalkan atau mengubah</string>
-    <string name="capsule_voice_foot_convert_up">Lepaskan untuk mengubah dan mengirim · seret ke atas untuk membatalkan atau mengubah</string>
-    <string name="capsule_voice_foot_convert_down">Lepaskan untuk mengubah dan mengirim · seret ke bawah untuk membatalkan atau mengubah</string>
-    <string name="capsule_voice_foot_edit">Lepaskan · kartu terbuka dengan kata-katanya di dalam kotak</string>
-    <string name="capsule_voice_foot_cancel">Lepaskan · buang ini</string>
-    <string name="capsule_voice_foot_a11y">Setelah selesai, pilih “Kirim” di tindakan kapsul</string>
-    <string name="capsule_voice_steered">Memberi tahu tugas: %1$s</string>
-    <string name="capsule_voice_answered">Dijawab: %1$s</string>
-    <string name="capsule_voice_sent">Terkirim: %1$s</string>
-    <string name="capsule_voice_need_mic">Ketuk untuk mengizinkan mikrofon di PainMod</string>
-    <string name="capsule_voice_not_ready">Input suara belum siap · ketuk</string>
-    <string name="capsule_voice_service_need_mic">Pengenalan ucapan belum bisa merekam · ketuk</string>
-    <string name="capsule_voice_open">Buka PainMod</string>
 </resources>

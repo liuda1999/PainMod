@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">Некоторые входы могут сохраниться; чтобы очистить всё, нажмите «Выйти везде».</string>
     <string name="web_challenged_note">Недавно PainMod столкнулась на этом сайте с капчей или блокировкой доступа. Если это повторяется, очистите данные этого сайта (cookie и веб-хранилище) и войдите снова.</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">оставлена другая страница</string>
     <string name="kept_reason_app_exit">PainMod закрыта</string>
     <string name="kept_chat_sub">1 веб-страница работает в фоне</string>
-    <string name="kept_capsule">Работает фоновая страница</string>
     <string name="kept_card_title">Фоновая страница</string>
     <string name="kept_card_left">Осталось %1$s</string>
     <string name="kept_card_from">Из чата «%1$s»</string>

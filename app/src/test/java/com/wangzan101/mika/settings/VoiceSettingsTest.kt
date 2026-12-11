@@ -1,9 +1,9 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

@@ -1,11 +1,11 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import org.junit.Assert.*
 import org.junit.Test
 
 class DeviceDirectoryStoreTest {
     @Test fun presetsAndUserChangesPersist() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val store = DeviceDirectoryStore(prefs)
         assertEquals(listOf("/sdcard/Download", "/sdcard/Documents"), store.directories().map { it.path })
         store.save(DeviceDirectory("/sdcard/QQ", "QQ", "QQ files", "user"))
@@ -18,7 +18,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun migrationAuthorizationAndRevisionSurviveReload() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         prefs.edit().putString("directories", """[{"path":"/sdcard/Old","name":"Old","description":"hint","source":"user","allowed":true}]""").commit()
         val store = DeviceDirectoryStore(prefs)
         assertEquals(0L, store.authorizationSnapshot().revision)
@@ -41,7 +41,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun schemaVersionIsWrittenAndUnknownVersionsFailClosed() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         prefs.edit().putString("directories", """{"revision":7,"directories":[]}""").commit()
         val store = DeviceDirectoryStore(prefs)
         assertEquals(7L, store.authorizationSnapshot().revision)
@@ -53,7 +53,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun syncAcknowledgementRequiresCurrentRevision() {
-        val store = DeviceDirectoryStore(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val store = DeviceDirectoryStore(MemoryPrefs())
         assertNull(store.syncedRevision().value)
         val old = store.authorizationSnapshot().revision
         assertTrue(store.acknowledgeSynced(old))
@@ -67,7 +67,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun concurrentStoresDoNotLoseUpdates() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val first = DeviceDirectoryStore(prefs)
         val second = DeviceDirectoryStore(prefs)
         val threads = listOf(
@@ -80,7 +80,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun failedCommitFailsClosedEvenIfPreferencesWereMutated() {
-        val base = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val base = MemoryPrefs()
         val prefs = object : android.content.SharedPreferences by base {
             override fun edit(): android.content.SharedPreferences.Editor {
                 val editor = base.edit()
@@ -100,7 +100,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun modelCannotAddOrChangeDirectoryByEditingDescription() {
-        val store = DeviceDirectoryStore(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val store = DeviceDirectoryStore(MemoryPrefs())
         val before = store.directories()
         assertThrows(NoSuchElementException::class.java) { store.updateDescription("/sdcard/unknown", "x") }
         assertEquals(before, store.directories())

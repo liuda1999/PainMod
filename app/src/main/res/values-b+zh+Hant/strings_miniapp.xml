@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">小應用</string>
     <string name="dev_miniapp_selftest">小應用庫自檢</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">幫我做一個小應用：</string>
     <string name="miniapp_add_to_home">放到桌面</string>
     <string name="miniapp_shortcut_failed">桌面不支援新增捷徑</string>
-    <string name="miniapp_pin_capsule">釘到膠囊</string>
-    <string name="miniapp_capsule_pick">換掉膠囊裡的哪一格？</string>
-    <string name="miniapp_capsule_pinned">已釘到膠囊</string>
-    <string name="miniapp_capsule_already">已經釘在膠囊上了</string>
-    <string name="miniapp_capsule_deleted">已刪除的小應用</string>
     <string name="miniapp_chat_wrote">已記進%1$s</string>
     <string name="miniapp_chat_undo">撤銷</string>
     <string name="miniapp_chat_undo_failed">沒能撤銷</string>

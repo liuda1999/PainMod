@@ -21,8 +21,6 @@ import com.wangzan101.mika.cap.web.SiteRegistry
 import com.wangzan101.mika.cap.web.WebFiles
 import com.wangzan101.mika.cap.web.WebOwner
 import com.wangzan101.mika.cap.web.cdp.WebDevtools
-import com.wangzan101.mika.capsule.AppForeground
-import com.wangzan101.mika.capsule.CapsuleController
 import com.wangzan101.mika.chat.AndroidBranchWorkspace
 import com.wangzan101.mika.chat.AutoArchive
 import com.wangzan101.mika.chat.ConversationDeleter
@@ -270,7 +268,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /** 语音转文字的选择:整个进程一份,设置页改了输入框立刻看得到(两份实例互相看不到对方的 set)。 */
     val speech: com.wangzan101.mika.voice.SpeechSettings by lazy { com.wangzan101.mika.voice.SpeechSettings.get(this) }
 
-    /** 语音输入的入口,输入框和悬浮胶囊共用。 */
+    /** 语音输入的入口,输入框和助手面板共用。 */
     val voice: com.wangzan101.mika.voice.VoiceInput by lazy { com.wangzan101.mika.voice.VoiceInput(this, speech, providers) }
 
     /** 用 ChatGPT 登录:跑在 App 的作用域里,期间开前台服务撑住进程(见 [com.wangzan101.mika.settings.ChatGptSignIns])。 */
@@ -500,9 +498,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         com.wangzan101.mika.about.ApkUpdater(this, mirrorSettings = updateMirrors::snapshot)
     }
     internal val automaticUpdates by lazy { com.wangzan101.mika.about.AutomaticUpdates(this, apkUpdater) }
-
-    /** 浮在别的 App 上的悬浮胶囊。 */
-    val capsule: CapsuleController by lazy { CapsuleController(this, taskState, foreground, resources.takeoverQueue) }
 
     /** PainMod 自己的朗读播放器:全进程一个,聊天里的「朗读」和设置页的测试共用。 */
     val voicePlayer by lazy { com.wangzan101.mika.voice.VoicePlayer(this) }
@@ -751,7 +746,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     /**
      * 系统内存紧张时释放本机识别模型(几百 MB),下次用到再加载。界面刚退到后台(UI_HIDDEN)不算紧张:
-     * 悬浮胶囊里的语音输入还在用。
+     * 唤醒对话的语音输入还在用。
      */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
@@ -807,29 +802,28 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 }
             }.onFailure { Log.w("MikaVoice", "Could not clean voice packs", it) }
         }
-        // 界面以外的文字(通知、服务、悬浮胶囊)按 App 语言取
+        // 界面以外的文字(通知、服务)按 App 语言取
         AppLanguage.applyDefaultLocale(this)
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
         teach = TeachRuntime(this, taskState)
         teach.recover()
         registerActivityLifecycleCallbacks(foreground)
         val flags = FeatureFlags.get(this)
-        // 用户点了「完全退出」:进程可能被无障碍服务重新拉起。胶囊照样接线(开关按退出算关着,见 CapsuleController),
-        // 但运行环境准备和没结束的运行的善后先不做,免得刚退出就冒出一条通知;用户下次打开 PainMod 时补上(见 [resumeAfterQuit])。
+        // 用户点了「完全退出」:进程可能被无障碍服务重新拉起。运行环境准备和没结束的运行的善后先不做,
+        // 免得刚退出就冒出一条通知;用户下次打开 PainMod 时补上(见 [resumeAfterQuit])。
         val quit = flags.quitRequested()
         // 设置 › 网络代理:PainMod 自己的连接从第一个请求起就按它走;SOCKS 代理的账号密码经全进程的认证器给
         com.wangzan101.mika.settings.NetProxyStore.get(this)
         com.wangzan101.mika.core.net.NetProxy.shared.installSocksAuth()
         // 内置浏览器:设了代理才给 WebView 设上(读设置要解密,放到后台;没设代理不为此加载 WebView)
         scope.launch(Dispatchers.IO) { runCatching { com.wangzan101.mika.cap.web.WebProxy.apply(this@MikaApp) } }
-        capsule.start()
         // 内置助手的真实现,并开始看着助手(PainMod 进程起来后,还活着的助手会自己交接 Binder)
         phone.shellManager.start()
         // 连接一可用就补上默认打开的几项能力
         phone.recovery.start()
-        // 告诉内置助手:PainMod 被杀后要不要把它拉起来(胶囊一直显示或有任务在跑时才要;退出期间都不要)
+        // 告诉内置助手:PainMod 被杀后要不要把它拉起来(有任务在跑时才要;退出期间都不要)
         com.wangzan101.mika.cap.phone.setup.RestoreWishSync(
-            phone.hub, flags.capsuleModeChanges(), taskState.busy, phone.recoverySettings.consent,
+            phone.hub, taskState.busy, phone.recoverySettings.consent,
             phone.recovery.accessibility,
             // 完全退出或暂停了 PainMod:都不让助手把 PainMod 拉起来
             kotlinx.coroutines.flow.combine(flags.quitChanges(), com.wangzan101.mika.settings.MikaPause.get(this).state) { q, p -> q || p },

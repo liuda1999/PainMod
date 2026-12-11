@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">Some sign-ins may remain; use “Sign out of all” to clear everything.</string>
     <string name="web_challenged_note">PainMod recently hit a CAPTCHA or access block on this site. If it keeps happening, clear this site’s data (cookies and web storage) and sign in again.</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">another page was kept</string>
     <string name="kept_reason_app_exit">PainMod quit</string>
     <string name="kept_chat_sub">1 web page running in the background</string>
-    <string name="kept_capsule">Background page running</string>
     <string name="kept_card_title">Background page</string>
     <string name="kept_card_left">%1$s left</string>
     <string name="kept_card_from">From the chat “%1$s”</string>

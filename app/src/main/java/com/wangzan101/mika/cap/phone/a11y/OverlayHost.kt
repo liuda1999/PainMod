@@ -20,13 +20,6 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityWindowInfo
 import android.graphics.Rect
 import android.view.KeyEvent
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flow
-import android.view.Display
-import com.wangzan101.mika.capsule.CapsuleAppBounds
-import com.wangzan101.mika.capsule.CapsuleFullscreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -203,32 +196,10 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         return OverlayArea(d.widthPixels, d.heightPixels, insetTop = bar, insetBottom = bar)
     }
 
-    /**
-     * 用户屏幕上输入法的上边(屏幕坐标);没弹出时为 null。不论输入法是对着哪个 App 弹的(包括 PainMod 自己的浮层),
-     * 胶囊和卡片都据此让开。窗口一变就重读,读不到窗口时当作没弹出。
-     */
+    /** 用户屏幕上输入法的上边(屏幕坐标);没弹出时为 null。不论输入法是对着哪个 App 弹的,浮层都据此让开。窗口一变就重读,读不到窗口时当作没弹出。 */
     fun imeTop(): Flow<Int?> = service.windowChanges().onStart { emit(Unit) }
         .map { readImeTop() }
         .distinctUntilChanged()
-
-    /** Enabled only for the optional fullscreen preference. No screenshots, text or app content. */
-    fun fullscreenChanges(): Flow<Boolean> = flow {
-        while (currentCoroutineContext().isActive) {
-            // 读窗口尺寸和状态栏可见性要 Android 11;更早的系统不识别全屏
-            emit(if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) false else runCatching {
-                val metrics = wm().currentWindowMetrics
-                val windows = service.windowsOn(Display.DEFAULT_DISPLAY)
-                val app = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.maxByOrNull { it.layer }
-                val bounds = app?.let { Rect().also(it::getBoundsInScreen) }
-                val safe = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout())
-                CapsuleFullscreen.matches(metrics.bounds.width(), metrics.bounds.height(),
-                    metrics.windowInsets.isVisible(WindowInsets.Type.statusBars()),
-                    bounds?.let { CapsuleAppBounds(it.left, it.top, it.right, it.bottom) },
-                    safe.bottom, safe.left, safe.top, safe.right)
-            }.getOrDefault(false))
-            delay(500)
-        }
-    }.distinctUntilChanged()
 
     private fun readImeTop(): Int? = runCatching {
         service.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
@@ -237,7 +208,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     }.getOrNull()
 
     /**
-     * 自有注入手势执行期间让所有浮层不接触摸,手势落到胶囊或卡片的位置也交给下面的 App。
+     * 自有注入手势执行期间让所有浮层不接触摸,手势落到浮层的位置也交给下面的 App。
      * 结束后恢复每个窗口原本能不能接触摸;原本不接触摸的面板不会被误改成可触摸。嵌套手势只在外层结束时恢复。
      * 调用方取消协程时也等系统手势收尾再恢复:取消等待并不会撤掉已经注入系统的触摸。
      */

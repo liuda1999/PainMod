@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import android.content.SharedPreferences
 import org.junit.Assert.assertEquals
@@ -79,7 +79,7 @@ class RecentsExclusionTest {
     }
 
     private class TestPrefs(
-        private val delegate: FeatureFlagsCapsuleTest.MemoryPrefs = FeatureFlagsCapsuleTest.MemoryPrefs(),
+        private val delegate: MemoryPrefs = MemoryPrefs(),
     ) : SharedPreferences by delegate {
         var failCommits = false
         var commits = 0

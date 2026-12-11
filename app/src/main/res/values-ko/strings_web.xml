@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">일부 로그인 정보가 남아 있을 수 있어요. 모두 지우려면 “모두 로그아웃”을 사용하세요.</string>
     <string name="web_challenged_note">PainMod가 최근 이 사이트에서 CAPTCHA나 접근 차단을 만났어요. 계속 그렇다면 이 사이트의 데이터(쿠키와 웹 저장소)를 지우고 다시 로그인하세요.</string>
@@ -40,7 +40,6 @@
     <string name="kept_reason_replaced">다른 페이지가 유지됐어요</string>
     <string name="kept_reason_app_exit">PainMod가 종료됐어요</string>
     <string name="kept_chat_sub">웹페이지 1개가 백그라운드에서 실행 중</string>
-    <string name="kept_capsule">백그라운드 페이지 실행 중</string>
     <string name="kept_card_title">백그라운드 페이지</string>
     <string name="kept_card_left">%1$s 남음</string>
     <string name="kept_card_from">채팅 “%1$s”에서</string>

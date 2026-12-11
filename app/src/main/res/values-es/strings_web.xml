@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">Puede que queden algunas sesiones iniciadas; usa “Cerrar todas las sesiones” para borrarlo todo.</string>
     <string name="web_challenged_note">Hace poco PainMod se topó con un CAPTCHA o un bloqueo de acceso en este sitio. Si sigue pasando, borra los datos de este sitio (cookies y almacenamiento web) e inicia sesión de nuevo.</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">se conservó otra página</string>
     <string name="kept_reason_app_exit">PainMod se cerró</string>
     <string name="kept_chat_sub">1 página web en ejecución en segundo plano</string>
-    <string name="kept_capsule">Página en segundo plano en ejecución</string>
     <string name="kept_card_title">Página en segundo plano</string>
     <string name="kept_card_left">Quedan %1$s</string>
     <string name="kept_card_from">Del chat “%1$s”</string>

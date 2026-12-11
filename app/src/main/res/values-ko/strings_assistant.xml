@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assistant_hint">PainMod에게 묻기…</string>
     <string name="assistant_this_screen">이 화면</string>
@@ -12,7 +12,7 @@
     <string name="assistant_mic">길게 눌러 말하기, 탭하여 받아쓰기</string>
     <string name="assistant_role_title">기본 디지털 어시스턴트</string>
     <string name="assistant_role_on">전원 버튼이나 홈 버튼을 길게 눌러 현재 화면과 함께 PainMod를 부릅니다</string>
-    <string name="assistant_role_off">PainMod를 기본 디지털 어시스턴트로 설정하면 캡슐 없이 길게 눌러 부를 수 있습니다</string>
+    <string name="assistant_role_off">PainMod를 기본 디지털 어시스턴트로 설정하면 길게 눌러 부를 수 있습니다</string>
     <string name="assistant_role_held">켜짐</string>
     <string name="assistant_role_not_held">꺼짐</string>
     <string name="assistant_role_set_now">내장 도우미로 설정</string>

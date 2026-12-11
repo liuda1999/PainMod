@@ -1,10 +1,10 @@
-package com.wangzan101.mika.voice
+﻿package com.wangzan101.mika.voice
 
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import com.wangzan101.mika.settings.AesGcmKeyCipher
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.voice.model.FakeVoiceOwnedAccountSource
 import com.wangzan101.mika.voice.model.FakeVoiceProviderAccountSource

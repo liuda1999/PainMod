@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -12,14 +12,14 @@ import org.junit.Test
 /** 外观改了(设置页或任务里)界面当场跟着换,不靠重建界面。 */
 class FeatureFlagsThemeTest {
     @Test fun defaultsToSystemAndUnknownFallsBack() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         assertEquals(ThemeMode.System, FeatureFlags(prefs).themeMode())
         prefs.edit().putString("theme_mode", "Sepia").commit()
         assertEquals(ThemeMode.System, FeatureFlags(prefs).themeMode())
     }
 
     @Test fun changesEmitCurrentThenEachChange() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(MemoryPrefs())
         val seen = mutableListOf<ThemeMode>()
         val job = launch { flags.themeModeChanges().take(3).toList(seen) }
         runCurrent()
@@ -31,14 +31,14 @@ class FeatureFlagsThemeTest {
     }
 
     @Test fun accentDefaultsToBlueAndUnknownFallsBack() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         assertEquals(ThemeAccent.Blue, FeatureFlags(prefs).themeAccent())
         prefs.edit().putString("theme_accent", "Neon").commit()
         assertEquals(ThemeAccent.Blue, FeatureFlags(prefs).themeAccent())
     }
 
     @Test fun accentChangesEmitCurrentThenEachChange() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(MemoryPrefs())
         val seen = mutableListOf<ThemeAccent>()
         val job = launch { flags.themeAccentChanges().take(3).toList(seen) }
         runCurrent()
@@ -50,14 +50,14 @@ class FeatureFlagsThemeTest {
     }
 
     @Test fun skinStartsEmptyWithReadableDefaults() {
-        val skin = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs()).skin()
+        val skin = FeatureFlags(MemoryPrefs()).skin()
         assertEquals(SkinSpec(), skin)
         assertEquals(false, skin.active)
         assertNull(skin.accentHue)
     }
 
     @Test fun skinRoundTripsAndOutOfRangeValuesAreClamped() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val flags = FeatureFlags(prefs)
         val spec = SkinSpec(version = 7L, scrim = 88, blur = SkinBlur.Strong, focus = -0.5f, accentFromImage = false, hue = 210f)
         flags.setSkin(spec)
@@ -81,7 +81,7 @@ class FeatureFlagsThemeTest {
     }
 
     @Test fun skinChangesEmitCurrentThenEachChange() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(MemoryPrefs())
         val seen = mutableListOf<SkinSpec>()
         val job = launch { flags.skinChanges().take(3).toList(seen) }
         runCurrent()

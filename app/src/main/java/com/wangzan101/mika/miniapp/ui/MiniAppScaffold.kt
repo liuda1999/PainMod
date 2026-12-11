@@ -1,4 +1,4 @@
-package com.wangzan101.mika.miniapp.ui
+﻿package com.wangzan101.mika.miniapp.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -46,7 +46,7 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 
 /**
- * 小应用页菜单里的一项。版本、数据来源、变化记录、导出、放到桌面、钉到胶囊、删除（设计稿 §8.1）
+ * 小应用页菜单里的一项。版本、数据来源、变化记录、导出、放到桌面、删除（设计稿 §8.1）
  * 由后面的任务各自加进 [com.wangzan101.mika.miniapp.MiniAppActivity] 的菜单列表；一项都没有时不显示 ⋯。
  * [destructive] 为真时（删除）文字和图标用出错红。
  */

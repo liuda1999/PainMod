@@ -1,6 +1,6 @@
-package com.wangzan101.mika.calls
+﻿package com.wangzan101.mika.calls
 
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

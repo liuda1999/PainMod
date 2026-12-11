@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">Ứng dụng mini</string>
     <string name="dev_miniapp_selftest">Tự kiểm tra ứng dụng mini</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">"Làm cho tôi một ứng dụng mini: "</string>
     <string name="miniapp_add_to_home">Thêm vào màn hình chính</string>
     <string name="miniapp_shortcut_failed">Màn hình chính không hỗ trợ thêm lối tắt</string>
-    <string name="miniapp_pin_capsule">Ghim vào viên nang</string>
-    <string name="miniapp_capsule_pick">Thay ô nào trong viên nang?</string>
-    <string name="miniapp_capsule_pinned">Đã ghim vào viên nang</string>
-    <string name="miniapp_capsule_already">Đã được ghim vào viên nang</string>
-    <string name="miniapp_capsule_deleted">Ứng dụng mini đã xóa</string>
     <string name="miniapp_chat_wrote">Đã ghi vào %1$s</string>
     <string name="miniapp_chat_undo">Hoàn tác</string>
     <string name="miniapp_chat_undo_failed">Không thể hoàn tác</string>

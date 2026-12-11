@@ -8,7 +8,7 @@ package com.wangzan101.mika.settings.ui
 internal enum class SettingsPage {
     Home, Actions, Skills, PersonaCategory, AdvancedCategory,
     AppAccess, SmsLogin, PhoneOps, MessagingChannels, Wechat, Telegram, Discord, Slack,
-    DuringWork, AppPace, Capsule, CapsuleEntries, Language, Notifications, Recommendations,
+    DuringWork, AppPace, Language, Notifications, Recommendations,
     Checklists, Workflows, Sandbox, Plugins, EnvVars, Recovery, SelfCheck, ComputerAccess,
     McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, Backup, Pause,
 }
@@ -28,13 +28,12 @@ internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.ComputerAccess, SettingsPage.McpServers -> SettingsPage.Skills
     // 人格类:记忆、备份(人设走 Activity 的 Route.Persona)
     SettingsPage.Backup -> SettingsPage.PersonaCategory
-    // 高级类:语言与外观、胶囊、恢复、Root、开发者选项(暂停与关于暂时仍在首页,Task 7 随高级页编排)
-    SettingsPage.Language, SettingsPage.Capsule, SettingsPage.Recovery, SettingsPage.Root,
+    // 高级类:语言与外观、恢复、Root、开发者选项
+    SettingsPage.Language, SettingsPage.Recovery, SettingsPage.Root,
     SettingsPage.Developer -> SettingsPage.AdvancedCategory
     SettingsPage.Pause -> SettingsPage.Home
     SettingsPage.Wechat, SettingsPage.Telegram, SettingsPage.Discord, SettingsPage.Slack -> SettingsPage.MessagingChannels
     SettingsPage.AppPace -> SettingsPage.DuringWork
-    SettingsPage.CapsuleEntries -> SettingsPage.Capsule
     SettingsPage.Checklists, SettingsPage.Workflows -> SettingsPage.Recommendations
     SettingsPage.SelfCheck -> SettingsPage.Recovery
     SettingsPage.DeviceDirectories, SettingsPage.RunStats -> SettingsPage.Developer

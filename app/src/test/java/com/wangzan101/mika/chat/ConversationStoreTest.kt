@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat
+﻿package com.wangzan101.mika.chat
 
 import com.wangzan101.mika.core.model.Usage
 import com.wangzan101.mika.settings.ModelChoice
@@ -627,7 +627,7 @@ class ConversationStoreTest {
     }
 
     /**
-     * 「用户此刻在哪个对话」也记下来:进程重启后胶囊据此接着那个对话,而不是靠文件时间猜最近的;
+     * 「用户此刻在哪个对话」也记下来:重启后据此接着那个对话,而不是靠文件时间猜最近的;
      * 新开还没说话的对话记成 [CurrentChat.Fresh];删掉它时一起清掉;这个文件不进对话列表。
      */
     @Test fun remembersTheConversationOnScreen() {
@@ -650,7 +650,7 @@ class ConversationStoreTest {
         assertEquals(setOf("$id.json", "current"), dir.list()!!.toSet())
         assertEquals(listOf(id), a.list().map { it.id })
 
-        // 删掉这个对话:指向它的记录一起清掉,胶囊回落到最近那个
+        // 删掉这个对话:指向它的记录一起清掉,回落到最近那个
         a.delete(id)
         assertEquals(null, ConversationStore(dir).currentChat())
     }

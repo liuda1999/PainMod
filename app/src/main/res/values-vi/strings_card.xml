@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">Hoàn thành lần tiếp quản khác trước, rồi đến lần này</string>
+    <string name="card_hint_answer">Trả lời PainMod…</string>
+    <string name="card_hint_continue">Tiếp tục trò chuyện…</string>
+    <string name="card_approve_once">Chỉ phê duyệt lần này</string>
+    <string name="card_continue_last">Tiếp tục cuộc trò chuyện gần nhất</string>
+    <plurals name="card_queued_behind">
+        <item quantity="other">Sau mục này, còn %1$d mục nữa đang đợi bạn</item>
+    </plurals>
+    <string name="card_held">Đang tạm giữ</string>
+    <string name="card_handed_over">Bạn đang xử lý</string>
+    <string name="card_running">Đang làm việc</string>
+    <string name="card_done">Xong</string>
+    <string name="card_failed">Không thành công</string>
+    <string name="card_stopped">Đã dừng</string>
+    <string name="card_done_tap">Xong · nhấn để xem kết quả</string>
+    <string name="card_failed_tap">Không thành công · nhấn để xem lý do</string>
+    <string name="card_needs_you">Cần bạn: %1$s</string>
+    <string name="card_handle_it">xem qua</string>
+    <string name="card_needs_ok">Cần bạn xác nhận: %1$s</string>
+    <string name="card_asks">PainMod hỏi: %1$s</string>
+    <string name="card_hold_why">Đang tạm giữ: %1$s</string>
+    <string name="card_you_handle">Đến lượt bạn</string>
+    <string name="card_thinking">Đang nghĩ bước tiếp theo</string>
+    <string name="card_run_continuing">Đang tiếp tục</string>
+    <string name="card_replay">Đang đi theo lộ trình %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="other">%1$d bước cùng lúc</item>
+    </plurals>
+    <string name="voice_answer_title">Đang trả lời PainMod</string>
+    <string name="voice_continue_title">Đang tiếp tục “%1$s”</string>
+    <string name="voice_steered">Đã nói với tác vụ: %1$s</string>
+    <string name="voice_answered">Đã trả lời: %1$s</string>
+    <string name="voice_sent">Đã gửi: %1$s</string>
+    <string name="voice_need_mic">Nhấn để cho phép micrô trong PainMod</string>
+    <string name="voice_not_ready">Nhập liệu bằng giọng nói chưa sẵn sàng · nhấn</string>
+    <string name="voice_service_need_mic">Nhận dạng giọng nói chưa ghi âm được · nhấn</string>
+    
+    <string name="and_more">" và hơn nữa"</string>
+    <string name="pip_size_smaller">Xem trước nhỏ hơn</string>
+    <string name="pip_size_larger">Xem trước lớn hơn</string>
+    <string name="pip_size_reset">Đặt lại kích thước xem trước</string>
+</resources>

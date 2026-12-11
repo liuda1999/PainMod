@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
  * 会话结束([close])补写还没写的。没给时到结束才一次写完。
  *
  * 装配:会话编排的用户/助手转写回调(只要 final)喂进来;[conversationId] 是发起这次通话
- * 的会话(从胶囊直开、没有发起会话时为 null,不写回);[appendTurn] 接对话存储的逐轮写入。
+ * 的会话(直开、没有发起会话时为 null,不写回);[appendTurn] 接对话存储的逐轮写入。
  *
  * 通话记录:接通时([onConnected])给会话记一条 [ConversationCall],结束时([close])补上挂断时刻、原因和有没有说上话;
  * 写进会话的每一轮都带上 [callId],聊天页据此画通话的起止线。没接通的不记。

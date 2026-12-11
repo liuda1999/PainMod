@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assistant_hint">Hỏi PainMod…</string>
     <string name="assistant_this_screen">màn hình này</string>
@@ -12,7 +12,7 @@
     <string name="assistant_mic">Giữ để nói, chạm để đọc chính tả</string>
     <string name="assistant_role_title">Trợ lý kỹ thuật số mặc định</string>
     <string name="assistant_role_on">Nhấn giữ nút nguồn hoặc nút màn hình chính để gọi PainMod cùng màn hình hiện tại</string>
-    <string name="assistant_role_off">Đặt PainMod làm trợ lý kỹ thuật số mặc định để gọi bằng nhấn giữ, không cần viên nang</string>
+    <string name="assistant_role_off">Đặt PainMod làm trợ lý kỹ thuật số mặc định để gọi bằng nhấn giữ</string>
     <string name="assistant_role_held">Bật</string>
     <string name="assistant_role_not_held">Tắt</string>
     <string name="assistant_role_set_now">Đặt bằng trình trợ giúp tích hợp</string>

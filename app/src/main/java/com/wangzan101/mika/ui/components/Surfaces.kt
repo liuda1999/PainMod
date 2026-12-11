@@ -37,8 +37,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -109,13 +112,31 @@ fun Modifier.pageBackground(color: Color, fade: Brush? = null): Modifier = compo
     }
 }
 
-/** 卡片的底:白底 + 黑 5% 描边 + 极淡阴影;深色下只有描边。 */
+/**
+ * 卡片的底:金属质感四件套——垂直渐变([MikaColors.cardTop]→[MikaColors.cardBottom])、1dp 亮棱描边
+ * ([MikaColors.cardBorder])、顶部内侧一条往下淡出的高光亮线([MikaColors.cardHighlight],裁在形状里不越圆角)、
+ * 柔和投影(浅色 3dp;深色卡片没有投影,靠描边和高光定形)。
+ */
 fun Modifier.cardSurface(colors: MikaColors, shape: Shape = MikaShapes.Card): Modifier =
     (if (colors.cardShadow.alpha > 0f) {
-        shadow(6.dp, shape, clip = false, ambientColor = colors.cardShadow.copy(alpha = 0.45f), spotColor = colors.cardShadow.copy(alpha = 0.16f))
+        shadow(3.dp, shape, clip = false, ambientColor = colors.cardShadow.copy(alpha = 0.34f), spotColor = colors.cardShadow.copy(alpha = 0.13f))
     } else this)
-        .background(colors.surface, shape)
-        .border(0.5.dp, colors.edge, shape)
+        .background(Brush.verticalGradient(listOf(colors.cardTop, colors.cardBottom)), shape)
+        .border(1.dp, colors.cardBorder, shape)
+        .drawBehind {
+            val path = when (val o = shape.createOutline(size, layoutDirection, this)) {
+                is Outline.Generic -> o.path
+                is Outline.Rounded -> Path().apply { addRoundRect(o.roundRect) }
+                is Outline.Rectangle -> Path().apply { addRect(o.rect) }
+            }
+            clipPath(path) {
+                val h = 2.dp.toPx()
+                drawLine(
+                    Brush.verticalGradient(0f to colors.cardHighlight, h to Color.Transparent, startY = 0f, endY = h),
+                    Offset(0f, h / 2f), Offset(size.width, h / 2f), h,
+                )
+            }
+        }
 
 /** 悬浮元素的阴影(输入栏、浮在内容上的按钮)。 */
 fun Modifier.floatShadow(colors: MikaColors, shape: Shape): Modifier =

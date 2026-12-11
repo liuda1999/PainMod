@@ -93,7 +93,7 @@ object SystemSpeech {
     /**
      * 松开后再等 [SystemSpeechSession.FINAL_WAIT_MS] 仍没有最终结果时怎么收。
      * 和 [afterSilence] 一样:回过话按已听到的收尾,从没回过话就是不响应。
-     * 不能因为没回过话就什么也不做,否则悬浮胶囊会停在「转文字…」。
+     * 不能因为没回过话就什么也不做,否则助手面板会停在「转文字…」。
      */
     fun afterReleaseWait(answered: Boolean): Outcome = afterSilence(answered)
 

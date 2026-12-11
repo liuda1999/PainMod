@@ -2,7 +2,6 @@ package com.wangzan101.mika.cap.phone.setup
 
 import android.util.Log
 import com.wangzan101.mika.cap.phone.shell.HelperHub
-import com.wangzan101.mika.capsule.CapsuleMode
 import com.wangzan101.mika.core.device.shell.A11yObservation
 import com.wangzan101.mika.core.device.shell.RecoveryCapability
 import com.wangzan101.mika.core.device.shell.RecoveryConsent
@@ -22,17 +21,16 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
 /**
- * 把「PainMod 被杀后要不要拉起来」([RestoreWish])交给内置助手:胶囊模式、有没有任务在跑、「替我打开无障碍」、
+ * 把「PainMod 被杀后要不要拉起来」([RestoreWish])交给内置助手:有没有任务在跑、「替我打开无障碍」、
  * 系统列表里有没有 PainMod 的无障碍服务、用户是不是点了完全退出,任一变了、或换了助手,就经 [IMikaShell.setRestoreWish] 再交一次。
  * 助手读不到 PainMod 的设置,PainMod 死后只按最后交到的这一份行事。
  */
 class RestoreWishSync(
     private val hub: HelperHub,
-    private val capsuleMode: Flow<CapsuleMode>,
     private val taskRunning: Flow<Boolean>,
     private val consent: Flow<RecoveryConsent>,
     private val accessibility: Flow<A11yObservation>,
-    /** 用户点了「完全退出」:哪怕胶囊是「一直显示」、哪怕还有任务在跑,也不让助手把 PainMod 拉起来。 */
+    /** 用户点了「完全退出」:哪怕还有任务在跑,也不让助手把 PainMod 拉起来。 */
     private val quit: Flow<Boolean>,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -52,8 +50,8 @@ class RestoreWishSync(
             lastOn = on
             on
         }
-        val wishes = combine(capsuleMode, taskRunning, consent, accessibilityOn, quit) { mode, busy, c, on, quit ->
-            RestoreWish.of(mode == CapsuleMode.Always && !quit, busy && !quit, c.wants(RecoveryCapability.Accessibility), on, quit)
+        val wishes = combine(taskRunning, consent, accessibilityOn, quit) { busy, c, on, quit ->
+            RestoreWish.of(busy && !quit, c.wants(RecoveryCapability.Accessibility), on, quit)
         }.distinctUntilChanged()
         scope.launch { combine(hub.shell, wishes, ::Pair).collect { (shell, wish) -> sender.update(shell, wish) } }
     }

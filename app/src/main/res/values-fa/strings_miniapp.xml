@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">مینی‌اپ‌ها</string>
     <string name="dev_miniapp_selftest">خودآزمایی مینی‌اپ</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">"برایم یک مینی‌اپ بساز: "</string>
     <string name="miniapp_add_to_home">افزودن به صفحه اصلی</string>
     <string name="miniapp_shortcut_failed">صفحه اصلی شما افزودن میان‌بر را پشتیبانی نمی‌کند</string>
-    <string name="miniapp_pin_capsule">سنجاق به کپسول</string>
-    <string name="miniapp_capsule_pick">کدام خانه‌ی کپسول جایگزین شود؟</string>
-    <string name="miniapp_capsule_pinned">به کپسول سنجاق شد</string>
-    <string name="miniapp_capsule_already">از قبل به کپسول سنجاق شده</string>
-    <string name="miniapp_capsule_deleted">مینی‌اپ حذف‌شده</string>
     <string name="miniapp_chat_wrote">در %1$s ثبت شد</string>
     <string name="miniapp_chat_undo">واگرد</string>
     <string name="miniapp_chat_undo_failed">واگرد نشد</string>

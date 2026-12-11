@@ -177,7 +177,7 @@ internal class PhoneRuntime(
     fun copyUser(userId: Int): Int? = userId.takeIf { it >= 0 && it != AppCopyReader.myUser }
 
     /**
-     * 系统在用户主屏上问打开哪一个(见 [AndroidScreen.userPick]):停在这里,胶囊上请用户在屏幕上选一下,选好自动接着做;
+     * 系统在用户主屏上问打开哪一个(见 [AndroidScreen.userPick]):停在这里,请用户在屏幕上选一下,选好自动接着做;
      * 选出来的 App 要用户亲手处理的,留在主屏,请用户处理好了点继续。不在等时直接返回。
      */
     suspend fun awaitUserPick(screen: AndroidScreen, gate: TaskGate, setWaiting: (TaskState?) -> Unit) {

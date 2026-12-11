@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">قد تبقى بعض جلسات تسجيل الدخول؛ استخدم «تسجيل الخروج من الكل» لمسح كل شيء.</string>
     <string name="web_challenged_note">واجه PainMod مؤخرًا اختبار CAPTCHA أو حظر وصول على هذا الموقع. إذا تكرر ذلك، فامسح بيانات هذا الموقع (ملفات تعريف الارتباط ومساحة تخزين الويب) وسجّل الدخول مجددًا.</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">تم الإبقاء على صفحة أخرى</string>
     <string name="kept_reason_app_exit">أُغلق PainMod</string>
     <string name="kept_chat_sub">صفحة ويب واحدة تعمل في الخلفية</string>
-    <string name="kept_capsule">صفحة تعمل في الخلفية</string>
     <string name="kept_card_title">صفحة في الخلفية</string>
     <string name="kept_card_left">متبقٍ %1$s</string>
     <string name="kept_card_from">من المحادثة «%1$s»</string>

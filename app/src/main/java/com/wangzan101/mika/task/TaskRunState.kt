@@ -1,4 +1,4 @@
-package com.wangzan101.mika.task
+﻿package com.wangzan101.mika.task
 
 import android.graphics.Bitmap
 import com.wangzan101.mika.cap.phone.display.PipInput
@@ -83,14 +83,14 @@ internal class TaskRunState(
     val takeoverStage: StateFlow<Takeover.Stage> = _takeoverStage.flow
     val frames: StateFlow<Bitmap?> = _frames.flow
     val phoneFrames: StateFlow<Bitmap?> = _phoneFrames.asStateFlow()
-    /** 本任务到此刻的活动(实际做过的事);悬浮胶囊的卡片按任务取,不只看显示中的那个。 */
+    /** 本任务到此刻的活动(实际做过的事)。 */
     val activities: StateFlow<List<RunEvent.Activity>> = _activities.flow
     /** 本任务的虚拟屏编号;屏到用到系统命令、事件工具或第一次打开 App 时才建,之前和释放之后为 -1。 */
     val displayId: StateFlow<Int> = _displayId.flow
     val pipInput: StateFlow<PipInput?> = _pipInput.flow
     val pipSoundOn: StateFlow<Boolean> = _pipSoundOn.flow
     val webOpen: StateFlow<Boolean> = _webOpen.flow
-    /** 本任务进行中插的话和它们的去向;悬浮胶囊的对话卡片按任务取。 */
+    /** 本任务进行中插的话和它们的去向。 */
     val steers: StateFlow<List<SteerNote>> = _steers.flow
 
     /** 带对话编号的那份先写:收不带编号的状态时读到的编号就已经是这个任务的。 */

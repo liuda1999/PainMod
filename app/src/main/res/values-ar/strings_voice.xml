@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Chat composer: hold to talk -->
     <string name="voice_placeholder_idle">اكتب، أو اضغط مطولًا للتحدث</string>
@@ -44,25 +44,4 @@
     <string name="voice_permission_title">تحتاج PainMod إلى الميكروفون</string>
     <string name="voice_permission_body">لكي تسمعك PainMod عند الضغط مطولًا للتحدث، يلزمها تسجيل الصوت. سبق أن رُفض الإذن، لذا لن يطلب الهاتف الإذن مجددًا. فعّل الميكروفون في صفحة أذونات PainMod ضمن إعدادات النظام.</string>
     <string name="voice_permission_open">فتح الإعدادات</string>
-    <!-- Floating capsule: long press to talk -->
-    <string name="capsule_voice_talk">تحدث</string>
-    <string name="capsule_voice_send">إرسال</string>
-    <string name="capsule_voice_answer_title">الإجابة على PainMod</string>
-    <string name="capsule_voice_continue_title">متابعة «%1$s»</string>
-    <string name="capsule_voice_cancel">إلغاء</string>
-    <string name="capsule_voice_edit">تعديل</string>
-    <string name="capsule_voice_foot_send_up">ارفع إصبعك للإرسال · اسحب لأعلى للإلغاء أو التعديل</string>
-    <string name="capsule_voice_foot_send_down">ارفع إصبعك للإرسال · اسحب لأسفل للإلغاء أو التعديل</string>
-    <string name="capsule_voice_foot_convert_up">ارفع إصبعك للتحويل والإرسال · اسحب لأعلى للإلغاء أو التعديل</string>
-    <string name="capsule_voice_foot_convert_down">ارفع إصبعك للتحويل والإرسال · اسحب لأسفل للإلغاء أو التعديل</string>
-    <string name="capsule_voice_foot_edit">ارفع إصبعك · ستُفتح البطاقة والكلام في المربع</string>
-    <string name="capsule_voice_foot_cancel">ارفع إصبعك · تجاهل هذا</string>
-    <string name="capsule_voice_foot_a11y">عند الانتهاء، اختر «إرسال» من إجراءات الكبسولة</string>
-    <string name="capsule_voice_steered">تم إبلاغ المهمة: %1$s</string>
-    <string name="capsule_voice_answered">تمت الإجابة: %1$s</string>
-    <string name="capsule_voice_sent">تم الإرسال: %1$s</string>
-    <string name="capsule_voice_need_mic">انقر للسماح للميكروفون في PainMod</string>
-    <string name="capsule_voice_not_ready">الإدخال الصوتي غير جاهز · انقر</string>
-    <string name="capsule_voice_service_need_mic">التعرّف على الكلام لا يستطيع التسجيل بعد · انقر</string>
-    <string name="capsule_voice_open">فتح PainMod</string>
 </resources>

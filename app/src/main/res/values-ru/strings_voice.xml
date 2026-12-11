@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Chat composer: hold to talk -->
     <string name="voice_placeholder_idle">Печатайте или удерживайте для речи</string>
@@ -44,25 +44,4 @@
     <string name="voice_permission_title">PainMod нужен микрофон</string>
     <string name="voice_permission_body">Чтобы слышать вас, пока вы удерживаете кнопку, PainMod должна записывать звук. Раньше доступ был отклонён, поэтому телефон больше не спросит. Включите микрофон на странице разрешений PainMod в системных настройках.</string>
     <string name="voice_permission_open">Открыть настройки</string>
-    <!-- Floating capsule: long press to talk -->
-    <string name="capsule_voice_talk">Говорить</string>
-    <string name="capsule_voice_send">Отправить</string>
-    <string name="capsule_voice_answer_title">Ответ PainMod</string>
-    <string name="capsule_voice_continue_title">Продолжаем «%1$s»</string>
-    <string name="capsule_voice_cancel">Отмена</string>
-    <string name="capsule_voice_edit">Изменить</string>
-    <string name="capsule_voice_foot_send_up">Отпустите, чтобы отправить · потяните вверх, чтобы отменить или изменить</string>
-    <string name="capsule_voice_foot_send_down">Отпустите, чтобы отправить · потяните вниз, чтобы отменить или изменить</string>
-    <string name="capsule_voice_foot_convert_up">Отпустите, чтобы преобразовать и отправить · потяните вверх, чтобы отменить или изменить</string>
-    <string name="capsule_voice_foot_convert_down">Отпустите, чтобы преобразовать и отправить · потяните вниз, чтобы отменить или изменить</string>
-    <string name="capsule_voice_foot_edit">Отпустите · откроется карточка со словами в поле</string>
-    <string name="capsule_voice_foot_cancel">Отпустите · запись будет отброшена</string>
-    <string name="capsule_voice_foot_a11y">Когда закончите, выберите «Отправить» в действиях капсулы</string>
-    <string name="capsule_voice_steered">Сказано задаче: %1$s</string>
-    <string name="capsule_voice_answered">Ответ: %1$s</string>
-    <string name="capsule_voice_sent">Отправлено: %1$s</string>
-    <string name="capsule_voice_need_mic">Нажмите, чтобы разрешить микрофон для PainMod</string>
-    <string name="capsule_voice_not_ready">Голосовой ввод не готов · нажмите</string>
-    <string name="capsule_voice_service_need_mic">Распознавание речи пока не может записывать · нажмите</string>
-    <string name="capsule_voice_open">Открыть PainMod</string>
 </resources>

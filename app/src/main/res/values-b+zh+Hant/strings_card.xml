@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">先處理完另一件的接管，再處理這件</string>
+    <string name="card_hint_answer">回答 痛苦模組…</string>
+    <string name="card_hint_continue">接著說…</string>
+    <string name="card_approve_once">只同意這一次</string>
+    <string name="card_continue_last">接著上次聊</string>
+    <plurals name="card_queued_behind">
+        <item quantity="other">處理好這件後，還有 %1$d 件等你</item>
+    </plurals>
+    <string name="card_held">先等等</string>
+    <string name="card_handed_over">你在處理</string>
+    <string name="card_running">在幹活</string>
+    <string name="card_done">辦好了</string>
+    <string name="card_failed">沒辦成</string>
+    <string name="card_stopped">已停止</string>
+    <string name="card_done_tap">辦好了 · 點開看結果</string>
+    <string name="card_failed_tap">沒辦成 · 點開看原因</string>
+    <string name="card_needs_you">需要你：%1$s</string>
+    <string name="card_handle_it">處理一下</string>
+    <string name="card_needs_ok">要你同意：%1$s</string>
+    <string name="card_asks">痛苦模組 問你：%1$s</string>
+    <string name="card_hold_why">先等等：%1$s</string>
+    <string name="card_you_handle">你來處理</string>
+    <string name="card_thinking">在想下一步</string>
+    <string name="card_run_continuing">接著往下做</string>
+    <string name="card_replay">照著路線做 %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="other">一次做 %1$d 步</item>
+    </plurals>
+    <string name="voice_answer_title">回答 痛苦模組</string>
+    <string name="voice_continue_title">接著「%1$s」說</string>
+    <string name="voice_steered">已插話：%1$s</string>
+    <string name="voice_answered">已回答：%1$s</string>
+    <string name="voice_sent">已發出：%1$s</string>
+    <string name="voice_need_mic">點這裡到 痛苦模組 允許錄音</string>
+    <string name="voice_not_ready">還不能語音輸入 · 點這裡</string>
+    <string name="voice_service_need_mic">語音辨識還不能錄音 · 點這裡</string>
+    
+    <string name="and_more">" 等"</string>
+    <string name="pip_size_smaller">縮小畫面</string>
+    <string name="pip_size_larger">放大畫面</string>
+    <string name="pip_size_reset">恢復預設大小</string>
+</resources>

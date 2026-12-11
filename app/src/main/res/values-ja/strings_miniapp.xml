@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">ミニアプリ</string>
     <string name="dev_miniapp_selftest">ミニアプリのセルフテスト</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">ミニアプリを作って：</string>
     <string name="miniapp_add_to_home">ホーム画面に追加</string>
     <string name="miniapp_shortcut_failed">ホーム画面がショートカットの追加に対応していません</string>
-    <string name="miniapp_pin_capsule">カプセルに固定</string>
-    <string name="miniapp_capsule_pick">カプセルのどの枠と入れ替えますか？</string>
-    <string name="miniapp_capsule_pinned">カプセルに固定しました</string>
-    <string name="miniapp_capsule_already">すでにカプセルに固定されています</string>
-    <string name="miniapp_capsule_deleted">削除されたミニアプリ</string>
     <string name="miniapp_chat_wrote">%1$s に記録しました</string>
     <string name="miniapp_chat_undo">取り消す</string>
     <string name="miniapp_chat_undo_failed">取り消せませんでした</string>

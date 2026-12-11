@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_personal_start">فتح المساعد الشخصي عند التشغيل</string>
     <string name="language_title">اللغة</string>
@@ -89,24 +89,6 @@
         <item quantity="many">%1$d</item>
         <item quantity="other">%1$d</item>
     </plurals>
-    <string name="capsule_settings_title">الكبسولة العائمة</string>
-    <string name="capsule_settings_sub">اعرض تقدم المهمة على الشاشة أثناء استخدام تطبيقات أخرى</string>
-    <string name="capsule_settings_foot">تُعرض الكبسولة باستخدام خدمة تسهيل الاستخدام المفعّلة في PainMod، لذا لا تحتاج إلى إذن إضافي. ستظل تتلقى الإشعارات إذا كانت الخدمة متوقفة أو تعذّر عليها الرسم.</string>
-    <string name="capsule_settings_background">تغلق بعض الهواتف التطبيقات في الخلفية. إذا اختفت الكبسولة، اسمح لـ PainMod بالعمل في الخلفية والبدء تلقائيًا من إعدادات النظام في هاتفك.</string>
-    <string name="capsule_mode_off">إيقاف</string>
-    <string name="capsule_mode_tasks">أثناء المهام</string>
-    <string name="capsule_mode_always">دائمًا</string>
-    <string name="capsule_mode_off_detail">الإشعارات فقط</string>
-    <string name="capsule_mode_tasks_detail">تظهر أثناء تنفيذ المهمة أو انتظارها لك، ثم تختفي بعد بضع ثوانٍ</string>
-    <string name="capsule_mode_always_detail">تُبقي أيقونة PainMod على الشاشة حتى عند عدم وجود مهام</string>
-    <string name="capsule_idle_opacity">عتامة الكبسولة عند السكون</string>
-    <string name="capsule_idle_opacity_detail">بعد ثوانٍ من دون لمسها؛ يبقى كل ما يحتاج إلى انتباهك ظاهرًا بالكامل</string>
-    <string name="capsule_card_size">حجم البطاقة</string>
-    <string name="capsule_card_size_detail">تتمدد البطاقة الموسّعة ونصّها معًا؛ الكبسولة المطوية لا تتغير</string>
-    <string name="capsule_card_size_small">صغير</string>
-    <string name="capsule_card_size_normal">عادي</string>
-    <string name="capsule_card_size_large">كبير</string>
-    <string name="capsule_card_size_xlarge">كبير جدًا</string>
     <string name="routes_saved">المسارات المحفوظة</string>
     <string name="loading">جارٍ التحميل</string>
     <plurals name="routes_count">
@@ -171,7 +153,7 @@
     <string name="skin_change">اختيار صورة أخرى</string>
     <string name="logo_group">الشعار</string>
     <string name="logo_reset">استخدام الشعار الافتراضي</string>
-    <string name="logo_about">ستستخدم الكبسولة العائمة والشعار داخل التطبيق هذه الصورة. أيقونة الشاشة الرئيسية لا تتغير.</string>
+    <string name="logo_about">سيعتمد الشعار داخل التطبيق هذه الصورة. أيقونة الشاشة الرئيسية لا تتغير.</string>
     <string name="skin_scrim">تعتيم الصورة</string>
     <string name="skin_position">موضع الصورة</string>
     <string name="skin_blur">التمويه</string>
@@ -279,8 +261,8 @@
     <string name="mcp_custom_budget">ميزانية التكلفة لكل مهمة</string>
     <string name="settings_show_task_cost">عرض تكلفة المهمة</string>
     <string name="quit_title">إنهاء PainMod تمامًا</string>
-    <string name="quit_row_sub">إيقاف مهام الخلفية وإخفاء الكبسولة العائمة</string>
-    <string name="quit_confirm_body">ستتوقف المهام الجارية، وستختفي الكبسولة العائمة والإشعارات. افتح PainMod مرة أخرى ليعود كل شيء.</string>
+    <string name="quit_row_sub">إيقاف مهام الخلفية</string>
+    <string name="quit_confirm_body">ستتوقف المهام الجارية وستختفي الإشعارات. افتح PainMod مرة أخرى ليعود كل شيء.</string>
     <string name="quit_confirm_action">إنهاء</string>
     <string name="settings_task_token_budget">ميزانية Token لكل مهمة</string>
     <string name="settings_task_token_budget_sub">تُحسب فقط رموز الإدخال والإخراج التي يبلغ عنها مزود الخدمة. عند بلوغ الميزانية لا تُرسل طلبات أخرى. قد تتجاوز الطلبات الجارية الميزانية، وتُحسب المكالمات بلا استخدام مُبلغ عنه بصفر.</string>

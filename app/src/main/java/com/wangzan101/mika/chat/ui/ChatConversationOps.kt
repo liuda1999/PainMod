@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat.ui
+﻿package com.wangzan101.mika.chat.ui
 import com.wangzan101.mika.chat.CurrentChat
 import com.wangzan101.mika.chat.DeleteBatch
 import com.wangzan101.mika.chat.DeleteImpact
@@ -155,7 +155,7 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
         workspaceResolver?.setDraftProject(fresh, validProject)
         _ui.update { it.rebuildForConversation(conversationId = fresh, projectId = validProject) }
         vm.refreshMainModel()
-        // 还没说过话:胶囊上是一张新对话卡片(编号等说出来再定,见 begin)
+        // 还没说过话:编号等说出来再定(见 begin)
         session.markCurrent(CurrentChat.Fresh)
     }
 
@@ -302,7 +302,7 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
         val fresh = store.newConversation()
         _ui.update { it.rebuildForConversation(conversationId = fresh) }
         vm.refreshMainModel()
-        // 屏上换成了一个新的空对话:胶囊不再接着删掉的那个
+        // 屏上换成了一个新的空对话:不再接着删掉的那个
         session.markCurrent(CurrentChat.Fresh)
     }
 }

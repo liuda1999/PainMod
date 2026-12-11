@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat.ui
+﻿package com.wangzan101.mika.chat.ui
 import com.wangzan101.mika.chat.SharedFile
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.run.record.RunEvent
@@ -105,7 +105,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
 
     /**
      * 插话的去向按编号改到它所在的那一问一答上(任务收尾后它可能已经不是在跟的那条)。
-     * 别处(悬浮胶囊)插给正在跟的任务的话,这里还没有的,挂到正在跟的那一问一答下面。
+     * 别处插给正在跟的任务的话,这里还没有的,挂到正在跟的那一问一答下面。
      */
     fun onSteers(list: List<SteerNote>) {
         val byId = list.associateBy { it.id }
@@ -203,7 +203,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
     }
 
     /**
-     * 接上屏上这个对话正在跑的任务(不论从哪里开始的:这里、悬浮胶囊、定时任务)。没在跟时先摆好那一问一答
+     * 接上屏上这个对话正在跑的任务(不论从哪里开始的:这里、定时任务)。没在跟时先摆好那一问一答
      * (切走时停着的 [p],或按任务的原话新起一条),再让服务显示它,并按服务此刻对外的各项补齐。
      */
     fun follow(conversationId: String, p: Parked? = null) {
@@ -239,7 +239,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
 
     /**
      * 对话页重新看得见时(回到前台、从别的页面回来):别处存进屏上这个对话的轮次补上;
-     * 这个对话有任务在跑(从悬浮胶囊、定时任务开始的)而这里没在跟,或服务显示的换成了别的任务,就接上它。
+     * 这个对话有任务在跑(从定时任务等别处开始的)而这里没在跟,或服务显示的换成了别的任务,就接上它。
      */
     fun refresh() {
         val id = _ui.value.conversationId ?: return

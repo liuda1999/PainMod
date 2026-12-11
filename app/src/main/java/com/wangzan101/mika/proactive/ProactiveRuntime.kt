@@ -1,4 +1,4 @@
-package com.wangzan101.mika.proactive
+﻿package com.wangzan101.mika.proactive
 
 import android.app.KeyguardManager
 import android.app.NotificationManager
@@ -642,7 +642,7 @@ class ProactiveRuntime(
      */
     private fun enableComponent() = ListenerComponent.enable(app)
 
-    // ---- 值得提醒(见 [NoticeHints]):只在内存里,胶囊上只给条数;点开时才写成对话里 PainMod 的一条消息(见 [NoticeTalks]) ----
+    // ---- 值得提醒(见 [NoticeHints]):只在内存里,入口上只给条数;点开时才写成对话里 PainMod 的一条消息(见 [NoticeTalks]) ----
 
     private val hintBoard = NoticeHints()
     /** 判为值得提醒、还在收件箱里的几条,和还没看过的条数。 */

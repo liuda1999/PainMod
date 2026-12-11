@@ -23,9 +23,8 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.assistant.ui.AssistantPanel
 import com.wangzan101.mika.cap.phone.a11y.OverlayOwners
 import com.wangzan101.mika.cap.phone.a11y.applyShareChoice
-import com.wangzan101.mika.capsule.CapsuleTalk
-import com.wangzan101.mika.capsule.CapsuleVoice
-import com.wangzan101.mika.capsule.handIn
+import com.wangzan101.mika.card.HoldTalk
+import com.wangzan101.mika.card.HandOff
 import com.wangzan101.mika.chat.ui.screenThumbnail
 import com.wangzan101.mika.core.screen.user.CapturedScreen
 import com.wangzan101.mika.i18n.AppLanguage
@@ -75,16 +74,16 @@ internal class AssistantUi {
 
 /**
  * PainMod 是默认数字助理时,用户长按电源键 / 主屏幕键、从屏幕底角上滑叫出来的那一次:在系统给助手的窗口里画一个小面板
- * (不要「显示在其他应用上层」,也不靠悬浮胶囊),收下系统交来的前台界面结构和截图整理成「这一屏」([AssistScreen]),
- * 用户说一句(按住说话、点一下听写,和胶囊同一套 [CapsuleTalk])或打字,发给 PainMod:和双击胶囊发屏幕走同一条路([handIn])。
- * 发出后面板收起,回答在胶囊卡片和对话里看。
+ * (不要「显示在其他应用上层」),收下系统交来的前台界面结构和截图整理成「这一屏」([AssistScreen]),
+ * 用户说一句(按住说话、点一下听写,和输入栏同一套 [HoldTalk])或打字,发给 PainMod:走 [HandOff]。
+ * 发出后面板收起,回答在对话里看。
  */
 class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     private val app get() = context.applicationContext as MikaApp
     private val owners = OverlayOwners()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     internal val ui = AssistantUi()
-    internal val talk by lazy { CapsuleTalk(context, { app.voice }, scope, ::spoken) }
+    internal val talk by lazy { HoldTalk(context, { app.voice }, scope, ::spoken) }
     /** 这次是点一下开始听写的(说完字进输入框);按住说的松开直接发出。 */
     private var tapMode = false
 
@@ -121,7 +120,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
                     onDismiss = ::hide,
                     onMicTap = ::micTap,
                     onHoldStart = { begin(byTouch = true) },
-                    onHoldEnd = { talk.finish(CapsuleVoice.Drop.Send) },
+                    onHoldEnd = { talk.finish(HoldTalk.Drop.Send) },
                     onShareChoice = ::allowShare,
                     onOpenMika = ::openMika,
                 )
@@ -188,7 +187,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         }
     }
 
-    /** 面板上「仅允许分享屏幕」「移出禁止名单」:和胶囊截屏时弹的那一问同一套选择。 */
+    /** 面板上「仅允许分享屏幕」「移出禁止名单」:和截屏分享限制同一套选择。 */
     private fun allowShare(choice: Int) {
         val (pkg, _) = ui.shareBlocked ?: return
         if (runCatching { applyShareChoice(choice, pkg, app.appAccess) }.getOrDefault(false)) ui.shareBlocked = null
@@ -196,7 +195,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
 
     /**
      * 发出:等这一屏整理好(还在等系统时先用已经到了的),放行了才附上;没字也没屏不发。
-     * 暂停 PainMod、教学中面板留着(提示由 [handIn] 给)。
+     * 暂停 PainMod、教学中面板留着(提示由 [HandOff] 给)。
      */
     private fun send(spoken: String?) {
         val words = (spoken ?: ui.draft).trim()
@@ -206,8 +205,8 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             val shot = ui.screen?.shot?.takeIf { ui.attach && ui.shareBlocked == null }
             if (words.isEmpty() && shot == null) return@launch
             val label = words.ifEmpty { tr(R.string.assistant_this_screen) }
-            val ok = app.capsule.handIn(shot, words) { kind ->
-                Toast.makeText(context, CapsuleVoice.sent(kind, label), Toast.LENGTH_SHORT).show()
+            val ok = HandOff.send(context, shot, words) { kind ->
+                Toast.makeText(context, HoldTalk.sent(kind, label), Toast.LENGTH_SHORT).show()
             }
             if (ok) {
                 ui.draft = ""
@@ -218,7 +217,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
 
     private fun micTap() {
         if (talk.active && !talk.released) {
-            talk.finish(CapsuleVoice.Drop.Edit)
+            talk.finish(HoldTalk.Drop.Edit)
             return
         }
         begin(byTouch = false)
@@ -229,26 +228,26 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         tapMode = false
         ui.note = null
         when (talk.begin("", byTouch)) {
-            CapsuleTalk.Begin.Started -> Unit
-            CapsuleTalk.Begin.NoPermission -> note(tr(R.string.capsule_voice_need_mic), opensMika = true)
-            is CapsuleTalk.Begin.Unavailable -> note(tr(R.string.capsule_voice_not_ready), opensMika = true)
+            HoldTalk.Begin.Started -> Unit
+            HoldTalk.Begin.NoPermission -> note(tr(R.string.voice_need_mic), opensMika = true)
+            is HoldTalk.Begin.Unavailable -> note(tr(R.string.voice_not_ready), opensMika = true)
         }
     }
 
-    /** 说完了:点一下听写的字接进输入框,按住说的直接发出;没听清、出错时面板上说一句(说法和胶囊一样)。 */
-    private fun spoken(drop: CapsuleVoice.Drop, state: HoldToTalk.State) {
+    /** 说完了:点一下听写的字接进输入框,按住说的直接发出;没听清、出错时面板上说一句(说法和输入栏一样)。 */
+    private fun spoken(drop: HoldTalk.Drop, state: HoldToTalk.State) {
         val tapped = tapMode
         tapMode = false
         when (state) {
             is HoldToTalk.State.Done -> {
                 val text = HoldToTalk.join(ui.draft.trim(), state.text)
-                if (tapped || drop == CapsuleVoice.Drop.Edit) ui.draft = text else send(text)
+                if (tapped || drop == HoldTalk.Drop.Edit) ui.draft = text else send(text)
             }
             is HoldToTalk.State.Problem -> when (val why = state.why) {
                 null -> note(VoiceCopy.NO_MATCH, opensMika = false)
-                SpeechFailure.NoPermission -> note(tr(R.string.capsule_voice_need_mic), opensMika = true)
-                is SpeechFailure.ServiceNoPermission -> note(tr(R.string.capsule_voice_service_need_mic), opensMika = true)
-                is SpeechFailure.Unavailable -> note(tr(R.string.capsule_voice_not_ready), opensMika = true)
+                SpeechFailure.NoPermission -> note(tr(R.string.voice_need_mic), opensMika = true)
+                is SpeechFailure.ServiceNoPermission -> note(tr(R.string.voice_service_need_mic), opensMika = true)
+                is SpeechFailure.Unavailable -> note(tr(R.string.voice_not_ready), opensMika = true)
                 else -> note(VoiceCopy.failure(why), opensMika = false)
             }
             else -> Unit

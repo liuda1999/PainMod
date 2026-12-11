@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="model_context_title">Contexto y compactación</string>
     <string name="model_context_note">Los campos en blanco usan valores automáticos. Los ajustes se aplican en la próxima tarea a todos los roles que usen este proveedor y modelo.</string>
@@ -205,7 +205,7 @@
     <string name="speech_system_silent_note">No respondió en este teléfono la última vez. Elígelo de nuevo para reintentarlo</string>
     <string name="speech_tag_silent">Sin respuesta</string>
     <string name="speech_tag_speech">Voz</string>
-    <string name="speech_off_note">No se puede mantener pulsado para hablar en el cuadro de texto ni en la cápsula</string>
+    <string name="speech_off_note">No se puede mantener pulsado para hablar en el cuadro de texto</string>
     <string name="speech_footer">Solo se listan los modelos que parecen modelos de voz. Si falta el tuyo, escribe su nombre; al elegirlo se transcribe un clip corto como prueba.</string>
     <string name="models_daily_token_budget">Presupuesto diario de tokens</string>
     <string name="models_daily_token_budget_sub">Cuenta los tokens de entrada y salida informados para todos los modelos y usos de este proveedor durante el día local. Al llegar al límite se bloquea la siguiente solicitud; las solicitudes en curso pueden superarlo. El uso no informado cuenta como 0 y se restablece al cambiar la fecha local.</string>

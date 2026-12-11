@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assistant_hint">PainMod に聞く…</string>
     <string name="assistant_this_screen">この画面</string>
@@ -12,7 +12,7 @@
     <string name="assistant_mic">長押しで話す、タップで文字入力</string>
     <string name="assistant_role_title">デフォルトのデジタルアシスタント</string>
     <string name="assistant_role_on">電源ボタンかホームボタンの長押しで、今の画面と一緒に PainMod を呼び出せます</string>
-    <string name="assistant_role_off">PainMod をデフォルトのデジタルアシスタントにすると、カプセルなしで長押しで呼び出せます</string>
+    <string name="assistant_role_off">PainMod をデフォルトのデジタルアシスタントにすると、長押しで呼び出せます</string>
     <string name="assistant_role_held">オン</string>
     <string name="assistant_role_not_held">オフ</string>
     <string name="assistant_role_set_now">内蔵ヘルパーで設定</string>

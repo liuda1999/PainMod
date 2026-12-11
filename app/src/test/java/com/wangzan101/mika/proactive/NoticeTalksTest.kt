@@ -1,8 +1,9 @@
-package com.wangzan101.mika.proactive
+﻿package com.wangzan101.mika.proactive
 
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.CurrentChat
 import com.wangzan101.mika.core.agent.NoticeTurn
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.proactive.NoticeHint
 import com.wangzan101.mika.core.proactive.NoticeHints
@@ -11,7 +12,6 @@ import com.wangzan101.mika.core.proactive.NoticeTalk
 import com.wangzan101.mika.core.proactive.TriageDecision
 import com.wangzan101.mika.core.proactive.TriageMark
 import com.wangzan101.mika.core.proactive.TriageVerdict
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,7 +35,7 @@ class NoticeTalksTest {
 
     private val day = 86_400_000L
     private val t0 = 20_000 * day + 9 * 3_600_000L
-    private val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+    private val raw = MemoryPrefs()
     private val store by lazy { ConversationStore(tmp.newFolder("c")) }
     private var n = 0
     private fun talks(io: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.Unconfined) =
@@ -161,7 +161,7 @@ class NoticeTalksTest {
     // 一条消息最多列 6 条:第 7 条没写进对话,就不能算看过——它留着,提醒的数字还在,再点一次接着列出来
     @Test fun hintsThatDidNotFitInTheMessageStayUnseen() = runTest {
         val store = ConversationStore(tmp.newFolder("conversations-fit"))
-        val talks = NoticeTalks(store, ProactivePrefs(FeatureFlagsCapsuleTest.MemoryPrefs()), { ZoneOffset.UTC }, io = Dispatchers.Unconfined)
+        val talks = NoticeTalks(store, ProactivePrefs(MemoryPrefs()), { ZoneOffset.UTC }, io = Dispatchers.Unconfined)
         val records = (1..7).map { NoticeRecord("k$it", "com.chat", it.toLong(), "title$it", "unique-private-text-$it") }
         val board = NoticeHints().also { h ->
             h.sync(records, records.associate { it.key to TriageMark.Done(it.postedAtMs, TriageVerdict(TriageDecision.Surface, "why")) }, true)

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assistant_hint">Pergunte ao PainMod…</string>
     <string name="assistant_this_screen">esta tela</string>
@@ -12,7 +12,7 @@
     <string name="assistant_mic">Segure para falar, toque para ditar</string>
     <string name="assistant_role_title">Assistente digital padrão</string>
     <string name="assistant_role_on">Mantenha pressionado o botão liga/desliga ou início para chamar o PainMod com a tela atual</string>
-    <string name="assistant_role_off">Defina o PainMod como assistente digital padrão para chamá-lo com um toque longo, sem a cápsula</string>
+    <string name="assistant_role_off">Defina o PainMod como assistente digital padrão para chamá-lo com um toque longo</string>
     <string name="assistant_role_held">Ativado</string>
     <string name="assistant_role_not_held">Desativado</string>
     <string name="assistant_role_set_now">Definir com o ajudante integrado</string>

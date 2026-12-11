@@ -167,7 +167,7 @@ internal sealed interface VoiceSheet {
 
 /**
  * 按着时听到的字:定下的深色、还在变的浅色。放不下 [maxLines] 行时按 [VoiceCopy.fitHeard] 去掉前面说完的整句,
- * 最新的字一直看得见。输入框和悬浮胶囊共用。
+ * 最新的字一直看得见。输入框和助手面板共用。
  */
 @Composable
 internal fun HeardText(stable: String, tail: String, style: androidx.compose.ui.text.TextStyle, maxLines: Int, modifier: Modifier = Modifier) {
@@ -544,7 +544,7 @@ internal fun VoiceBarCover(vh: VoiceHold, state: HoldToTalk.State, reduceMotion:
     }
 }
 
-/** 波形:14 根细条,高低跟着音量走;关了动画时只跟音量,不自己摆。输入栏和悬浮胶囊的说话面板共用。 */
+/** 波形:14 根细条,高低跟着音量走;关了动画时只跟音量,不自己摆。输入栏和助手的说话面板共用。 */
 @Composable
 internal fun VoiceWave(level: Float, flat: Boolean, reduceMotion: Boolean, color: Color) {
     val loud by animateFloatAsState(if (flat) 0f else level.coerceIn(0f, 1f), if (reduceMotion) snap() else tween(120), label = "wave-level")

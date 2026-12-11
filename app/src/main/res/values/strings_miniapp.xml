@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Mini apps: the Settings row and the developer-menu self-test. -->
     <string name="miniapp_flag_title">Mini apps</string>
@@ -47,17 +47,12 @@
     <string name="dev_miniapp_samples">Install sample mini apps</string>
     <string name="dev_miniapp_samples_sub">Add the ledger, price watch and parcel codes, then open the ledger</string>
     <string name="dev_miniapp_samples_failed">Couldn\'t install: %1$s</string>
-    <!-- Mini apps: entry points (list page, chat cards, home-screen shortcut, capsule slot). -->
+    <!-- Mini apps: entry points (list page, chat cards, home-screen shortcut). -->
     <string name="miniapp_new">New</string>
     <string name="miniapp_list_empty">No mini apps yet. Tell PainMod what you need and it will build one for you.</string>
     <string name="miniapp_new_draft">"Build me a mini app: "</string>
     <string name="miniapp_add_to_home">Add to home screen</string>
     <string name="miniapp_shortcut_failed">Your home screen doesn\'t support adding shortcuts</string>
-    <string name="miniapp_pin_capsule">Pin to capsule</string>
-    <string name="miniapp_capsule_pick">Replace which capsule slot?</string>
-    <string name="miniapp_capsule_pinned">Pinned to the capsule</string>
-    <string name="miniapp_capsule_already">Already pinned to the capsule</string>
-    <string name="miniapp_capsule_deleted">Deleted mini app</string>
     <string name="miniapp_chat_wrote">Recorded in %1$s</string>
     <string name="miniapp_chat_undo">Undo</string>
     <string name="miniapp_chat_undo_failed">Couldn\'t undo</string>

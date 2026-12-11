@@ -1,6 +1,5 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
-import com.wangzan101.mika.capsule.CapsuleMode
 import com.wangzan101.mika.core.cap.phone.OperatingPace
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -10,11 +9,11 @@ import org.junit.Test
 
 /** settings_list / settings_set 的白名单:只给能随手改回去的偏好;模型、Key、删数据一律不在其中。 */
 class SelfConfigImplTest {
-    private fun flags() = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private fun flags() = FeatureFlags(MemoryPrefs())
 
     @Test fun offersOnlyPreferencesAvailableToday() {
         val keys = SelfConfigImpl(flags()).options().map { it.key }.toSet()
-        assertEquals(setOf("operating_pace", "mute_apps", "appearance", "accent_color", "capsule", "keep_screen_on"), keys)
+        assertEquals(setOf("operating_pace", "mute_apps", "appearance", "accent_color", "keep_screen_on"), keys)
     }
 
     @Test fun modelsKeysAndAnythingThatDeletesDataAreNotOffered() {
@@ -35,8 +34,6 @@ class SelfConfigImplTest {
         assertEquals(ThemeMode.Dark, f.themeMode())
         assertNull(s.set("accent_color", "Purple"))
         assertEquals(ThemeAccent.Purple, f.themeAccent())
-        assertNull(s.set("capsule", "off"))
-        assertEquals(CapsuleMode.Off, f.capsuleMode())
         assertNull(s.set("keep_screen_on", "off"))
         assertEquals(false, f.keepScreenOn())
     }

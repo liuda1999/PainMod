@@ -1,15 +1,15 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class FeatureFlagsAutoArchiveTest {
     @Test fun offByDefault() {
-        assertEquals(0, FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs()).autoArchiveDays())
+        assertEquals(0, FeatureFlags(MemoryPrefs()).autoArchiveDays())
     }
 
     @Test fun onlyTheOfferedDayCountsAreKept() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         FeatureFlags(prefs).setAutoArchiveDays(30)
         assertEquals(30, FeatureFlags(prefs).autoArchiveDays())
         prefs.edit().putInt("auto_archive_days", 15).commit()

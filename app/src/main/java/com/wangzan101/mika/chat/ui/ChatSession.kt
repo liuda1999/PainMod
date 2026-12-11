@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat.ui
+﻿package com.wangzan101.mika.chat.ui
 import com.wangzan101.mika.cap.sandbox.AttachmentFailure
 import com.wangzan101.mika.chat.BranchCopyResult
 import com.wangzan101.mika.chat.CurrentChat
@@ -174,7 +174,7 @@ internal class ChatSession(private val vm: ChatViewModel) {
         conversationId?.let { store.projectId(it) }?.takeIf { projectStore == null || projectStore.get(it) != null }
 
     /**
-     * 告诉悬浮胶囊用户此刻在哪个对话([CurrentChat]):胶囊的空闲卡片接着它,而不是按对话文件最后被谁写过猜一个。
+     * 记下用户此刻在哪个对话([CurrentChat]):回来时接着它,而不是按对话文件最后被谁写过猜一个。
      * 写不进去不影响界面。
      */
     fun markCurrent(current: CurrentChat) {

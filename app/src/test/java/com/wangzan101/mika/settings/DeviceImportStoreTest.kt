@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import com.wangzan101.mika.task.DeviceImportRecord
 import com.wangzan101.mika.task.DeviceImportStore
@@ -12,7 +12,7 @@ import org.junit.Test
 
 class DeviceImportStoreTest {
     @Test fun recordsSurviveStoreRecreationAndAreScopedByConversation() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val store = DeviceImportStore(prefs)
         val first = DeviceImportRecord("one", "chat", "/sdcard/a", "/workspace/inbox/a", 3, 100, 42, 12)
         val second = DeviceImportRecord("two", "other", "/sdcard/b", "/workspace/inbox/b", 0, 101, null, null)
@@ -25,7 +25,7 @@ class DeviceImportStoreTest {
     }
 
     @Test fun listByWorkspaceGroupsSharedProjectImportsWhilePreservingLegacyDefault() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val store = DeviceImportStore(prefs)
         val c1 = DeviceImportRecord("one", "c1", "/sdcard/a", "/workspace/inbox/a", 3, 100, 1, 2, workspaceId = "p:proj-1")
         val c2 = DeviceImportRecord("two", "c2", "/sdcard/b", "/workspace/inbox/b", 4, 101, 3, 4, workspaceId = "p:proj-1")
@@ -44,7 +44,7 @@ class DeviceImportStoreTest {
     }
 
     @Test fun flowEmitsInitialAndCommittedRecords() = runBlocking {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val store = DeviceImportStore(prefs)
         val snapshots = async(start = CoroutineStart.UNDISPATCHED) { store.recordsFlow().take(2).toList() }
         val record = DeviceImportRecord("id", "chat", "/source", "/workspace/inbox/a", 1, 1, null, null)
@@ -54,7 +54,7 @@ class DeviceImportStoreTest {
     }
 
     @Test fun failedCommitFailsClosed() {
-        val base = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val base = MemoryPrefs()
         val prefs = object : android.content.SharedPreferences by base {
             override fun edit(): android.content.SharedPreferences.Editor {
                 val editor = base.edit()

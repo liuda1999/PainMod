@@ -1,4 +1,4 @@
-package com.wangzan101.mika.eval
+﻿package com.wangzan101.mika.eval
 
 import android.content.Context
 import android.os.Bundle
@@ -400,7 +400,7 @@ class EvalRunTest {
     }
 
     /**
-     * 这次运行建的小应用,打完分就删(经 [MiniApps.delete]:数据来源、计划、快捷方式、胶囊那格一起撤),
+     * 这次运行建的小应用,打完分就删(经 [MiniApps.delete]:数据来源、计划、快捷方式一起撤),
      * 不然越积越多,进到之后每道题开局上下文的小应用索引里,悄悄改了别的题看到的东西。
      * 只删 [since](开跑)之后建的、并且名字对得上某道 miniapp 题的 created 核对项或带着运行名的;手机上原有的一个不碰。
      * 删不掉的返回(题 id 到说明),列进汇总的「留下的测试数据」。

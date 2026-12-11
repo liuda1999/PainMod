@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">التطبيقات المصغّرة</string>
     <string name="dev_miniapp_selftest">فحص ذاتي للتطبيقات المصغّرة</string>
@@ -50,11 +50,6 @@
     <string name="miniapp_new_draft">"اصنع لي تطبيقًا مصغّرًا: "</string>
     <string name="miniapp_add_to_home">إضافة إلى الشاشة الرئيسية</string>
     <string name="miniapp_shortcut_failed">لا تدعم شاشتك الرئيسية إضافة الاختصارات</string>
-    <string name="miniapp_pin_capsule">تثبيت في الكبسولة</string>
-    <string name="miniapp_capsule_pick">أي خانة في الكبسولة تريد استبدالها؟</string>
-    <string name="miniapp_capsule_pinned">تم التثبيت في الكبسولة</string>
-    <string name="miniapp_capsule_already">مثبّت في الكبسولة بالفعل</string>
-    <string name="miniapp_capsule_deleted">تطبيق مصغّر محذوف</string>
     <string name="miniapp_chat_wrote">تم التسجيل في %1$s</string>
     <string name="miniapp_chat_undo">تراجع</string>
     <string name="miniapp_chat_undo_failed">تعذّر التراجع</string>

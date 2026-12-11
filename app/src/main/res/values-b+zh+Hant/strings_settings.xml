@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_personal_start">啟動時開啟個人助理</string>
     <string name="language_title">語言</string>
@@ -74,24 +74,6 @@
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d 個</item>
     </plurals>
-    <string name="capsule_settings_title">浮動膠囊</string>
-    <string name="capsule_settings_sub">用別的 App 時，在螢幕上看任務進展</string>
-    <string name="capsule_settings_foot">膠囊借用 痛苦模組 已開著的無障礙服務畫在螢幕上，不用另外授權；無障礙服務沒開或畫不出來時，照舊用通知提醒你。</string>
-    <string name="capsule_settings_background">有的手機會關掉背景的 App；膠囊不見了的話，請在系統設定裡允許 痛苦模組 在背景執行、自動啟動。</string>
-    <string name="capsule_mode_off">關閉</string>
-    <string name="capsule_mode_tasks">有任務時顯示</string>
-    <string name="capsule_mode_always">一直顯示</string>
-    <string name="capsule_mode_off_detail">只用通知</string>
-    <string name="capsule_mode_tasks_detail">有任務在跑或等你時出現，做完幾秒後消失</string>
-    <string name="capsule_mode_always_detail">沒有任務時也留一顆 痛苦模組 圖示</string>
-    <string name="capsule_idle_opacity">靜置不透明度</string>
-    <string name="capsule_idle_opacity_detail">幾秒沒碰後的顯示程度；需要你處理時始終完整顯示</string>
-    <string name="capsule_card_size">卡片大小</string>
-    <string name="capsule_card_size_detail">展開的膠囊卡片與文字整體縮放；收起的一顆不變</string>
-    <string name="capsule_card_size_small">小</string>
-    <string name="capsule_card_size_normal">標準</string>
-    <string name="capsule_card_size_large">大</string>
-    <string name="capsule_card_size_xlarge">特大</string>
     <string name="routes_saved">已記住的操作路線</string>
     <string name="loading">正在讀取</string>
     <plurals name="routes_count">
@@ -151,7 +133,7 @@
     <string name="skin_change">換一張</string>
     <string name="logo_group">Logo</string>
     <string name="logo_reset">恢復預設 logo</string>
-    <string name="logo_about">懸浮膠囊和 App 裡的 logo 會換成這張圖，桌面圖示不變。</string>
+    <string name="logo_about">App 裡的 logo 會換成這張圖，桌面圖示不變。</string>
     <string name="skin_scrim">遮罩濃度</string>
     <string name="skin_position">圖片位置</string>
     <string name="skin_blur">模糊</string>
@@ -259,8 +241,8 @@
     <string name="mcp_custom_budget">單次任務成本預算</string>
     <string name="settings_show_task_cost">顯示任務費用</string>
     <string name="quit_title">完全結束 痛苦模組</string>
-    <string name="quit_row_sub">停止背景任務，收起浮動膠囊</string>
-    <string name="quit_confirm_body">正在進行的任務會停止，浮動膠囊和通知都會收起。下次開啟 痛苦模組 就回來。</string>
+    <string name="quit_row_sub">停止背景任務</string>
+    <string name="quit_confirm_body">正在進行的任務會停止，通知都會收起。下次開啟 痛苦模組 就回來。</string>
     <string name="quit_confirm_action">結束</string>
     <string name="settings_task_token_budget">每個任務的 Token 預算</string>
     <string name="settings_task_token_budget_sub">只統計服務商回報的輸入與輸出 Token。達到預算後不再發起下一次請求；進行中的請求可能讓用量超過預算，未回報用量的請求按 0 計。</string>

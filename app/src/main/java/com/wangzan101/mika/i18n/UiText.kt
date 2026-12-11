@@ -1,4 +1,4 @@
-package com.wangzan101.mika.i18n
+﻿package com.wangzan101.mika.i18n
 
 import android.content.res.Resources
 import com.wangzan101.mika.R
@@ -8,7 +8,7 @@ import androidx.annotation.StringRes
 
 /**
  * 界面文字从哪里取。App 里是按 App 语言取的安卓资源([ResourceTexts]);JVM 单测里换成直接读资源文件的实现。
- * Compose 里能用 stringResource 的地方照常用;这里给界面以外算文字的代码(状态文案、通知、服务、悬浮胶囊的数据)用。
+ * Compose 里能用 stringResource 的地方照常用;这里给界面以外算文字的代码(状态文案、通知、服务的数据)用。
  */
 interface UiTexts {
     fun string(@StringRes id: Int, args: Array<out Any?>): String

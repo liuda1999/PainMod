@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat.ui
+﻿package com.wangzan101.mika.chat.ui
 
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.web.KeptPage
@@ -376,7 +376,7 @@ class ChatViewModel(
                 }
             }.collect { queued -> _ui.update { if (it.queued == queued) it else it.copy(queued = queued) } }
         }
-        // 不论是谁存进屏上这个对话的(悬浮胶囊、定时任务、这里),都按存下的那份补上
+        // 不论是谁存进屏上这个对话的(定时任务、这里),都按存下的那份补上
         scope.launch {
             store.changes.collect { id ->
                 if (id == _ui.value.conversationId) {

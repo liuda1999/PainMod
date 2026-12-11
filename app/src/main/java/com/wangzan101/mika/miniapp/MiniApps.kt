@@ -3,7 +3,6 @@ package com.wangzan101.mika.miniapp
 import android.content.Context
 import android.util.Log
 import com.wangzan101.mika.MikaApp
-import com.wangzan101.mika.capsule.CapsuleLauncher
 import com.wangzan101.mika.core.agent.ContextBuilder
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.ColType
@@ -32,11 +31,9 @@ import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.model.Role
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.memory.MemoryRuntime
-import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.MikaPause
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.modelFor
-import com.wangzan101.mika.voice.SpeechChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -139,23 +136,16 @@ class MiniApps private constructor(context: Context) {
     }
 
     /**
-     * 删掉小应用（管理页的「删除」，用户确认过）：撤掉它全部的计划 → 停用桌面快捷方式 → 从胶囊四格里拿下来 → 删存储。
-     * 撤计划失败就整个不删（抛出）：不然计划还会以「不在了」的小应用一次次跑；快捷方式、胶囊那格失败只记日志，
-     * 它们点开时本来就按「不在了」兜底。读写盘，后台调。
+     * 删掉小应用（管理页的「删除」，用户确认过）：撤掉它全部的计划 → 停用桌面快捷方式 → 删存储。
+     * 撤计划失败就整个不删（抛出）：不然计划还会以「不在了」的小应用一次次跑；快捷方式失败只记日志，
+     * 它点开时本来就按「不在了」兜底。读写盘，后台调。
      */
     fun delete(id: String) {
         deleteSteps(
             removeFeeds = { MiniAppFeeds.removeAll(app, id) },
             disableShortcut = { MiniAppShortcuts.remove(app, id) },
-            unpin = {
-                val flags = FeatureFlags.get(app)
-                val canTalk = (app as? MikaApp)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
-                val slots = flags.capsuleSlots()
-                val next = CapsuleLauncher.unpin(slots, id, canTalk)
-                if (next != slots) flags.setCapsuleSlots(next)
-            },
             deleteStore = { store.delete(id) },
-        )?.let { Log.w(TAG, "unpin $id from the capsule", it) }
+        )
     }
 
     /** 把每个小应用库的 WAL 写回主库（备份、导出前）；一个失败不挡别的。 */
@@ -441,16 +431,13 @@ class MiniApps private constructor(context: Context) {
         fun toolsWanted(conditionCheck: Boolean): Boolean = !conditionCheck
 
         /**
-         * [delete] 的几步和先后：撤计划 → 停用快捷方式 → 从胶囊拿下 → 删存储。撤计划抛出就到此为止（往外抛、什么都不删）；
-         * 拿不下胶囊那格不挡删除，把错交回去让调用处记日志。快捷方式自己吞掉错。
+         * [delete] 的几步和先后：撤计划 → 停用快捷方式 → 删存储。撤计划抛出就到此为止（往外抛、什么都不删）；
+         * 快捷方式自己吞掉错。
          */
-        internal fun deleteSteps(removeFeeds: () -> Unit, disableShortcut: () -> Unit, unpin: () -> Unit,
-            deleteStore: () -> Unit): Throwable? {
+        internal fun deleteSteps(removeFeeds: () -> Unit, disableShortcut: () -> Unit, deleteStore: () -> Unit) {
             removeFeeds()
             disableShortcut()
-            val unpinError = runCatching(unpin).exceptionOrNull()
             deleteStore()
-            return unpinError
         }
 
         /**

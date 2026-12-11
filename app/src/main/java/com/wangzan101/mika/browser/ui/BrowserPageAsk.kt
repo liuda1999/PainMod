@@ -69,19 +69,19 @@ import com.wangzan101.mika.browser.PageAskMode
 import com.wangzan101.mika.browser.PageAskModel
 import com.wangzan101.mika.browser.PageConversations
 import com.wangzan101.mika.browser.UserBrowser
-import com.wangzan101.mika.capsule.CapsuleModel
-import com.wangzan101.mika.capsule.CapsuleRun
-import com.wangzan101.mika.capsule.CapsuleThreads
-import com.wangzan101.mika.capsule.CardActions
-import com.wangzan101.mika.capsule.CardContent
-import com.wangzan101.mika.capsule.CardRun
-import com.wangzan101.mika.capsule.CapsuleCards
-import com.wangzan101.mika.capsule.ChatThread
-import com.wangzan101.mika.capsule.PastTurn
-import com.wangzan101.mika.capsule.Pinned
-import com.wangzan101.mika.capsule.Steps
-import com.wangzan101.mika.capsule.StopKey
-import com.wangzan101.mika.capsule.ThreadList
+import com.wangzan101.mika.card.Cards
+import com.wangzan101.mika.card.CardActions
+import com.wangzan101.mika.card.CardContent
+import com.wangzan101.mika.card.CardRun
+import com.wangzan101.mika.card.CardRuns
+import com.wangzan101.mika.card.CardThreads
+import com.wangzan101.mika.card.ChatThread
+import com.wangzan101.mika.card.PastTurn
+import com.wangzan101.mika.card.Pinned
+import com.wangzan101.mika.card.RunSnapshot
+import com.wangzan101.mika.card.Steps
+import com.wangzan101.mika.card.StopKey
+import com.wangzan101.mika.card.ThreadList
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.core.agent.TaskState
@@ -148,7 +148,7 @@ internal fun pageAskTitle(raw: String?): String = ChatCopy.plainTitle(AttachedPa
 /**
  * 浏览器页上对着这一页问 PainMod 的状态:这一页接着哪个对话([conversationId],同一页或同一网站最近问过的,见 [PageConversations];
  * 选了「新对话」时 [fresh])、底部那一块开着没有([open])、输入框里的字和带上的选中文字;那个对话里此刻的任务([run]、[card])
- * 和对话的来回([thread],和悬浮胶囊的对话卡片同一套排法)。
+ * 和对话的来回([thread],和对话卡片同一套排法)。
  * 发出去的第一句带上这一页的说明([AttachedPage]),页面借给那个任务([UserBrowser.lend]);任务在跑时说的话是插话(回答提问时是回答),
  * 都走任务服务现有的入口。只在主线程用。
  */
@@ -156,7 +156,6 @@ internal fun pageAskTitle(raw: String?): String = ChatCopy.plainTitle(AttachedPa
 class PageChat(private val context: Context, private val browser: UserBrowser, private val scope: CoroutineScope) {
     private val app = context.applicationContext as MikaApp
     private val store = ConversationStore.shared(context)
-    private val model = CapsuleModel()
     private val toolLabels by lazy { ToolLabels(knownTools()) }
     private val appLabels = HashMap<String, String>()
 
@@ -185,7 +184,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         private set
     private var run: TaskRun? = null
     private var past: List<PastTurn>? = null
-    private var shown = CapsuleThreads.PAGE
+    private var shown = CardThreads.PAGE
     private var watching: Job? = null
     private var loading: Job? = null
     private var lastState: TaskState? = null
@@ -262,7 +261,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         if (id == conversationId && watching != null) return
         conversationId = id
         past = null
-        shown = CapsuleThreads.PAGE
+        shown = CardThreads.PAGE
         card = null
         thread = null
         run = null
@@ -285,16 +284,16 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         app.taskState.runs.map { runs -> runs.firstOrNull { it.conversationId == id } }.flatMapLatest { r ->
             if (r == null) flowOf(null)
             else combine(r.state, r.takeoverStage, r.activities, r.steers) { s, st, acts, steers ->
-                r to CapsuleRun(r.key, r.conversationId, s, st, r.shownGoal, exchangeOf(r, s, acts), runId = r.runId.value, onScreen = true, steers = steers)
+                r to RunSnapshot(r.key, r.conversationId, s, st, r.shownGoal, exchangeOf(r, s, acts), runId = r.runId.value, onScreen = true, steers = steers)
             }
         }.collect { pair ->
             val r = pair?.first
             if (r != null) run = r
             val c = pair?.second ?: card?.run?.takeIf { !it.state.isActive() } ?: run?.let { gone ->
                 // 任务已从列表里拿掉:按它最后的状态留着,等这一轮记进对话
-                CapsuleRun(gone.key, gone.conversationId, gone.state.value, Takeover.Stage.None, gone.shownGoal, exchange, runId = gone.runId.value)
+                RunSnapshot(gone.key, gone.conversationId, gone.state.value, Takeover.Stage.None, gone.shownGoal, exchange, runId = gone.runId.value)
             }
-            val next = c?.let(model::cardRunOf)
+            val next = c?.let(CardRuns::of)
             val before = lastState
             lastState = next?.run?.state
             card = next
@@ -313,7 +312,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
     // 每一步在哪:那一步的活动对象是「网站 …」的是网页,是包名的是 App
     private fun tagsOf(c: CardRun?): List<String?> {
         val ex = c?.run?.exchange ?: return emptyList()
-        val content = CapsuleCards.content(c) as? CardContent.Working ?: return emptyList()
+        val content = Cards.content(c) as? CardContent.Working ?: return emptyList()
         val rows = ex.steps
         return content.steps.mapIndexed { i, _ ->
             val row = rows.getOrNull(i) ?: return@mapIndexed null
@@ -343,9 +342,9 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
     private fun rebuild() {
         val id = conversationId ?: return
         val p = past ?: return
-        val live = listOfNotNull(card).let { CapsuleThreads.liveTail(it, id, p.mapNotNull { t -> t.turn.runId }.toSet()) }
-        thread = CapsuleThreads.build(p, shown, live, app.taskState.summarizing.value) { r ->
-            CapsuleThreads.places(r.run.exchange?.activities.orEmpty(), ::appLabel)
+        val live = listOfNotNull(card).let { CardThreads.liveTail(it, id, p.mapNotNull { t -> t.turn.runId }.toSet()) }
+        thread = CardThreads.build(p, shown, live, app.taskState.summarizing.value) { r ->
+            CardThreads.places(r.run.exchange?.activities.orEmpty(), ::appLabel)
         }
     }
 
@@ -372,7 +371,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         override fun loadEarlier() {
             val id = conversationId ?: return
             if ((past?.size ?: 0) < shown) return
-            shown += CapsuleThreads.PAGE
+            shown += CardThreads.PAGE
             loadPast(id)
         }
         override fun captureScreen() = Unit
@@ -524,7 +523,7 @@ fun PageAskBar(chat: PageChat, modifier: Modifier = Modifier) {
 
 private const val TITLE_MAX = 16
 
-/** 卡片里「新对话」「接着上次聊」的说法(和悬浮胶囊同一套字)。 */
+/** 卡片里「新对话」「接着上次聊」的说法(和对话卡片同一套字)。 */
 private object CardCopyText {
     val NEW_CHAT: String get() = tr(R.string.chat_new)
     val CONTINUE_LAST: String get() = tr(R.string.card_continue_last)
@@ -591,7 +590,7 @@ private val CardShape = MikaShapes.Card
 
 /**
  * 半屏对话面板:盖在网页下半截,上面露出来的网页就是 PainMod 正在操作的那一页。顶上是网站名、「从这一页开始 · 页面标题」、
- * 「在聊天中打开」和收起;中间是这个对话的来回(和悬浮胶囊的对话卡片同一套排法);干活中下面是步骤,标出那一步在网页还是 App 上;
+ * 「在聊天中打开」和收起;中间是这个对话的来回(和对话卡片同一套排法);干活中下面是步骤,标出那一步在网页还是 App 上;
  * 要你点的按钮(回答的选项、同意、接手、继续)固定在下面;最下面是输入框:在跑时说的话是插话(右边停止键),PainMod 问你时是回答,
  * 结束后是在这一页上接着问。页面在你手上(接手中)时是「处理好了」。
  */
@@ -599,7 +598,7 @@ private val CardShape = MikaShapes.Card
 fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifier = Modifier) {
     val c = MikaTheme.colors
     val card = chat.card
-    val content = card?.let(CapsuleCards::content)
+    val content = card?.let(Cards::content)
     val live = card?.run?.state?.isActive() == true
     Column(
         modifier.fillMaxWidth().clip(PanelShape).background(c.bg).border(0.5.dp, c.hair, PanelShape)
@@ -651,9 +650,9 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
         }
         val hint = when (content) {
             is CardContent.Takeover, is CardContent.Confirm -> null
-            is CardContent.Question -> CapsuleCards.HINT_ANSWER
-            is CardContent.Working, is CardContent.Held -> CapsuleCards.HINT_STEER
-            else -> CapsuleCards.HINT_CONTINUE
+            is CardContent.Question -> Cards.HINT_ANSWER
+            is CardContent.Working, is CardContent.Held -> Cards.HINT_STEER
+            else -> Cards.HINT_CONTINUE
         }
         val stoppable = live && (content is CardContent.Working || content is CardContent.Question || content is CardContent.Held)
         if (hint != null) Column(Modifier.padding(top = 8.dp, bottom = 10.dp)) {
@@ -683,7 +682,7 @@ fun PageCard(chat: PageChat, modifier: Modifier = Modifier) {
         Box(Modifier.size(8.dp).clip(MikaShapes.Pill).background(if (warn) c.warnSolid else GlowColor))
         Column(Modifier.weight(1f)) {
             Text(
-                if (paused) PageAskCopy.PAUSED_CARD else card.line.ifBlank { CapsuleCards.status(card.kind) },
+                if (paused) PageAskCopy.PAUSED_CARD else card.line.ifBlank { Cards.status(card.kind) },
                 style = MikaType.Label, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (paused) Text(PageAskCopy.PAUSED_HINT, style = MikaType.Hint, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)

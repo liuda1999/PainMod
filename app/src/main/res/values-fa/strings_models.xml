@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="model_context_title">زمینه و خلاصه‌سازی</string>
     <string name="model_context_note">فیلدهای خالی از مقادیر خودکار استفاده می‌کنند. تنظیمات از کار بعدی برای همهٔ نقش‌هایی که از این ارائه‌دهنده و مدل استفاده می‌کنند اعمال می‌شود.</string>
@@ -200,7 +200,7 @@
     <string name="speech_system_silent_note">دفعهٔ قبل در این گوشی پاسخ نداد. برای تلاش دوباره آن را انتخاب کنید</string>
     <string name="speech_tag_silent">بدون پاسخ</string>
     <string name="speech_tag_speech">گفتار</string>
-    <string name="speech_off_note">نمی‌توان کادر متن و کپسول را برای صحبت نگه داشت</string>
+    <string name="speech_off_note">نمی‌توان کادر متن را برای صحبت نگه داشت</string>
     <string name="speech_footer">فقط مدل‌هایی که شبیه مدل گفتار هستند فهرست می‌شوند. اگر مدل شما نیست، نام آن را وارد کنید؛ هنگام انتخاب، یک نمونهٔ کوتاه برای آزمون پیاده می‌شود.</string>
     <string name="models_daily_token_budget">سقف توکن روزانه</string>
     <string name="models_daily_token_budget_save_failed">سقف ذخیره نشد. تنظیم قبلی همچنان فعال است.</string>

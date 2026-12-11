@@ -1,4 +1,4 @@
-package com.wangzan101.mika.chat
+﻿package com.wangzan101.mika.chat
 
 import android.content.Context
 import com.wangzan101.mika.core.agent.NoticeTurn
@@ -105,19 +105,19 @@ class ConversationStore(
     private val _changes = MutableSharedFlow<String>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /**
-     * 写过的对话编号:存进一轮、改了某一轮、去掉记忆提示时各发一次,不管是谁写的(对话页、悬浮胶囊、定时任务)。
+     * 写过的对话编号:存进一轮、改了某一轮、去掉记忆提示时各发一次,不管是谁写的(对话页、定时任务)。
      * 对话页和侧栏据此重读,屏上的就是存下的那份。
      */
     val changes: SharedFlow<String> = _changes.asSharedFlow()
 
     private val _deletions = MutableSharedFlow<String>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    /** 删掉的对话编号:[delete] 时发一次([changes] 也照发)。悬浮胶囊据此拿掉这个对话刚结束的任务、卡片不再接着它。 */
+    /** 删掉的对话编号:[delete] 时发一次([changes] 也照发)。跟着的界面据此不再列出它刚结束的任务。 */
     val deletions: SharedFlow<String> = _deletions.asSharedFlow()
 
     /**
      * 用户此刻在哪个对话,见 [CurrentChat]。存在对话目录里的 `current` 文件(不是 `.json`,不进 [list]);
-     * 进程重启后照样读得回来,胶囊不必等对话文件写下来才知道新开的是哪个。
+     * 进程重启后照样读得回来,不必等对话文件写下来才知道新开的是哪个。
      */
     private val _current = MutableStateFlow(readCurrent())
 
@@ -327,7 +327,7 @@ class ConversationStore(
         messageTimes.remove(main)
         // 索引里的链引用(对话 id+轮序)可能指着刚删的对话:全量重建一次(删除少见,重扫可接受)
         runCatching { taskIndex.rebuild() }
-        // 删掉的正是用户此刻在的那个:不再指着它,胶囊回落到最近那个
+        // 删掉的正是用户此刻在的那个:不再指着它,回落到最近那个
         if (_current.value == CurrentChat.Open(safe(conversationId))) setCurrent(null)
         _changes.tryEmit(conversationId)
         _deletions.tryEmit(conversationId)
@@ -1208,8 +1208,8 @@ data class PersonaSwitch(val at: Long, val from: String?, val to: String)
 data class BranchOrigin(val parentId: String, val parentTurn: Int, val afterTurn: Boolean, val at: Long)
 
 /**
- * 用户此刻在哪个对话:App 里新开、还没说过话的是 [Fresh],正在看的(或在悬浮胶囊里刚开始、接着说的)是 [Open];没有记录(没进过 PainMod、旧版本)为 null。
- * 悬浮胶囊据此接着该接的那个,而不是按「哪个对话文件最后被写过」去猜——新开的对话还没有文件,猜出来的会是上一个。
+ * 用户此刻在哪个对话:App 里新开、还没说过话的是 [Fresh],正在看的是 [Open];没有记录(没进过 PainMod、旧版本)为 null。
+ * 据此接着该接的那个,而不是按「哪个对话文件最后被写过」去猜——新开的对话还没有文件,猜出来的会是上一个。
  */
 sealed interface CurrentChat {
     data object Fresh : CurrentChat

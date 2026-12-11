@@ -9,8 +9,8 @@ import android.view.WindowManager
 import androidx.compose.animation.animateContentSize
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.delay
-import com.wangzan101.mika.capsule.sameFrame
-import com.wangzan101.mika.capsule.previewFrames
+import com.wangzan101.mika.ui.components.sameFrame
+import com.wangzan101.mika.ui.components.previewFrames
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.ContentScale

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">個別網站的登入可能仍在,如需徹底清除請用「全部退出」。</string>
     <string name="web_challenged_note">痛苦模組 最近在這個網站上碰到過人機驗證或存取攔截。如果一直這樣,可以清除這個網站的資料(Cookie 與網頁儲存)後重新登入。</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">留下了另一頁</string>
     <string name="kept_reason_app_exit">痛苦模組 結束了</string>
     <string name="kept_chat_sub">背景保持著 1 個網頁</string>
-    <string name="kept_capsule">背景網頁執行中</string>
     <string name="kept_card_title">背景網頁</string>
     <string name="kept_card_left">還剩 %1$s</string>
     <string name="kept_card_from">來自對話「%1$s」</string>

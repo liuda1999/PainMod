@@ -23,7 +23,7 @@ import com.wangzan101.mika.voice.ondevice.OnDeviceAuto
 import com.wangzan101.mika.voice.ondevice.OnDeviceCatalog
 import kotlinx.coroutines.CancellationException
 
-/** 界面(输入栏、悬浮胶囊)拿语音会话的地方;App 里是 [VoiceInput],界面测试换成假的。 */
+/** 界面(输入栏、助手面板)拿语音会话的地方;App 里是 [VoiceInput],界面测试换成假的。 */
 interface VoiceSource {
     fun spec(): SpeechEngineSpec
 
@@ -35,7 +35,7 @@ interface VoiceSource {
 }
 
 /**
- * 语音输入的入口:对话页输入框和悬浮胶囊只经这里拿会话。
+ * 语音输入的入口:对话页输入框和助手面板只经这里拿会话。
  * 迁移前沿用旧选择;迁移后由同一目录解析显式模型,不再按服务商或模型名选择实现。
  */
 class VoiceInput(

@@ -1,9 +1,9 @@
-package com.wangzan101.mika.voice
+﻿package com.wangzan101.mika.voice
 
 import com.wangzan101.mika.core.model.ModelError
 import com.wangzan101.mika.i18n.ChineseTexts
 import com.wangzan101.mika.settings.AesGcmKeyCipher
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.settings.KeyCipher
 import java.io.IOException
 import javax.crypto.KeyGenerator

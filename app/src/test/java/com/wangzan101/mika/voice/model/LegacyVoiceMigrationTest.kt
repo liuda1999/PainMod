@@ -1,4 +1,4 @@
-package com.wangzan101.mika.voice.model
+﻿package com.wangzan101.mika.voice.model
 
 import com.wangzan101.mika.calls.CallAudioMode
 import com.wangzan101.mika.calls.CallVoiceProfile
@@ -7,7 +7,7 @@ import com.wangzan101.mika.calls.CallVoiceProfileStore
 import com.wangzan101.mika.calls.CallVoiceProtocol
 import com.wangzan101.mika.calls.OpenAiCallProtocol
 import com.wangzan101.mika.calls.VolcRealtimeCredentials
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.settings.KeyCipher
 import com.wangzan101.mika.settings.VoiceChoice
 import com.wangzan101.mika.settings.VoiceSettings

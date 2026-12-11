@@ -1,7 +1,7 @@
-package com.wangzan101.mika.voice
+﻿package com.wangzan101.mika.voice
 
 import com.wangzan101.mika.settings.AesGcmKeyCipher
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.settings.KeyCipher
 import javax.crypto.KeyGenerator
 import org.junit.Assert.*

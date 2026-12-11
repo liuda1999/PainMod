@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="proactive_title">主动能力</string>
     <string name="proactive_switch">开启</string>
@@ -40,7 +40,6 @@
     <string name="proactive_triage_no_verdict">没有给出判定</string>
     <string name="proactive_triage_capped">今天这个 App 的提示已达上限</string>
     <string name="notice_hint_title">值得提醒</string>
-    <string name="notice_hint_capsule_desc">痛苦模组，%1$d 条值得提醒</string>
     <string name="notice_hint_open">查看值得提醒的通知</string>
     <string name="notice_hint_entry">值得提醒 (%1$d)</string>
     <string name="notice_hint_feedback">看过 %1$d · 没看就处理了 %2$d</string>

@@ -1,14 +1,14 @@
-package com.wangzan101.mika.task
+﻿package com.wangzan101.mika.task
 
 import android.content.SharedPreferences
 import com.wangzan101.mika.cap.sandbox.Attachments
 import com.wangzan101.mika.cap.sandbox.JVM_GATE
+import com.wangzan101.mika.settings.MemoryPrefs
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
 import com.wangzan101.mika.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.wangzan101.mika.core.workspace.SandboxError
 import com.wangzan101.mika.core.workspace.SandboxTree
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -22,7 +22,7 @@ import java.io.InputStream
 class DeviceWorkspaceImportsTest {
     @get:Rule val temp = TemporaryFolder()
     private val dirs by lazy { SandboxDirs(temp.newFolder(), temp.newFolder(), temp.newFolder(), JVM_GATE, SandboxTree()) }
-    private val store = DeviceImportStore(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private val store = DeviceImportStore(MemoryPrefs())
     private val workspace = WorkspaceKey.Project("test-project")
     private val path = "/folders/abc123/report.pdf"
 
@@ -100,7 +100,7 @@ class DeviceWorkspaceImportsTest {
 
     @Test fun aFailedHistoryCommitRollsBackOnlyTheNewCopy() = runBlocking {
         requireUnixGate()
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val rejected = object : SharedPreferences by prefs {
             override fun edit(): SharedPreferences.Editor {
                 val delegate = prefs.edit()

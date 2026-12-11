@@ -366,7 +366,7 @@ data class SkillsUi(val drafts: List<SkillRow> = emptyList(), val installed: Lis
             "verified" -> tr(R.string.verify_passed)
             "unverified" -> tr(R.string.verify_unverified)
             "verifier_rejected" -> tr(R.string.verify_returned)
-            else -> tr(R.string.capsule_failed)
+            else -> tr(R.string.card_failed)
         }
     }
 }

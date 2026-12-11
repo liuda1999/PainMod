@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="web_logout_partial">Một số phiên đăng nhập có thể vẫn còn; dùng “Đăng xuất tất cả” để xóa mọi thứ.</string>
     <string name="web_challenged_note">PainMod gần đây đã gặp CAPTCHA hoặc bị chặn truy cập trên trang này. Nếu vẫn tiếp diễn, hãy xóa dữ liệu của trang này (cookie và bộ nhớ web) rồi đăng nhập lại.</string>
@@ -41,7 +41,6 @@
     <string name="kept_reason_replaced">một trang khác được giữ lại</string>
     <string name="kept_reason_app_exit">PainMod đã thoát</string>
     <string name="kept_chat_sub">1 trang web đang chạy nền</string>
-    <string name="kept_capsule">Trang nền đang chạy</string>
     <string name="kept_card_title">Trang nền</string>
     <string name="kept_card_left">Còn %1$s</string>
     <string name="kept_card_from">Từ cuộc trò chuyện “%1$s”</string>

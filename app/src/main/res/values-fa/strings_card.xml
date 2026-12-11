@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">ابتدا مورد دیگری را که به شما واگذار شده انجام دهید، سپس به این مورد رسیدگی کنید</string>
+    <string name="card_hint_answer">به PainMod پاسخ دهید…</string>
+    <string name="card_hint_continue">به گفتگو ادامه دهید…</string>
+    <string name="card_approve_once">فقط این بار تأیید کن</string>
+    <string name="card_continue_last">ادامهٔ آخرین گفتگو</string>
+    <plurals name="card_queued_behind">
+        <item quantity="one">پس از این مورد، %1$d مورد دیگر در انتظار شماست</item>
+        <item quantity="other">پس از این مورد، %1$d مورد دیگر در انتظار شماست</item>
+    </plurals>
+    <string name="card_held">در انتظار</string>
+    <string name="card_handed_over">در حال انجام توسط شما</string>
+    <string name="card_running">در حال انجام</string>
+    <string name="card_done">تمام شد</string>
+    <string name="card_failed">ناموفق بود</string>
+    <string name="card_stopped">متوقف شد</string>
+    <string name="card_done_tap">تمام شد · برای دیدن نتیجه بزنید</string>
+    <string name="card_failed_tap">ناموفق بود · برای دیدن علت بزنید</string>
+    <string name="card_needs_you">به توجه شما نیاز دارد: %1$s</string>
+    <string name="card_handle_it">بررسی کنید</string>
+    <string name="card_needs_ok">به تأیید شما نیاز دارد: %1$s</string>
+    <string name="card_asks">پرسش PainMod: %1$s</string>
+    <string name="card_hold_why">در انتظار: %1$s</string>
+    <string name="card_you_handle">نوبت شماست</string>
+    <string name="card_thinking">در حال فکر کردن به مرحلهٔ بعد</string>
+    <string name="card_run_continuing">در حال ادامه</string>
+    <string name="card_replay">در حال دنبال کردن مسیر %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="one">%1$d مرحله به‌صورت هم‌زمان</item>
+        <item quantity="other">%1$d مرحله به‌صورت هم‌زمان</item>
+    </plurals>
+    <string name="voice_answer_title">پاسخ به PainMod</string>
+    <string name="voice_continue_title">ادامهٔ «%1$s»</string>
+    <string name="voice_steered">به کار گفته شد: %1$s</string>
+    <string name="voice_answered">پاسخ داده شد: %1$s</string>
+    <string name="voice_sent">ارسال شد: %1$s</string>
+    <string name="voice_need_mic">برای اجازه به میکروفون در PainMod بزنید</string>
+    <string name="voice_not_ready">ورودی صوتی آماده نیست · بزنید</string>
+    <string name="voice_service_need_mic">تشخیص گفتار هنوز نمی‌تواند ضبط کند · بزنید</string>
+    
+    <string name="and_more">" و موارد دیگر"</string>
+    <string name="pip_size_smaller">کوچک‌تر کردن پیش‌نمایش</string>
+    <string name="pip_size_larger">بزرگ‌تر کردن پیش‌نمایش</string>
+    <string name="pip_size_reset">بازنشانی اندازه پیش‌نمایش</string>
+</resources>

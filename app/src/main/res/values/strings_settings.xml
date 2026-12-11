@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="language_title">Language</string>
     <string name="language_prompt_title">Language</string>
@@ -90,24 +90,6 @@
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>
     </plurals>
-    <string name="capsule_settings_title">Floating capsule</string>
-    <string name="capsule_settings_sub">See task progress on screen while using other apps</string>
-    <string name="capsule_settings_foot">The capsule is drawn using PainMod’s accessibility service that’s already on, so no extra permission is needed. If that service is off or can’t draw, you’ll still get notifications.</string>
-    <string name="capsule_settings_background">Some phones close apps in the background. If the capsule disappears, allow PainMod to run in the background and to start automatically in your phone’s system settings.</string>
-    <string name="capsule_mode_off">Off</string>
-    <string name="capsule_mode_tasks">During tasks</string>
-    <string name="capsule_mode_always">Always</string>
-    <string name="capsule_mode_off_detail">Notifications only</string>
-    <string name="capsule_mode_tasks_detail">Appears while a task runs or waits for you, and goes away a few seconds after</string>
-    <string name="capsule_mode_always_detail">Keeps a PainMod icon on screen even with no tasks</string>
-    <string name="capsule_idle_opacity">Idle opacity</string>
-    <string name="capsule_idle_opacity_detail">After a few seconds untouched; anything needing your attention stays fully visible</string>
-    <string name="capsule_card_size">Card size</string>
-    <string name="capsule_card_size_detail">The expanded capsule card and its text scale together; the collapsed capsule keeps its size</string>
-    <string name="capsule_card_size_small">Small</string>
-    <string name="capsule_card_size_normal">Standard</string>
-    <string name="capsule_card_size_large">Large</string>
-    <string name="capsule_card_size_xlarge">Extra large</string>
     <string name="routes_saved">Saved routes</string>
     <string name="loading">Loading</string>
     <plurals name="routes_count">
@@ -168,7 +150,7 @@
     <string name="skin_change">Choose another image</string>
     <string name="logo_group">Logo</string>
     <string name="logo_reset">Use the default logo</string>
-    <string name="logo_about">The floating capsule and the logo inside the app use this image. The home screen icon stays the same.</string>
+    <string name="logo_about">The logo inside the app uses this image. The home screen icon stays the same.</string>
     <string name="skin_scrim">Dim the image</string>
     <string name="skin_position">Image position</string>
     <string name="skin_blur">Blur</string>
@@ -276,8 +258,8 @@
     <string name="mcp_custom_budget">Per-task cost budget</string>
     <string name="settings_show_task_cost">Show task cost</string>
     <string name="quit_title">Quit PainMod completely</string>
-    <string name="quit_row_sub">Stops background tasks and hides the floating capsule</string>
-    <string name="quit_confirm_body">Tasks that are running will stop, and the floating capsule and notifications will go away. Open PainMod again and everything comes back.</string>
+    <string name="quit_row_sub">Stops background tasks</string>
+    <string name="quit_confirm_body">Tasks that are running will stop, and notifications will go away. Open PainMod again and everything comes back.</string>
     <string name="quit_confirm_action">Quit</string>
     <string name="settings_task_token_budget">Token budget per task</string>
     <string name="settings_task_token_budget_sub">Only provider-reported input and output tokens count. Once the budget is reached, no further requests are made. An in-flight request may take usage past the budget; calls without reported usage count as 0.</string>

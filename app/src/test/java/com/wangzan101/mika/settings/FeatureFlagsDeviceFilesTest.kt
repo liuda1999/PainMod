@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -6,7 +6,7 @@ import org.junit.Test
 
 class FeatureFlagsDeviceFilesTest {
     @Test fun defaultsOffAndPersistsChanges() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val flags = FeatureFlags(prefs)
         assertFalse(flags.deviceFiles())
         flags.setDeviceFiles(true)

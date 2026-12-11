@@ -93,7 +93,7 @@ object ConfirmationNotifier {
         /** 几个任务同时等确认时各用一段请求码,按钮再带上 [runExtra] 标明是哪个任务的。 */
         codeOffset: Int = 0,
         runExtra: Pair<String, String>? = null,
-        /** 照发但不响、不弹横幅(悬浮胶囊正在显示时),见 [alertQuietly]。 */
+        /** 照发但不响、不弹横幅,见 [alertQuietly]。 */
         quiet: Boolean = false,
     ): Notification {
         val r = state.request

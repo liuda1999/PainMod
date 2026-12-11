@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">Selesaikan pengambilalihan yang lain dulu, baru yang ini</string>
+    <string name="card_hint_answer">Jawab PainMod…</string>
+    <string name="card_hint_continue">Lanjut ngobrol…</string>
+    <string name="card_approve_once">Setujui kali ini saja</string>
+    <string name="card_continue_last">Lanjutkan obrolan terakhir</string>
+    <plurals name="card_queued_behind">
+        <item quantity="other">Setelah ini, masih ada %1$d lagi yang menunggu Anda</item>
+    </plurals>
+    <string name="card_held">Ditahan</string>
+    <string name="card_handed_over">Giliran Anda</string>
+    <string name="card_running">Bekerja</string>
+    <string name="card_done">Selesai</string>
+    <string name="card_failed">Tidak berhasil</string>
+    <string name="card_stopped">Dihentikan</string>
+    <string name="card_done_tap">Selesai · ketuk untuk melihat hasilnya</string>
+    <string name="card_failed_tap">Tidak berhasil · ketuk untuk melihat sebabnya</string>
+    <string name="card_needs_you">Perlu Anda: %1$s</string>
+    <string name="card_handle_it">silakan lihat</string>
+    <string name="card_needs_ok">Perlu persetujuan Anda: %1$s</string>
+    <string name="card_asks">PainMod bertanya: %1$s</string>
+    <string name="card_hold_why">Ditahan: %1$s</string>
+    <string name="card_you_handle">Giliran Anda</string>
+    <string name="card_thinking">Memikirkan langkah berikutnya</string>
+    <string name="card_run_continuing">Melanjutkan</string>
+    <string name="card_replay">Mengikuti rute %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="other">%1$d langkah sekaligus</item>
+    </plurals>
+    <string name="voice_answer_title">Menjawab PainMod</string>
+    <string name="voice_continue_title">Melanjutkan “%1$s”</string>
+    <string name="voice_steered">Memberi tahu tugas: %1$s</string>
+    <string name="voice_answered">Dijawab: %1$s</string>
+    <string name="voice_sent">Terkirim: %1$s</string>
+    <string name="voice_need_mic">Ketuk untuk mengizinkan mikrofon di PainMod</string>
+    <string name="voice_not_ready">Input suara belum siap · ketuk</string>
+    <string name="voice_service_need_mic">Pengenalan ucapan belum bisa merekam · ketuk</string>
+    
+    <string name="and_more">" dan lainnya"</string>
+    <string name="pip_size_smaller">Perkecil pratinjau</string>
+    <string name="pip_size_larger">Perbesar pratinjau</string>
+    <string name="pip_size_reset">Atur ulang ukuran</string>
+</resources>

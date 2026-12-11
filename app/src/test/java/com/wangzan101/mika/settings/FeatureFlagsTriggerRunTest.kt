@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -7,7 +7,7 @@ import org.junit.Test
 /** 定时任务最长运行时间:默认不限制,只认那几档,别的值按不限制算。 */
 class FeatureFlagsTriggerRunTest {
     @Test fun defaultsToNoLimitAndKeepsOnlyKnownChoices() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val flags = FeatureFlags(prefs)
         assertNull(flags.triggerRunMinutes())
         flags.setTriggerRunMinutes(30)

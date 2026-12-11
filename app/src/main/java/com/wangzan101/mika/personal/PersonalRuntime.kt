@@ -3,8 +3,8 @@ package com.wangzan101.mika.personal
 import android.graphics.Bitmap
 import android.util.AtomicFile
 import com.wangzan101.mika.MikaApp
-import com.wangzan101.mika.capsule.previewFrames
-import com.wangzan101.mika.capsule.sameFrame
+import com.wangzan101.mika.ui.components.previewFrames
+import com.wangzan101.mika.ui.components.sameFrame
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.learn.memory.*
 import com.wangzan101.mika.core.model.ModelRole

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">Termina primero la otra tarea que te necesita y luego esta</string>
+    <string name="card_hint_answer">Responde a PainMod…</string>
+    <string name="card_hint_continue">Sigue hablando…</string>
+    <string name="card_approve_once">Aprobar solo esta vez</string>
+    <string name="card_continue_last">Continuar el último chat</string>
+    <plurals name="card_queued_behind">
+        <item quantity="one">Después de esta, te espera %1$d más</item>
+        <item quantity="many">Después de esta, te esperan %1$d más</item>
+        <item quantity="other">Después de esta, te esperan %1$d más</item>
+    </plurals>
+    <string name="card_held">En espera</string>
+    <string name="card_handed_over">Lo haces tú</string>
+    <string name="card_running">Trabajando</string>
+    <string name="card_done">Hecho</string>
+    <string name="card_failed">No salió bien</string>
+    <string name="card_stopped">Detenido</string>
+    <string name="card_done_tap">Hecho · toca para ver el resultado</string>
+    <string name="card_failed_tap">No salió bien · toca para ver el motivo</string>
+    <string name="card_needs_you">Te necesita: %1$s</string>
+    <string name="card_handle_it">échale un vistazo</string>
+    <string name="card_needs_ok">Necesita tu visto bueno: %1$s</string>
+    <string name="card_asks">PainMod pregunta: %1$s</string>
+    <string name="card_hold_why">En espera: %1$s</string>
+    <string name="card_you_handle">Te toca a ti</string>
+    <string name="card_thinking">Pensando el siguiente paso</string>
+    <string name="card_run_continuing">Siguiendo adelante</string>
+    <string name="card_replay">Siguiendo una ruta %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="one">%1$d paso de una vez</item>
+        <item quantity="many">%1$d pasos de una vez</item>
+        <item quantity="other">%1$d pasos de una vez</item>
+    </plurals>
+    <string name="voice_answer_title">Respondiendo a PainMod</string>
+    <string name="voice_continue_title">Continuando “%1$s”</string>
+    <string name="voice_steered">Se lo dijiste a la tarea: %1$s</string>
+    <string name="voice_answered">Respondido: %1$s</string>
+    <string name="voice_sent">Enviado: %1$s</string>
+    <string name="voice_need_mic">Toca para permitir el micrófono en PainMod</string>
+    <string name="voice_not_ready">La entrada de voz no está lista · toca</string>
+    <string name="voice_service_need_mic">El reconocimiento de voz aún no puede grabar · toca</string>
+    
+    <string name="and_more">" y más"</string>
+    <string name="pip_size_smaller">Reducir vista previa</string>
+    <string name="pip_size_larger">Ampliar vista previa</string>
+    <string name="pip_size_reset">Restablecer tamaño</string>
+</resources>

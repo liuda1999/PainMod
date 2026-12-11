@@ -1,7 +1,7 @@
-package com.wangzan101.mika.proactive
+﻿package com.wangzan101.mika.proactive
 
 import com.wangzan101.mika.core.proactive.TriageConsent
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest
+import com.wangzan101.mika.settings.MemoryPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -11,7 +11,7 @@ import org.junit.Test
 class LearnPrefsTest {
     // 没同意过;敏感类推断默认关;调成「低」的 App 默认没有
     @Test fun defaultsAreOff() {
-        val p = ProactivePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val p = ProactivePrefs(MemoryPrefs())
         assertNull(p.consent)
         assertFalse(p.learnSensitive)
         assertFalse(p.learnDigest)
@@ -19,7 +19,7 @@ class LearnPrefsTest {
     }
 
     @Test fun switchesAndTiersSurvive() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = MemoryPrefs()
         val p = ProactivePrefs(raw)
         p.learnSensitive = true
         p.learnOptOut = setOf("com.tencent.mm")
@@ -30,7 +30,7 @@ class LearnPrefsTest {
 
     // 判定和归纳共用的那一份同意:记下、读回、清掉
     @Test fun consentSurvivesAndCanBeCleared() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = MemoryPrefs()
         val p = ProactivePrefs(raw)
         p.consent = TriageConsent("p1", "m1")
         assertEquals(TriageConsent("p1", "m1"), ProactivePrefs(raw).consent)
@@ -40,7 +40,7 @@ class LearnPrefsTest {
 
     // 没做成的删除要记到下一次进程里
     @Test fun pendingPurgesSurvive() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = MemoryPrefs()
         val p = ProactivePrefs(raw)
         assertEquals(emptySet<String>(), p.topicPurges)
         assertEquals(emptySet<String>(), p.contactPurges)
@@ -60,7 +60,7 @@ class LearnPrefsTest {
 
     // 话题、联系人上记着的要照先后补做:先后也得存下来(偏好里的字符串集合自己不保先后)
     @Test fun pendingPurgesKeepTheirOrder() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = MemoryPrefs()
         val p = ProactivePrefs(raw)
         val marks = (0 until 40).map { ":topic:k%012d".format((it * 7919) % 1000) } + listOf("com.chat", ":merge:kaaaaaaaaaaaa>kbbbbbbbbbbbb")
         var set = emptySet<String>()
@@ -71,7 +71,7 @@ class LearnPrefsTest {
         p.topicPurges = p.topicPurges - struck
         assertEquals(marks - struck, ProactivePrefs(raw).topicPurges.toList())
         // 只认集合的旧版本写的(没有先后那一项):照常读得出来,只是不分先后
-        val old = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val old = MemoryPrefs()
         old.edit().putStringSet("learn_purge_topics", setOf("com.a", ":topic:k1")).commit()
         assertEquals(setOf("com.a", ":topic:k1"), ProactivePrefs(old).topicPurges)
         // 旧版本后来又改过集合、先后那一项对不上了:只认集合
@@ -81,7 +81,7 @@ class LearnPrefsTest {
 
     // 一次合并两份都要记:一次写上,排在各自的末尾
     @Test fun aMergeIsRecordedOnBothListsAtOnce() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = MemoryPrefs()
         val p = ProactivePrefs(raw)
         p.topicPurges = setOf(":topic:k1")
         p.contactPurges = setOf("com.chat")

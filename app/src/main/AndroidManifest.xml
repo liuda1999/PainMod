@@ -185,11 +185,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- 覆盖磁贴长按的系统默认应用详情页，直接回到 PainMod。 -->
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
             <!-- 系统分享的文字、链接或文件（单个或多个）先进对话草稿。 -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -306,18 +301,6 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:windowSoftInputMode="stateHidden" />
-
-        <!-- Android Quick Settings binds this service; ordinary apps cannot toggle the capsule through it. -->
-        <service android:name=".capsule.CapsuleTileService"
-            android:enabled="false"
-            android:exported="true"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:label="@string/capsule_tile_label"
-            android:icon="@drawable/ic_notification">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
 
         <service
             android:name=".a11y.MikaAccessibilityService"

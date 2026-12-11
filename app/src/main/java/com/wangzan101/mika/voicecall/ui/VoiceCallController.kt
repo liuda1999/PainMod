@@ -157,7 +157,7 @@ class VoiceCallController(
         currentRealtime = null
     }
 
-    /** 入口(听筒按钮/胶囊菜单/直开 extra):活的通话只重新亮出,终态的换新一通。 */
+    /** 入口(听筒按钮/直开 extra):活的通话只重新亮出,终态的换新一通。 */
     fun start() {
         val current = stage
         if (current is VoiceCallStage.InCall) {
@@ -441,7 +441,7 @@ class VoiceCallDeps(
     /** 各会话的前台:通话接着发起会话的那一个。 */
     val desks: DeskRegistry,
     val conversationId: () -> String?,
-    /** 没有发起会话时(聊天页是空白新对话、从胶囊直开)占一条会话,聊天页也停到这条上;返回它的编号。 */
+    /** 没有发起会话时(聊天页是空白新对话、直开)占一条会话,聊天页也停到这条上;返回它的编号。 */
     val newConversation: () -> String,
     /** 前台派出的任务会话属于哪条前台会话;不是任务会话为 null。 */
     val deskParent: (String) -> String? = { null },

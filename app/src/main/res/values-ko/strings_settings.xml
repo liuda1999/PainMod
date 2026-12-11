@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_personal_start">시작할 때 개인 비서 열기</string>
     <string name="language_title">언어</string>
@@ -74,24 +74,6 @@
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>
-    <string name="capsule_settings_title">플로팅 캡슐</string>
-    <string name="capsule_settings_sub">다른 앱을 쓰는 동안에도 화면에서 작업 진행 상황을 확인해요</string>
-    <string name="capsule_settings_foot">캡슐은 이미 켜져 있는 PainMod의 접근성 서비스로 그려서 추가 권한이 필요 없어요. 그 서비스가 꺼져 있거나 그릴 수 없으면 알림으로 알려 드려요.</string>
-    <string name="capsule_settings_background">일부 휴대전화는 백그라운드의 앱을 종료해요. 캡슐이 사라지면 휴대전화 시스템 설정에서 PainMod의 백그라운드 실행과 자동 시작을 허용하세요.</string>
-    <string name="capsule_mode_off">끄기</string>
-    <string name="capsule_mode_tasks">작업 중에만</string>
-    <string name="capsule_mode_always">항상</string>
-    <string name="capsule_mode_off_detail">알림만 사용</string>
-    <string name="capsule_mode_tasks_detail">작업이 실행되거나 내 차례를 기다리는 동안 표시되고, 끝나고 몇 초 뒤에 사라져요</string>
-    <string name="capsule_mode_always_detail">작업이 없어도 화면에 PainMod 아이콘을 계속 표시해요</string>
-    <string name="capsule_idle_opacity">대기 중 불투명도</string>
-    <string name="capsule_idle_opacity_detail">몇 초 동안 만지지 않았을 때의 농도이며, 처리가 필요한 상태는 항상 완전히 보여요</string>
-    <string name="capsule_card_size">카드 크기</string>
-    <string name="capsule_card_size_detail">펼친 카드와 글자 크기를 함께 조절합니다. 접힌 캡슐은 그대로입니다</string>
-    <string name="capsule_card_size_small">작게</string>
-    <string name="capsule_card_size_normal">표준</string>
-    <string name="capsule_card_size_large">크게</string>
-    <string name="capsule_card_size_xlarge">매우 크게</string>
     <string name="routes_saved">저장된 경로</string>
     <string name="loading">불러오는 중</string>
     <plurals name="routes_count">
@@ -151,7 +133,7 @@
     <string name="skin_change">다른 이미지 고르기</string>
     <string name="logo_group">로고</string>
     <string name="logo_reset">기본 로고로 되돌리기</string>
-    <string name="logo_about">떠 있는 캡슐과 앱 안의 로고가 이 이미지로 바뀌어요. 홈 화면 아이콘은 그대로예요.</string>
+    <string name="logo_about">앱 안의 로고가 이 이미지로 바뀌어요. 홈 화면 아이콘은 그대로예요.</string>
     <string name="skin_scrim">이미지 흐리게 덮기</string>
     <string name="skin_position">이미지 위치</string>
     <string name="skin_blur">블러</string>
@@ -259,8 +241,8 @@
     <string name="mcp_custom_budget">작업별 비용 예산</string>
     <string name="settings_show_task_cost">작업 비용 표시</string>
     <string name="quit_title">PainMod 완전히 종료</string>
-    <string name="quit_row_sub">백그라운드 작업을 중지하고 플로팅 캡슐을 숨깁니다</string>
-    <string name="quit_confirm_body">실행 중인 작업이 중지되고 플로팅 캡슐과 알림이 사라집니다. PainMod를 다시 열면 모두 돌아옵니다.</string>
+    <string name="quit_row_sub">백그라운드 작업을 중지합니다</string>
+    <string name="quit_confirm_body">실행 중인 작업이 중지되고 알림이 사라집니다. PainMod를 다시 열면 모두 돌아옵니다.</string>
     <string name="quit_confirm_action">종료</string>
     <string name="settings_task_token_budget">작업당 Token 예산</string>
     <string name="settings_task_token_budget_sub">제공업체가 보고한 입력 및 출력 Token만 집계합니다. 예산에 도달하면 다음 요청을 시작하지 않습니다. 진행 중인 요청으로 예산을 초과할 수 있으며, 사용량이 보고되지 않은 호출은 0으로 계산합니다.</string>

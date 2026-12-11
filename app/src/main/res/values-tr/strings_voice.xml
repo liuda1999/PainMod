@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Chat composer: hold to talk -->
     <string name="voice_placeholder_idle">Yazın veya konuşmak için basılı tutun</string>
@@ -44,25 +44,4 @@
     <string name="voice_permission_title">PainMod\'nın mikrofona ihtiyacı var</string>
     <string name="voice_permission_body">Konuşmak için basılı tutarken sizi duymak için PainMod\'nın ses kaydetmesi gerekir. Daha önce reddedildi, bu yüzden telefon bir daha sormayacak. Sistem ayarlarındaki PainMod izin sayfasında mikrofonu açın.</string>
     <string name="voice_permission_open">Ayarları aç</string>
-    <!-- Floating capsule: long press to talk -->
-    <string name="capsule_voice_talk">Konuş</string>
-    <string name="capsule_voice_send">Gönder</string>
-    <string name="capsule_voice_answer_title">PainMod\'yı yanıtlama</string>
-    <string name="capsule_voice_continue_title">\“%1$s\” devam ediyor</string>
-    <string name="capsule_voice_cancel">İptal</string>
-    <string name="capsule_voice_edit">Düzenle</string>
-    <string name="capsule_voice_foot_send_up">Göndermek için bırakın · iptal etmek veya düzenlemek için yukarı sürükleyin</string>
-    <string name="capsule_voice_foot_send_down">Göndermek için bırakın · iptal etmek veya düzenlemek için aşağı sürükleyin</string>
-    <string name="capsule_voice_foot_convert_up">Dönüştürüp göndermek için bırakın · iptal etmek veya düzenlemek için yukarı sürükleyin</string>
-    <string name="capsule_voice_foot_convert_down">Dönüştürüp göndermek için bırakın · iptal etmek veya düzenlemek için aşağı sürükleyin</string>
-    <string name="capsule_voice_foot_edit">Bırakın · kart, kutudaki kelimelerle açılır</string>
-    <string name="capsule_voice_foot_cancel">Bırakın · bunu atın</string>
-    <string name="capsule_voice_foot_a11y">Bitirdiğinizde kapsülün eylemlerinden \“Gönder\”i seçin</string>
-    <string name="capsule_voice_steered">Göreve söylendi: %1$s</string>
-    <string name="capsule_voice_answered">Yanıtlandı: %1$s</string>
-    <string name="capsule_voice_sent">Gönderildi: %1$s</string>
-    <string name="capsule_voice_need_mic">PainMod\'da mikrofona izin vermek için dokunun</string>
-    <string name="capsule_voice_not_ready">Ses girişi hazır değil · dokunun</string>
-    <string name="capsule_voice_service_need_mic">Konuşma tanıma henüz kaydedemiyor · dokunun</string>
-    <string name="capsule_voice_open">PainMod\'yı aç</string>
 </resources>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assistant_hint">اسأل PainMod…</string>
     <string name="assistant_this_screen">هذه الشاشة</string>
@@ -12,7 +12,7 @@
     <string name="assistant_mic">اضغط مطولاً للتحدث، وانقر للإملاء</string>
     <string name="assistant_role_title">المساعد الرقمي الافتراضي</string>
     <string name="assistant_role_on">اضغط مطولاً على زر التشغيل أو زر الشاشة الرئيسية لاستدعاء PainMod مع الشاشة الحالية</string>
-    <string name="assistant_role_off">اجعل PainMod المساعد الرقمي الافتراضي لاستدعائه بضغطة مطولة دون الكبسولة</string>
+    <string name="assistant_role_off">اجعل PainMod المساعد الرقمي الافتراضي لاستدعائه بضغطة مطولة</string>
     <string name="assistant_role_held">مفعّل</string>
     <string name="assistant_role_not_held">غير مفعّل</string>
     <string name="assistant_role_set_now">اضبطه بالمساعد المدمج</string>

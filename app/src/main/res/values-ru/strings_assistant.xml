@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="assistant_hint">Спросите PainMod…</string>
     <string name="assistant_this_screen">этот экран</string>
@@ -12,7 +12,7 @@
     <string name="assistant_mic">Удерживайте, чтобы говорить, нажмите, чтобы диктовать</string>
     <string name="assistant_role_title">Цифровой помощник по умолчанию</string>
     <string name="assistant_role_on">Долгое нажатие кнопки питания или «Домой» вызывает PainMod с текущим экраном</string>
-    <string name="assistant_role_off">Сделайте PainMod цифровым помощником по умолчанию, чтобы вызывать его долгим нажатием без капсулы</string>
+    <string name="assistant_role_off">Сделайте PainMod цифровым помощником по умолчанию, чтобы вызывать его долгим нажатием</string>
     <string name="assistant_role_held">Включено</string>
     <string name="assistant_role_not_held">Выключено</string>
     <string name="assistant_role_set_now">Настроить через встроенного помощника</string>

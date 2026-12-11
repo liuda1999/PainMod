@@ -1,8 +1,8 @@
-package com.wangzan101.mika.chat
+﻿package com.wangzan101.mika.chat
 
 import com.wangzan101.mika.cap.sandbox.AttachmentFailureReason
 import com.wangzan101.mika.settings.FeatureFlags
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest
+import com.wangzan101.mika.settings.MemoryPrefs
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Rule
@@ -20,7 +20,7 @@ class SharedDraftSizeTierTest {
     }
 
     @Test fun largeDraftSurvivesRestartAndLoweringTheUploadTier() {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(MemoryPrefs())
         flags.setAttachmentMaxMb(1024)
         val directory = tmp.newFolder()
         val store = SharedDraftStore(directory)
@@ -41,7 +41,7 @@ class SharedDraftSizeTierTest {
     }
 
     @Test fun copyUsesTheSelectedTierAndCleansUpIfTheNextImportExceedsIt() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(MemoryPrefs())
         val directory = tmp.newFolder()
         val source = largeFile(File(directory, "source.bin"))
         val temporary = File(directory, "copy.tmp")

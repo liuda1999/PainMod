@@ -32,7 +32,7 @@ class SettingsNavigationTest {
         assertEquals(SettingsPage.PersonaCategory, SettingsPage.Backup.parent())
 
         for (page in listOf(
-            SettingsPage.Language, SettingsPage.Capsule, SettingsPage.Recovery, SettingsPage.Root, SettingsPage.Developer,
+            SettingsPage.Language, SettingsPage.Recovery, SettingsPage.Root, SettingsPage.Developer,
         )) assertEquals("$page 应返回高级类目页", SettingsPage.AdvancedCategory, page.parent())
 
         for (page in listOf(
@@ -40,7 +40,6 @@ class SettingsNavigationTest {
         )) assertEquals("$page 应返回消息渠道", SettingsPage.MessagingChannels, page.parent())
 
         assertEquals(SettingsPage.DuringWork, SettingsPage.AppPace.parent())
-        assertEquals(SettingsPage.Capsule, SettingsPage.CapsuleEntries.parent())
         assertEquals(SettingsPage.Recommendations, SettingsPage.Checklists.parent())
         assertEquals(SettingsPage.Recommendations, SettingsPage.Workflows.parent())
         assertEquals(SettingsPage.Recovery, SettingsPage.SelfCheck.parent())

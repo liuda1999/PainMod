@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings
+﻿package com.wangzan101.mika.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -6,7 +6,7 @@ import org.junit.Test
 /** 单文件与工作区两道存储限额:默认与历史写死值一致,只认档位内的值。 */
 class FeatureFlagsStorageLimitsTest {
     @Test fun defaultsMatchLegacyConstantsAndKeepOnlyKnownTiers() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         val flags = FeatureFlags(prefs)
         assertEquals(com.wangzan101.mika.cap.sandbox.Attachments.MAX_BYTES, flags.attachmentMaxBytes())
         assertEquals(com.wangzan101.mika.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES, flags.workspaceMaxBytes())

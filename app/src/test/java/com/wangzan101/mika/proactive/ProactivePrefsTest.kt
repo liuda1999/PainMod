@@ -1,9 +1,9 @@
-package com.wangzan101.mika.proactive
+﻿package com.wangzan101.mika.proactive
 
 import com.wangzan101.mika.core.proactive.NoticeDedup
 import com.wangzan101.mika.core.proactive.NoticeRecord
 import com.wangzan101.mika.settings.FeatureFlags
-import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest
+import com.wangzan101.mika.settings.MemoryPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,14 +12,14 @@ import org.junit.Test
 
 class ProactivePrefsTest {
     @Test fun featureIsOffByDefault() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = MemoryPrefs()
         assertFalse(FeatureFlags(prefs).proactive())
         FeatureFlags(prefs).setProactive(true)
         assertEquals(true, FeatureFlags(prefs).proactive())
     }
 
     @Test fun timesAndDedupSurvive() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = MemoryPrefs()
         val p = ProactivePrefs(raw)
         assertEquals(0L, p.enabledAtMs)
         assertNull(p.dedup)
@@ -36,7 +36,7 @@ class ProactivePrefsTest {
     }
 
     @Test fun unsavedRemovalsSurvive() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = MemoryPrefs()
         assertTrue(ProactivePrefs(raw).allowRevoked.isEmpty())
         ProactivePrefs(raw).allowRevoked = setOf("com.chat")
         assertEquals(setOf("com.chat"), ProactivePrefs(raw).allowRevoked)

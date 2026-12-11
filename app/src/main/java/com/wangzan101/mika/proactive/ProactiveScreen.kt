@@ -1,4 +1,4 @@
-package com.wangzan101.mika.proactive
+﻿package com.wangzan101.mika.proactive
 
 import android.content.Intent
 import android.provider.Settings
@@ -211,7 +211,7 @@ fun ProactiveScreen(onBack: () -> Unit) {
                 else -> ListRow(null, stringResource(R.string.proactive_status_working, inbox.received))
             }
         }
-        // 值得提醒的入口(胶囊显示不了时从这里进)和两个反馈数
+        // 值得提醒的入口和两个反馈数
         if (enabled) NoticeHintEntry(runtime.hints.collectAsState().value)
 
         // ---- 归纳出的内容在下一页 ----

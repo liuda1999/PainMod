@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Task/chat card copy shared by the in-page ask panel and the assistant. -->
+<resources>
+    <string name="card_queued_ahead">Finish the other takeover first, then this one</string>
+    <string name="card_hint_answer">Answer PainMod…</string>
+    <string name="card_hint_continue">Keep talking…</string>
+    <string name="card_approve_once">Approve just this once</string>
+    <string name="card_continue_last">Continue last chat</string>
+    <plurals name="card_queued_behind">
+        <item quantity="one">After this, %1$d more is waiting for you</item>
+        <item quantity="other">After this, %1$d more are waiting for you</item>
+    </plurals>
+    <string name="card_held">On hold</string>
+    <string name="card_handed_over">You’re on it</string>
+    <string name="card_running">Working</string>
+    <string name="card_done">Done</string>
+    <string name="card_failed">Didn’t work out</string>
+    <string name="card_stopped">Stopped</string>
+    <string name="card_done_tap">Done · tap to see the result</string>
+    <string name="card_failed_tap">Didn’t work out · tap to see why</string>
+    <string name="card_needs_you">Needs you: %1$s</string>
+    <string name="card_handle_it">take a look</string>
+    <string name="card_needs_ok">Needs your OK: %1$s</string>
+    <string name="card_asks">PainMod asks: %1$s</string>
+    <string name="card_hold_why">On hold: %1$s</string>
+    <string name="card_you_handle">Your turn</string>
+    <string name="card_thinking">Thinking of the next step</string>
+    <string name="card_run_continuing">Carrying on</string>
+    <string name="card_replay">Following a route %1$d/%2$d</string>
+    <plurals name="card_batch">
+        <item quantity="one">%1$d step at once</item>
+        <item quantity="other">%1$d steps at once</item>
+    </plurals>
+    <string name="voice_answer_title">Answering PainMod</string>
+    <string name="voice_continue_title">Continuing “%1$s”</string>
+    <string name="voice_steered">Told the task: %1$s</string>
+    <string name="voice_answered">Answered: %1$s</string>
+    <string name="voice_sent">Sent: %1$s</string>
+    <string name="voice_need_mic">Tap to allow the mic in PainMod</string>
+    <string name="voice_not_ready">Voice input isn’t ready · tap</string>
+    <string name="voice_service_need_mic">Speech recognition can’t record yet · tap</string>
+    
+    <string name="and_more">" and more"</string>
+    <string name="pip_size_smaller">Smaller preview</string>
+    <string name="pip_size_larger">Larger preview</string>
+    <string name="pip_size_reset">Reset preview size</string>
+</resources>

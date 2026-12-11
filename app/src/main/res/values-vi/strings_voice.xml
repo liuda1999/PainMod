@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Chat composer: hold to talk -->
     <string name="voice_placeholder_idle">Nhập chữ, hoặc giữ để nói</string>
@@ -44,25 +44,4 @@
     <string name="voice_permission_title">PainMod cần micrô</string>
     <string name="voice_permission_body">Để nghe bạn trong lúc bạn giữ để nói, PainMod cần ghi âm. Quyền này đã bị từ chối trước đó, nên điện thoại sẽ không hỏi lại. Bật micrô trên trang quyền của PainMod trong cài đặt hệ thống.</string>
     <string name="voice_permission_open">Mở cài đặt</string>
-    <!-- Floating capsule: long press to talk -->
-    <string name="capsule_voice_talk">Nói</string>
-    <string name="capsule_voice_send">Gửi</string>
-    <string name="capsule_voice_answer_title">Đang trả lời PainMod</string>
-    <string name="capsule_voice_continue_title">Đang tiếp tục “%1$s”</string>
-    <string name="capsule_voice_cancel">Hủy</string>
-    <string name="capsule_voice_edit">Sửa</string>
-    <string name="capsule_voice_foot_send_up">Thả ra để gửi · kéo lên để hủy hoặc sửa</string>
-    <string name="capsule_voice_foot_send_down">Thả ra để gửi · kéo xuống để hủy hoặc sửa</string>
-    <string name="capsule_voice_foot_convert_up">Thả ra để chuyển đổi và gửi · kéo lên để hủy hoặc sửa</string>
-    <string name="capsule_voice_foot_convert_down">Thả ra để chuyển đổi và gửi · kéo xuống để hủy hoặc sửa</string>
-    <string name="capsule_voice_foot_edit">Thả ra · thẻ mở ra với lời nói trong ô</string>
-    <string name="capsule_voice_foot_cancel">Thả ra · bỏ cái này</string>
-    <string name="capsule_voice_foot_a11y">Khi xong, chọn “Gửi” trong các hành động của viên nang</string>
-    <string name="capsule_voice_steered">Đã nói với tác vụ: %1$s</string>
-    <string name="capsule_voice_answered">Đã trả lời: %1$s</string>
-    <string name="capsule_voice_sent">Đã gửi: %1$s</string>
-    <string name="capsule_voice_need_mic">Nhấn để cho phép micrô trong PainMod</string>
-    <string name="capsule_voice_not_ready">Nhập liệu bằng giọng nói chưa sẵn sàng · nhấn</string>
-    <string name="capsule_voice_service_need_mic">Nhận dạng giọng nói chưa ghi âm được · nhấn</string>
-    <string name="capsule_voice_open">Mở PainMod</string>
 </resources>
