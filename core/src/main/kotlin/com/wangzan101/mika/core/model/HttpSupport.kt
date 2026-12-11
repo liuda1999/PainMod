@@ -20,6 +20,7 @@ import okio.BufferedSource
 import okio.ForwardingSource
 import okio.buffer
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -48,8 +49,13 @@ internal object HttpSupport {
     private const val MAX_RETRIES = 2
     private val RETRY_BACKOFF_MS = longArrayOf(1_000L, 4_000L)
 
-    suspend fun execute(http: OkHttpClient, req: Request, callTimeoutMs: Long = 0L): RawResponse =
-        observe(req) { attempt -> executeRaw(http, req, attempt, callTimeoutMs) }.also(::requireProxyAccepted)
+    /**
+     * [retries]:建连类一时失败的就地重试上限。默认 [MAX_RETRIES];请求发出后服务端可能已经受理的
+     * (提交、下单这类重发会造成重复的),调用方传 0 明确不重发——连接断了照样把错误交出,由上层按
+     * 不可重发的语义处理(如视频提交的 Unconfirmed)。
+     */
+    suspend fun execute(http: OkHttpClient, req: Request, callTimeoutMs: Long = 0L, retries: Int = MAX_RETRIES): RawResponse =
+        observe(req) { attempt -> executeRaw(http, req, attempt, callTimeoutMs, retries) }.also(::requireProxyAccepted)
 
     /** HTTP 407 只会是途中的代理要账号密码(或拒了给的),不是服务商的回复。 */
     private fun requireProxyAccepted(raw: RawResponse) {
@@ -99,7 +105,7 @@ internal object HttpSupport {
         }
     }
 
-    private suspend fun executeRaw(http: OkHttpClient, req: Request, attempt: TraceCall.Attempt?, callTimeoutMs: Long): RawResponse {
+    private suspend fun executeRaw(http: OkHttpClient, req: Request, attempt: TraceCall.Attempt?, callTimeoutMs: Long, maxRetries: Int): RawResponse {
         // 非流式请求给了 [callTimeoutMs] 时按它派生 client(共享连接池与代理设置):整个调用限时,挂死的请求到点中止
         val bounded = if (callTimeoutMs > 0L) http.newBuilder().callTimeout(callTimeoutMs, TimeUnit.MILLISECONDS).build() else http
         var retries = 0
@@ -134,8 +140,9 @@ internal object HttpSupport {
                 throw e
             } catch (e: IOException) {
                 // 只重试响应没到(建连、握手、等响应头)的一时失败:超时不重发——挂着不回话的请求重发只会把服务商的槽位
-                // 再占一遍,快失败交给上层按备援与重试预算处理;重试次数到头也照此交出,不再无限重发堵槽。
-                if (began || e is SocketTimeoutException || retries >= MAX_RETRIES) throw networkError(http, req, e)
+                // 再占一遍(整个调用超时抛的是 InterruptedIOException,不是 SocketTimeoutException,同样不重),
+                // 快失败交给上层按备援与重试预算处理;重试次数到头也照此交出,不再无限重发堵槽。
+                if (began || e is SocketTimeoutException || e is InterruptedIOException || retries >= maxRetries) throw networkError(http, req, e)
                 delay(RETRY_BACKOFF_MS[retries])
                 retries += 1
             }
@@ -218,7 +225,7 @@ internal object HttpSupport {
             } catch (e: IOException) {
                 // 和 [executeRaw] 一样只重试响应没到的一时失败(超时不在其列);流一旦开始读,失败交给上层
                 // 用干净的流状态整条重发——这里重发会把已交付的事件再交一遍,不能做。
-                if (began || e is SocketTimeoutException || retries >= MAX_RETRIES) throw networkError(http, req, e)
+                if (began || e is SocketTimeoutException || e is InterruptedIOException || retries >= MAX_RETRIES) throw networkError(http, req, e)
                 delay(RETRY_BACKOFF_MS[retries])
                 retries += 1
             }

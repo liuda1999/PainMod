@@ -118,7 +118,8 @@ class ArkSeedanceModel(
             .post(submitBody(request).toString().toRequestBody(jsonType))
             .build()
         val submitted = try {
-            HttpSupport.execute(submitHttp, req)
+            // 提交不重发:连接断了服务端可能已经建了任务,重发会重复计费;错误按 Unconfirmed 交上层
+            HttpSupport.execute(submitHttp, req, retries = 0)
         } catch (e: ModelError.Network) {
             // 连不上(域名、拒绝连接、没有路由)说明请求没发出去;别的断开(超时、读到一半)不知道服务商建没建任务
             if (e.cause.isNotSent()) throw e
