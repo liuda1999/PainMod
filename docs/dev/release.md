@@ -1,5 +1,7 @@
 # 发版
 
+应用的包名（applicationId）是 `com.tongkumozu.app`（0.0.1 起）；下文的换钥与覆盖安装说明适用于同一个包名的历史版本。
+
 ## 步骤
 
 1. 在 `app/build.gradle.kts` 里把 `versionCode` 加 1、`versionName` 改成新版本，提交 `release: bump version to X (versionCode N)`。
@@ -53,7 +55,7 @@ mikaOldStoreFile=/Users/<you>/.mika-signing/mika-old-debug.keystore
 ### 验证
 
 - **签名**：`apksigner verify -v --print-certs <包>`，应看到用 v3 校验通过、证书是发布密钥。
-- **覆盖升级**：在装着旧版的模拟器上 `adb install -r <包>`，应安装成功，`firstInstallTime` 不变。`dumpsys package com.wangzan101.mika` 的 `past signatures` 里应同时有新旧两个证书。
+- **覆盖升级**：在装着旧版的模拟器上 `adb install -r <包>`，应安装成功，`firstInstallTime` 不变。`dumpsys package com.tongkumozu.app` 的 `past signatures` 里应同时有新旧两个证书。
 
 ### 换钥后的一次性影响
 

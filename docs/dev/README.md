@@ -11,6 +11,7 @@
 | [architecture.md](architecture.md) | 按代码现状写的整体结构，带类名和文件路径：主循环、工具、手机操作、浏览器、沙箱、电脑连接、知识与技能；顶部有模块总览图与职责/依赖表（2026-12-11 现状） |
 | [roadmap.md](roadmap.md) | 已完成、接下来、已知问题与暂缓 |
 | [remediation-2026-12-11.md](remediation-2026-12-11.md) | 整改台账（2026-12-11）：改名/空对话治理/归档索引/启动修复/设置五类重构/v0.0.1 与胶囊移除/金属设计体系的完成情况、依据与遗留清单 |
+| [prerelease-audit-2026-12-11.md](prerelease-audit-2026-12-11.md) | 交付前审计（2026-12-11）：构建/依赖/配置/CI 全量重查，问题清单与修复（助理设置入口回归、文档胶囊残留、语音包工具链不一致、CI 触发分支）与测试结果 |
 
 ## 写知识和技能
 
@@ -35,7 +36,7 @@
 | [remote-mcp.md](remote-mcp.md) | 自托管远程 CLI / MCP 的部署、手机鉴权和断线语义；[英文部署说明](../../companions/relay/README.md) |
 | [teach-mika.md](teach-mika.md) | 人工示范怎样收成待确认的知识型技能 |
 | [anywhere.md](anywhere.md) | 只读 Web 控制台的手机端端点：对话与运行状态的契约、安全边界、已知限制与验证；网关侧见 [CONSOLE.md](../../companions/relay/CONSOLE.md)（英文） |
-| [assistant.md](assistant.md) | 默认数字助理：长按电源键叫出、系统交来的屏幕、和胶囊共用的发送与语音识别的影响（⚠️ 悬浮胶囊已于 v0.0.1 移除，文中胶囊表述过时，语音与发送部分仍有效） |
+| [assistant.md](assistant.md) | 默认数字助理：长按电源键叫出、系统交来的屏幕、经 HandOff 发送、语音听写与识别服务的边界（2026-12-11 按胶囊移除后现状重写） |
 | [capsule-controls.md](capsule-controls.md) | ⚠️ **已废弃（v0.0.1 移除悬浮胶囊）**：仅存档；现存的卡片共享 UI 见 architecture.md「模块总览」与整改台账 |
 | [model-groups.md](model-groups.md) | 模型组：一个用途配多个模型，按策略选用、失败时换下一个 |
 | [doubao-asr.md](doubao-asr.md) | 豆包流式语音识别：凭据配置、实时识别路径与费用边界 |

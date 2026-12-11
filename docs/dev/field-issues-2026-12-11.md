@@ -175,7 +175,7 @@
 
 **修复后每次逻辑调用的 HTTP 请求数严格有界**：上层 ModelCaller 重试（单模型 ≤3 次、组内每成员 ≤1 次）× 本层 ≤3 次尝试，且耗时类挂死被 callTimeout/读超时/停滞看门狗限时——单槽服务的堵死链路被切断。
 
-单测（`gradlew :core:test -x :core:repoTest`）：`HttpSupportStreamStallTest` 4/4、`HttpSupportStreamTerminalTest` 5/5、`SseStallWatchTest` 5/5、`ModelCallerStallFallbackTest` 1/1（流停→备援链 1.4s 生效）、`FailoverTest` 8/8 全部通过。HEAD 上另有 3 个与本修复无关的既有失败（`AgentLoopTest` 的系统提示词金样未跟上 volume/torch 描述新增、取消断言漂移，已用 `git stash` 在基线复现确认），以及 `repoTest` 的 `DocsConsistencyTest` 既有失败（capsule 相关陈旧文档引用 `docs/dev/architecture.md` 等 vs 已删除的 `app/capsule` 代码，同样基线复现），二者均先于本修复存在。
+单测（`gradlew :core:test -x :core:repoTest`）：`HttpSupportStreamStallTest` 4/4、`HttpSupportStreamTerminalTest` 5/5、`SseStallWatchTest` 5/5、`ModelCallerStallFallbackTest` 1/1（流停→备援链 1.4s 生效）、`FailoverTest` 8/8 全部通过。HEAD 上另有 3 个与本修复无关的既有失败（`AgentLoopTest` 的系统提示词金样未跟上 volume/torch 描述新增、取消断言漂移，已用 `git stash` 在基线复现确认），以及 `repoTest` 的 `DocsConsistencyTest` 既有失败（capsule 相关陈旧文档引用 `docs/dev/architecture.md` 等 vs 已删除的胶囊代码，同样基线复现），二者均先于本修复存在。
 
 **修复后实测行为（补测轮佐证）**：C5 r2 起的 5 轮在单槽服务被长任务占满时按设计**有界快速失败**——每轮在读超时（120s）内交回「网络连接失败」，无重试风暴；服务进程全程可响应、无需 force-stop，与 §3-P1 事故的「级联堵死、需 force-stop 才恢复」形成直接对照（详见 §2.4 的判定）。注意：修复解决的是「堵死与风暴」，用户可见的失败提示体验（P5）与汇报轮滞留（P2/P9）仍待后续处理。
 
