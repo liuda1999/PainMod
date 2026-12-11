@@ -21,6 +21,8 @@
     <string name="settings_language_appearance">زبان و ظاهر</string>
     <string name="settings_personal_start">باز کردن دستیار شخصی هنگام راه‌اندازی</string>
     <string name="settings_model">مدل</string>
+    <string name="settings_actions">اقدامات</string>
+    <string name="settings_skills">مهارت‌ها</string>
     <string name="settings_not_set">تنظیم نشده</string>
     <string name="settings_phone_ops">کنترل گوشی</string>
     <string name="settings_during_work">هنگام اجرای کار</string>

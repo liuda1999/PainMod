@@ -36,9 +36,9 @@
     <string name="task_no_a11y">PainMod의 접근성 서비스가 꺼져 있어요. 시스템 설정의 접근성에서 PainMod를 켜세요.</string>
     <string name="task_a11y_not_running">PainMod의 접근성 서비스는 켜져 있지만 Android가 아직 연결하지 않았어요. 시스템 설정의 접근성에서 PainMod를 껐다가 다시 켜세요. Android가 차단하면 먼저 PainMod 앱 정보에서 제한된 설정을 허용하세요.</string>
     <string name="task_error">작업 오류: %1$s</string>
-    <string name="task_app_blocked">“%1$s”이(가) 비활성화되어 있어서 PainMod가 읽거나 조작할 수 없어요. 설정 › 앱 접근에서 허용한 뒤 다시 시도하세요.</string>
+    <string name="task_app_blocked">“%1$s”이(가) 비활성화되어 있어서 PainMod가 읽거나 조작할 수 없어요. 설정 › 행동 › 앱 접근에서 허용한 뒤 다시 시도하세요.</string>
     <string name="task_app_this_app">이 앱</string>
-    <string name="task_app_access_unavailable">앱 접근 설정을 읽을 수 없어요. 설정 › 앱 접근에서 초기화한 뒤 다시 시도하세요.</string>
+    <string name="task_app_access_unavailable">앱 접근 설정을 읽을 수 없어요. 설정 › 행동 › 앱 접근에서 초기화한 뒤 다시 시도하세요.</string>
     <string name="task_app_protected">이 화면은 직접 처리해야 해요. PainMod가 자동으로 할 수 없어요.</string>
     <string name="task_app_unverified">어떤 앱이 앞에 있는지 확인하지 못해서 더 이상 진행하지 않았어요. 다시 시도하거나 대상 앱을 먼저 여세요.</string>
     <string name="task_condition_interrupted">조건 확인이 중단됐어요</string>

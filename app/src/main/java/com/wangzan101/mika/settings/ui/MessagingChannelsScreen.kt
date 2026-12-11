@@ -50,6 +50,7 @@ internal fun MessagingChannelsScreen(
         stringResource(R.string.messaging_channels_title),
         onBack = onBack,
         scrollState = scrollState,
+        largeTitle = true,
     ) {
         PageIntro(stringResource(R.string.messaging_channels_intro))
 

@@ -100,6 +100,8 @@
         <item quantity="other">%1$d models</item>
     </plurals>
     <string name="models_used_by">used as %1$s</string>
+    <string name="models_detail_entry">Functions and impact</string>
+    <string name="models_detail_set_here">Use for this</string>
 
     <!-- 用 ChatGPT 登录 -->
     <string name="chatgpt_use_plan_title">Use your ChatGPT plan</string>

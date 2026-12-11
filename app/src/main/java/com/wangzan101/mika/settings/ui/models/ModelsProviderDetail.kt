@@ -98,6 +98,8 @@ class ProviderDetailActions(
     val rename: (String?) -> Unit = {},
     /** 就地改这家的接口地址。 */
     val updateBaseUrl: (String) -> BaseUrlUpdate = { BaseUrlUpdate.Unchanged },
+    /** 打开「(服务商, 模型)」的影响关系详情页(「用作」面板里的入口);为 null 时面板不给这一行。 */
+    val openModelDetail: ((String, String) -> Unit)? = null,
 )
 
 /**

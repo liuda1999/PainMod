@@ -37,9 +37,9 @@
     <string name="task_no_a11y">PainMod’s accessibility service is off. Turn on PainMod under Accessibility in system settings.</string>
     <string name="task_a11y_not_running">PainMod’s accessibility service is enabled, but Android hasn’t connected it. Turn PainMod off and on again under Accessibility in system settings. If Android blocks it, allow restricted settings in PainMod’s app info first.</string>
     <string name="task_error">Task error: %1$s</string>
-    <string name="task_app_blocked">“%1$s” is disabled, so PainMod can’t read or operate it. Allow it in Settings › App access and try again.</string>
+    <string name="task_app_blocked">“%1$s” is disabled, so PainMod can’t read or operate it. Allow it in Settings › Actions › App access and try again.</string>
     <string name="task_app_this_app">This app</string>
-    <string name="task_app_access_unavailable">Application access settings can’t be read. Reset them in Settings › App access and try again.</string>
+    <string name="task_app_access_unavailable">Application access settings can’t be read. Reset them in Settings › Actions › App access and try again.</string>
     <string name="task_app_protected">This screen needs you to handle it yourself; PainMod can’t automate it.</string>
     <string name="task_app_unverified">Couldn’t confirm which app is in front, so nothing more was done. Try again, or open the target app first.</string>
     <string name="task_condition_interrupted">Condition check interrupted</string>

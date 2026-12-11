@@ -6,13 +6,13 @@ import org.junit.Test
 class MessagingChannelsScreenTest {
 
     @Test
-    fun navigationParentsPlaceChannelsUnderMessagingHub() {
-        assertEquals(SettingsPage.Home, SettingsPage.MessagingChannels.parent())
-        assertEquals(1, SettingsPage.MessagingChannels.depth())
+    fun navigationParentsPlaceChannelsUnderActionsCategory() {
+        assertEquals(SettingsPage.Actions, SettingsPage.MessagingChannels.parent())
+        assertEquals(2, SettingsPage.MessagingChannels.depth())
 
         for (page in listOf(SettingsPage.Wechat, SettingsPage.Telegram, SettingsPage.Discord, SettingsPage.Slack)) {
             assertEquals(SettingsPage.MessagingChannels, page.parent())
-            assertEquals(2, page.depth())
+            assertEquals(3, page.depth())
         }
     }
 

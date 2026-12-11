@@ -10,6 +10,8 @@
     <string name="language_system">跟隨系統</string>
     <string name="settings_language_appearance">語言與外觀</string>
     <string name="settings_model">模型</string>
+    <string name="settings_actions">行動</string>
+    <string name="settings_skills">技能</string>
     <string name="settings_not_set">未設定</string>
     <string name="settings_phone_ops">手機操作</string>
     <string name="settings_during_work">任務運行</string>

@@ -128,7 +128,7 @@ fun MikaCard(modifier: Modifier = Modifier, shape: Shape = if (LocalPlainList.cu
 }
 
 /**
- * 分组卡片:一组 [ListRow]。下面自带 12dp 间距,和下一组的 [GroupLabel](上 8)合起来是分组之间的 20。
+ * 分组卡片:一组 [ListRow]。下面自带 16dp 间距,和下一组的 [GroupLabel](上 4)合起来是分组之间的 20。
  * 行与行的分隔线由行自己画,从文字处开始。
  * [note] 非空时在卡片底部内嵌一条说明带,和卡片圆角、描边融为一体。
  */
@@ -149,7 +149,7 @@ fun GroupCard(
     // Plain list mode: row notes (from ListRow / RadioRow) are collected into CardNotes and
     // rendered inside the bottom of MikaCard together with any explicit GroupCard note.
     val notes = remember { CardNotes() }
-    MikaCard(modifier.padding(bottom = 12.dp)) {
+    MikaCard(modifier.padding(bottom = 16.dp)) {
         CompositionLocalProvider(LocalCardNotes provides notes) {
             content()
         }
@@ -428,8 +428,8 @@ fun GlassSurface(
 /** 简约列表风格开着:分组是大圆角纯白卡片,图标不垫底块,状态胶囊写成灰字。 */
 val LocalPlainList = androidx.compose.runtime.staticCompositionLocalOf { false }
 
-/** 简约列表里分组卡片的圆角。 */
-val PlainCardShape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+/** 简约列表里分组卡片的圆角:对齐 iOS inset grouped(约 12)。 */
+val PlainCardShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
 
 /** 设置、AI 电话这类列表页:换成简约列表的配色和样式。 */
 @Composable

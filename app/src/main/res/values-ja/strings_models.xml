@@ -89,6 +89,8 @@
         <item quantity="other">モデル %1$d 件</item>
     </plurals>
     <string name="models_used_by">%1$s として使用中</string>
+    <string name="models_detail_entry">機能と影響</string>
+    <string name="models_detail_set_here">この用途に使う</string>
 
     <!-- 用 ChatGPT 登录 -->
     <string name="chatgpt_use_plan_title">ChatGPT のプランを使う</string>

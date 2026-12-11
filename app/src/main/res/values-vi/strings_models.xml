@@ -95,6 +95,8 @@
         <item quantity="other">%1$d mô hình</item>
     </plurals>
     <string name="models_used_by">được dùng làm %1$s</string>
+    <string name="models_detail_entry">Chức năng và ảnh hưởng</string>
+    <string name="models_detail_set_here">Dùng cho việc này</string>
 
     <!-- 用 ChatGPT 登录 -->
     <string name="chatgpt_use_plan_title">Dùng gói ChatGPT của bạn</string>

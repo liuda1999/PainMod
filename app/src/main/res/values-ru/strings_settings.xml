@@ -10,6 +10,8 @@
     <string name="language_system">Как в системе</string>
     <string name="settings_language_appearance">Язык и оформление</string>
     <string name="settings_model">Модель</string>
+    <string name="settings_actions">Действия</string>
+    <string name="settings_skills">Навыки</string>
     <string name="settings_not_set">Не задано</string>
     <string name="settings_phone_ops">Управление телефоном</string>
     <string name="settings_during_work">Выполнение задач</string>

@@ -78,7 +78,7 @@ fun DuringWorkScreen(
     var customLimit by remember { mutableStateOf("") }
     var editingTokenBudget by remember { mutableStateOf(false) }
     var customTokenBudget by remember { mutableStateOf("") }
-    PageScaffold(stringResource(R.string.settings_during_work), onBack, scrollState = scrollState) {
+    PageScaffold(stringResource(R.string.settings_during_work), onBack, scrollState = scrollState, largeTitle = true) {
         GroupLabel(AutonomyCopy.GROUP)
         GroupCard(note = AutonomyCopy.SUBTITLE) {
             ListRow(

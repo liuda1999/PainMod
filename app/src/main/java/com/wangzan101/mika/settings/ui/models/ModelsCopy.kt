@@ -420,6 +420,16 @@ object ModelsCopy {
 
     fun viewAll(n: Int) = trPlural(R.plurals.models_view_all, n)
 
+    // ---------- 模型详情页(影响关系视图) ----------
+
+    /** 「用作」面板里进详情页的那一行。 */
+    val DETAIL_ENTRY: String get() = tr(R.string.models_detail_entry)
+    /** 未在用的角色行里「改为该模型」的动作。 */
+    val DETAIL_SET_HERE: String get() = tr(R.string.models_detail_set_here)
+
+    /** 详情页标题:模型名。 */
+    fun detailTitle(model: String) = model
+
     fun allModelsTitle(name: String) = tr(R.string.models_all_title, name)
 
     fun allModelsNote(n: Int) = trPlural(R.plurals.models_all_note, n)

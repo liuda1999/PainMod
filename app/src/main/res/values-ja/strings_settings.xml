@@ -10,6 +10,8 @@
     <string name="language_system">システムに合わせる</string>
     <string name="settings_language_appearance">言語と外観</string>
     <string name="settings_model">モデル</string>
+    <string name="settings_actions">アクション</string>
+    <string name="settings_skills">スキル</string>
     <string name="settings_not_set">未設定</string>
     <string name="settings_phone_ops">スマホの操作</string>
     <string name="settings_during_work">タスクの実行</string>

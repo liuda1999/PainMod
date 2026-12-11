@@ -10,6 +10,8 @@
     <string name="settings_language_appearance">Ngôn ngữ &amp; giao diện</string>
     <string name="settings_personal_start">Mở Trợ lý cá nhân khi khởi động</string>
     <string name="settings_model">Mô hình</string>
+    <string name="settings_actions">Hành động</string>
+    <string name="settings_skills">Kỹ năng</string>
     <string name="settings_not_set">Chưa đặt</string>
     <string name="settings_phone_ops">Điều khiển điện thoại</string>
     <string name="settings_during_work">Tác vụ đang chạy</string>

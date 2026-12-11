@@ -10,6 +10,8 @@
     <string name="language_system">Ikuti sistem</string>
     <string name="settings_language_appearance">Bahasa &amp; tampilan</string>
     <string name="settings_model">Model</string>
+    <string name="settings_actions">Tindakan</string>
+    <string name="settings_skills">Keterampilan</string>
     <string name="settings_not_set">Belum diatur</string>
     <string name="settings_phone_ops">Kontrol ponsel</string>
     <string name="settings_during_work">Menjalankan tugas</string>

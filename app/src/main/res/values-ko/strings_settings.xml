@@ -10,6 +10,8 @@
     <string name="language_system">시스템 설정 따르기</string>
     <string name="settings_language_appearance">언어 및 화면</string>
     <string name="settings_model">모델</string>
+    <string name="settings_actions">행동</string>
+    <string name="settings_skills">스킬</string>
     <string name="settings_not_set">설정 안 됨</string>
     <string name="settings_phone_ops">휴대전화 제어</string>
     <string name="settings_during_work">작업 실행</string>

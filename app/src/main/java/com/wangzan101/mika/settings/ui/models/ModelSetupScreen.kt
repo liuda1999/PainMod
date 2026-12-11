@@ -49,6 +49,7 @@ import com.wangzan101.mika.voice.model.VoiceCatalogSnapshot
 import com.wangzan101.mika.settings.VoiceSettings
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
+import com.wangzan101.mika.ui.components.LargeTitle
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.MikaButton
@@ -93,6 +94,14 @@ fun ModelSetupScreen(
     onOpenVoiceCatalog: (() -> Unit)? = null,
     /** 设置里打开「语音通话」选择页;上手流程不传。 */
     onOpenCallMode: (() -> Unit)? = null,
+    /** 设置里打开「通话思考模型」页;为空时模型类目页不给这一行。 */
+    onOpenCallThink: (() -> Unit)? = null,
+    /** 设置里打开「实时语音」页;为空时模型类目页不给这一行。 */
+    onOpenRealtime: (() -> Unit)? = null,
+    /** 设置里打开「通话设置」(AI 接打电话);为空时模型类目页不给这一行。 */
+    onOpenCallsSettings: (() -> Unit)? = null,
+    /** 从「用作」面板进某个模型的影响关系详情页([providerId, model]);为空时不给入口。 */
+    onOpenModelDetail: ((String, String) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -172,6 +181,7 @@ fun ModelSetupScreen(
         next = onDone, openSpeech = onOpenSpeech,
         openVoice = onOpenVoice, openImage = onOpenImage, openVideo = onOpenVideo, openUsage = onOpenUsage,
         openVoiceCatalog = onOpenVoiceCatalog, openCallMode = onOpenCallMode,
+        openCallThink = onOpenCallThink, openRealtime = onOpenRealtime, openCallsSettings = onOpenCallsSettings,
         openDecision = { openDecision = true }, openSignIn = { signInSheet = it },
         setReasoningEffort = vm::setReasoningEffort, setModelContext = vm::setModelContext,
     )
@@ -238,6 +248,7 @@ fun ModelSetupScreen(
                     setDailyBudget = { vm.setDailyTokenBudget(p.id, it) },
                     rename = { vm.renameProvider(p.id, it) },
                     updateBaseUrl = { vm.updateBaseUrl(p.id, it) },
+                    openModelDetail = onOpenModelDetail,
                 )
                 if (page is ModelSubPage.AllModels) {
                     BackHandler { allModels = false }
@@ -417,6 +428,12 @@ class ModelSetupActions(
     val openVoiceCatalog: (() -> Unit)? = null,
     /** 打开「语音通话」选择页;为 null 时不显示(上手流程)。 */
     val openCallMode: (() -> Unit)? = null,
+    /** 打开「通话思考模型」页;为 null 时不显示(上手流程)。 */
+    val openCallThink: (() -> Unit)? = null,
+    /** 打开「实时语音」页;为 null 时不显示(上手流程)。 */
+    val openRealtime: (() -> Unit)? = null,
+    /** 打开「通话设置」(AI 接打电话);为 null 时不显示(上手流程)。 */
+    val openCallsSettings: (() -> Unit)? = null,
     /** Independent opt-in decision service; the three model roles remain unchanged. */
     val openDecision: (() -> Unit)? = null,
     val next: () -> Unit = {},
@@ -448,8 +465,13 @@ fun ModelSetupContent(
     }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, MikaIcons.Back, onBack, stringResource(R.string.back))
+            // 设置里的模型类目页用 iOS Large Title:顶栏只留返回键,标题写在内容顶部;上手流程保持紧凑顶栏
+            TopBar(
+                if (onboarding) ModelSetupCopy.TITLE else "",
+                MikaIcons.Back, onBack, stringResource(R.string.back),
+            )
             Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = 16.dp)) {
+                if (!onboarding) LargeTitle(ModelsCopy.TITLE)
                 if (onboarding) {
                     PageIntro(ModelSetupCopy.LEAD)
                 }
@@ -498,6 +520,8 @@ fun ModelSetupContent(
                         VideoModelSection(actions.openVideo)
                         VoiceCatalogSection(actions.openVoiceCatalog)
                     }
+                    // 通话:AI 接打电话的模型编排与通话设置,按五类信息架构归入模型类
+                    CallSection(actions.openCallMode, actions.openCallThink, actions.openRealtime, actions.openCallsSettings)
                     GroupCard(Modifier.padding(top = 8.dp)) {
                         ListRow(MikaIcons.Leaf, ModelsCopy.GROUPS, first = true, onClick = actions.openGroups) { RowChevron() }
                     }

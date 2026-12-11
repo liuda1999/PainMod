@@ -277,9 +277,13 @@ private fun CallSettingsWorkspace(
                 stringResource(R.string.calls_settings_title), right = {
                     BarIconButton(MikaIcons.Info, stringResource(R.string.about_check), onAbout, badge = updateAvailable)
                 })
-            else TopBar(stringResource(R.string.calls_title), MikaIcons.Back, onBack, stringResource(R.string.back), right = {
-                BarIconButton(MikaIcons.Gear, stringResource(R.string.calls_settings_title), { settingsOpen = true })
-            })
+            else {
+                // iOS Large Title:顶栏只留返回键和右侧入口,标题写在内容顶部
+                TopBar("", MikaIcons.Back, onBack, stringResource(R.string.back), right = {
+                    BarIconButton(MikaIcons.Gear, stringResource(R.string.calls_settings_title), { settingsOpen = true })
+                })
+                LargeTitle(stringResource(R.string.calls_title), Modifier.padding(horizontal = MikaSpace.Page))
+            }
             if (!idle) {
                 val callId = state.callId
                 CurrentCallCard(

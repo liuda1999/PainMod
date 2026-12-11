@@ -10,6 +10,8 @@
     <string name="language_system">Seguir o sistema</string>
     <string name="settings_language_appearance">Idioma e aparência</string>
     <string name="settings_model">Modelo</string>
+    <string name="settings_actions">Ações</string>
+    <string name="settings_skills">Habilidades</string>
     <string name="settings_not_set">Não definido</string>
     <string name="settings_phone_ops">Controle do celular</string>
     <string name="settings_during_work">Execução de tarefas</string>

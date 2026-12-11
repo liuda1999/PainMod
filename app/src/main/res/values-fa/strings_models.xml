@@ -94,6 +94,8 @@
         <item quantity="other">%1$d مدل</item>
     </plurals>
     <string name="models_used_by">استفاده به‌عنوان %1$s</string>
+    <string name="models_detail_entry">عملکردها و تأثیرها</string>
+    <string name="models_detail_set_here">برای این استفاده کن</string>
 
     <!-- 用 ChatGPT 登录 -->
     <string name="chatgpt_use_plan_title">استفاده از اشتراک ChatGPT</string>

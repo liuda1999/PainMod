@@ -89,6 +89,8 @@
         <item quantity="other">%1$d model</item>
     </plurals>
     <string name="models_used_by">dipakai sebagai %1$s</string>
+    <string name="models_detail_entry">Fungsi dan dampak</string>
+    <string name="models_detail_set_here">Gunakan untuk ini</string>
 
     <string name="chatgpt_use_plan_title">Pakai paket ChatGPT Anda</string>
     <string name="chatgpt_use_plan_body">Selesaikan permintaan AI yang memenuhi syarat di aplikasi ini dengan penggunaan yang sudah termasuk dalam paket ChatGPT atau saldo kredit Anda. Berfungsi dengan ChatGPT Plus dan Pro. PainMod sendiri gratis; PainMod tidak memungut biaya apa pun.</string>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -23,8 +24,11 @@ import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaSpace
+import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.MikaType
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -32,6 +36,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * 子页面的骨架:页面底 + 带返回的顶栏 + 一列可滚动的内容(左右留 [MikaSpace.Page],避开导航栏)。
  * 内容里直接放 [GroupLabel] / [GroupCard] / [FooterNote]。
+ * [largeTitle] 为真时用 iOS Large Title 观感:顶栏只留返回键,标题以大字写在内容顶部,随页面一起滚走。
  * [scrollState] 不给时用本页自己组合里记的,本页一离开组合就丢;在一处切页显示、翻回来要停在原位的页面,
  * 由切页的一方经 [PageScrolls] 给进来。
  */
@@ -42,6 +47,7 @@ fun PageScaffold(
     modifier: Modifier = Modifier,
     scrollState: ScrollState? = null,
     viewportModifier: Modifier = Modifier,
+    largeTitle: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = scrollState ?: rememberScrollState()
@@ -60,7 +66,7 @@ fun PageScaffold(
     }
     PageBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, MikaIcons.Back, onBack, stringResource(R.string.back))
+            TopBar(if (largeTitle) "" else title, MikaIcons.Back, onBack, stringResource(R.string.back))
             Column(
                 Modifier.weight(1f).fillMaxWidth().then(viewportModifier)
                     .onPlaced { placed.complete(Unit) }
@@ -69,11 +75,23 @@ fun PageScaffold(
                     .padding(horizontal = MikaSpace.Page),
             ) {
                 Spacer(Modifier.height(MikaSpace.S4))
+                if (largeTitle) LargeTitle(title)
                 content()
                 Spacer(Modifier.height(MikaSpace.S24))
             }
         }
     }
+}
+
+/** iOS 大标题:写在内容顶部,随页面一起滚走;顶栏里不再重复放标题。 */
+@Composable
+fun LargeTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier.padding(start = 2.dp, top = 10.dp, bottom = 8.dp),
+        style = MikaType.LargeTitle,
+        color = MikaTheme.colors.ink,
+    )
 }
 
 /** 带着的位置被首帧截短后,最多等这么久让晚一帧的内容出来;再久就当内容确实变短了。 */

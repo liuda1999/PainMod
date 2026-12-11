@@ -36,9 +36,9 @@
     <string name="task_no_a11y">Layanan aksesibilitas PainMod nonaktif. Aktifkan PainMod di Aksesibilitas pada setelan sistem.</string>
     <string name="task_a11y_not_running">Layanan aksesibilitas PainMod sudah aktif, tetapi Android belum menghubungkannya. Nonaktifkan PainMod lalu aktifkan lagi di Aksesibilitas pada setelan sistem. Jika Android mencegahnya, izinkan dulu setelan dibatasi di info aplikasi PainMod.</string>
     <string name="task_error">Galat tugas: %1$s</string>
-    <string name="task_app_blocked">“%1$s” dinonaktifkan, jadi PainMod tidak bisa membaca atau mengoperasikannya. Izinkan di Pengaturan › Akses aplikasi dan coba lagi.</string>
+    <string name="task_app_blocked">“%1$s” dinonaktifkan, jadi PainMod tidak bisa membaca atau mengoperasikannya. Izinkan di Pengaturan › Tindakan › Akses aplikasi dan coba lagi.</string>
     <string name="task_app_this_app">Aplikasi ini</string>
-    <string name="task_app_access_unavailable">Pengaturan akses aplikasi tidak bisa dibaca. Reset di Pengaturan › Akses aplikasi dan coba lagi.</string>
+    <string name="task_app_access_unavailable">Pengaturan akses aplikasi tidak bisa dibaca. Reset di Pengaturan › Tindakan › Akses aplikasi dan coba lagi.</string>
     <string name="task_app_protected">Layar ini harus Anda tangani sendiri; PainMod tidak bisa mengotomatiskannya.</string>
     <string name="task_app_unverified">Tidak bisa memastikan aplikasi mana yang ada di depan, jadi tidak ada lagi yang dikerjakan. Coba lagi, atau buka dulu aplikasi tujuan.</string>
     <string name="task_condition_interrupted">Pemeriksaan kondisi terhenti</string>

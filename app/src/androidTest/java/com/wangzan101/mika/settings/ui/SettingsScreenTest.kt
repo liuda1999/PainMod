@@ -58,11 +58,9 @@ class SettingsScreenTest {
         compose.setContent {
             SettingsContent(
                 status = status, androidRelease = "14", mainModel = mainModel, onBack = {}, onProblem = onProblem,
-                onOpenModels = { opened += "models" }, onOpenPhoneOps = { opened += "phone" }, onOpenDuringWork = { opened += "work" },
-                onOpenMessagingChannels = { opened += "messaging" }, onOpenProactive = { opened += "proactive" },
-                capsuleMode = CapsuleMode.DuringTasks, onOpenCapsule = { opened += "capsule" }, onOpenNotifications = { opened += "notifications" },
-                onOpenLanguage = { opened += "language" }, onOpenAppAccess = { opened += "access" },
-                onOpenMemory = { opened += "memory" }, onOpenAdvanced = { opened += "advanced" },
+                onOpenModels = { opened += "models" }, onOpenActions = { opened += "actions" },
+                onOpenSkills = { opened += "skills" }, onOpenPersonaCategory = { opened += "persona" },
+                onOpenAdvancedCategory = { opened += "advanced" },
                 versionName = "0.1.0", onOpenAbout = { opened += "about" },
             )
         }
@@ -75,12 +73,11 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun homeShowsGroupsStatusAndValues() {
+    fun homeShowsCategoriesStatusAndValues() {
         home()
         compose.onNodeWithText("一切就绪").assertIsDisplayed()
-        compose.onNodeWithText("常用").assertIsDisplayed()
-        // 首页只显示模型、手机操作、通知和版本等常用状态。
-        for (v in listOf("DeepSeek", "可用", "正常", "0.1.0")) {
+        // 首页主体是五个类目入口:模型/行动/技能/人格/高级,加上页尾的关于
+        for (v in listOf("模型", "行动", "技能", "人格", "高级", "DeepSeek", "可用", "0.1.0")) {
             scrollTo(v)
             compose.onNodeWithText(v).assertIsDisplayed()
         }
@@ -91,9 +88,9 @@ class SettingsScreenTest {
         compose.setContent {
             SettingsContent(
                 status = ready, androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},
-                onOpenCalls = {}, onOpenMessagingChannels = {}, onOpenProactive = {}, onOpenAppAccess = {}, onOpenSmsLogin = {},
+                onOpenMessagingChannels = {}, onOpenProactive = {}, onOpenAppAccess = {}, onOpenSmsLogin = {},
                 onOpenDuringWork = {}, capsuleMode = CapsuleMode.Always, onOpenCapsule = {}, onOpenNotifications = {},
-                onOpenMemory = {}, onOpenBackup = {}, onOpenRecommendations = {}, onOpenPersonas = {}, onOpenAdvanced = {},
+                onOpenMemory = {}, onOpenBackup = {}, onOpenRecommendations = {}, onOpenPersonas = {}, onOpenAdvancedCategory = {},
                 versionName = "0.1.0", onOpenAbout = {}, onPersonalStart = {}, autoArchiveDays = 7, onOpenAutoArchive = {},
             )
         }
@@ -117,7 +114,7 @@ class SettingsScreenTest {
             "扩展、网络、运行环境与维护",
         )
         for (text in staticCopy) compose.onAllNodesWithText(text).assertCountEquals(0)
-        for (value in listOf("DeepSeek", "可用", "正常", "7 天", "0.1.0")) {
+        for (value in listOf("DeepSeek", "可用", "0.1.0")) {
             scrollTo(value)
             compose.onNodeWithText(value).assertIsDisplayed()
         }
@@ -127,43 +124,52 @@ class SettingsScreenTest {
     fun homeRowsOpenTheirPages() {
         val opened = mutableListOf<String>()
         home(opened = opened)
-        // 「主动能力」在「微信」和「任务运行」之间
-        for (t in listOf("模型", "手机操作", "微信", "主动能力", "任务运行", "悬浮胶囊", "语言与外观", "通知", "记忆与数据", "应用访问", "高级与其他", "关于 PainMod")) {
+        // 五个类目按固定顺序:模型 / 行动 / 技能 / 人格 / 高级;关于在页尾
+        for (t in listOf("模型", "行动", "技能", "人格", "高级", "关于 PainMod")) {
             scrollTo(t)
             compose.onNodeWithText(t).performClick()
         }
-        assertEquals(listOf("models", "phone", "wechat", "proactive", "work", "capsule", "language", "notifications", "memory", "access", "advanced", "about"), opened)
+        assertEquals(listOf("models", "actions", "skills", "persona", "advanced", "about"), opened)
     }
 
-    /** 高级与其他集中放连接、维护和工程入口,各行仍打开原来的子页。 */
+    /** 行动、技能与高级类目页把原来散在各处的入口集中起来,各行仍打开原来的子页。 */
     @Test
-    fun advancedRowsOpenTheirPages() {
+    fun categoryRowsOpenTheirPages() {
         val opened = mutableListOf<String>()
         compose.setContent {
-            AdvancedSettingsContent(
-                onBack = {}, proxy = "", onOpenProxy = { opened += "proxy" },
-                sandbox = SandboxStatus.Ready(network = false), onOpenSandbox = { opened += "sandbox" },
-                onOpenRecovery = { opened += "recovery" },
-                computerAccess = false, onOpenComputerAccess = { opened += "computer" },
+            SkillsCategoryScreen(
+                onBack = {}, computerAccess = false, onOpenComputerAccess = { opened += "computer" },
                 mcpServersCount = 0, onOpenMcpServers = { opened += "mcp" },
+                sandbox = SandboxStatus.Ready(network = false), onOpenSandbox = { opened += "sandbox" },
+            )
+        }
+        for (t in listOf("连接电脑", "MCP 服务器", "文件与计算环境")) {
+            scrollTo(t)
+            compose.onNodeWithText(t).performClick()
+        }
+        compose.setContent {
+            AdvancedCategoryScreen(
+                onBack = {}, proxy = "", onOpenProxy = { opened += "proxy" },
                 showDeveloper = true, onOpenDeveloper = { opened += "dev" },
+                onOpenRecovery = { opened += "recovery" },
                 onQuit = { opened += "quit" },
             )
         }
-        for (t in listOf("网络代理", "文件与计算环境", "连接电脑", "MCP 服务器", "恢复与修复")) {
-            scrollTo(t)
-            compose.onNodeWithText(t).performClick()
-        }
-        compose.onNodeWithText("开发者选项").performScrollTo().performClick()
+        scrollTo("网络代理")
+        compose.onNodeWithText("网络代理").performClick()
+        scrollTo("开发者选项")
+        compose.onNodeWithText("开发者选项").performClick()
+        scrollTo("恢复与修复")
+        compose.onNodeWithText("恢复与修复").performClick()
         scrollTo("完全退出 PainMod")
         compose.onNodeWithText("完全退出 PainMod").performClick()
-        assertEquals(listOf("proxy", "sandbox", "computer", "mcp", "recovery", "dev", "quit"), opened)
+        assertEquals(listOf("computer", "mcp", "sandbox", "proxy", "dev", "recovery", "quit"), opened)
     }
 
-    /** 发布版的高级与其他里没有开发者选项。 */
+    /** 发布版的高级类里没有开发者选项。 */
     @Test
     fun developerRowHiddenInRelease() {
-        compose.setContent { AdvancedSettingsContent(onBack = {}, showDeveloper = false) }
+        compose.setContent { AdvancedCategoryScreen(onBack = {}, showDeveloper = false) }
         compose.onAllNodesWithText("开发者选项").assertCountEquals(0)
     }
 
@@ -328,11 +334,11 @@ class SettingsScreenTest {
         assertEquals(listOf(OperatingPace.HUMAN, OperatingPace.FAST), picked)
     }
 
-    /** 首页「悬浮胶囊」一行写着当前的选择。 */
+    /** 高级类「悬浮胶囊」一行写着当前的选择。 */
     @Test
     fun capsuleRowShowsCurrentChoice() {
         compose.setContent {
-            SettingsContent(status = ready, androidRelease = "14", mainModel = "m", onBack = {}, onProblem = {}, onOpenModels = {}, capsuleMode = CapsuleMode.Always)
+            AdvancedCategoryScreen(onBack = {}, capsuleMode = CapsuleMode.Always)
         }
         compose.awaitOne("一直显示").assertIsDisplayed()
     }
@@ -696,7 +702,7 @@ class SettingsScreenTest {
     /** 高级:网页搜索的目录说明删掉(行尾值仍显示)。 */
     @Test
     fun advancedOmitsWebSearchSubtitle() {
-        compose.setContent { AdvancedSettingsContent(onBack = {}, webSearch = WebSearchConfig(), onOpenWebSearch = {}) }
+        compose.setContent { AdvancedCategoryScreen(onBack = {}, webSearch = WebSearchConfig(), onOpenWebSearch = {}) }
         compose.onAllNodesWithText("可选搜索服务", substring = true).assertCountEquals(0)
         compose.onNodeWithText("网页搜索").assertExists()
     }

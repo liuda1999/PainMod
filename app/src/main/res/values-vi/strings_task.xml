@@ -36,9 +36,9 @@
     <string name="task_no_a11y">Dịch vụ hỗ trợ tiếp cận của PainMod đang tắt. Bật PainMod trong mục Hỗ trợ tiếp cận trong cài đặt hệ thống.</string>
     <string name="task_a11y_not_running">Dịch vụ hỗ trợ tiếp cận của PainMod đã được bật, nhưng Android chưa kết nối nó. Tắt rồi bật lại PainMod trong mục Hỗ trợ tiếp cận trong cài đặt hệ thống. Nếu Android chặn nó, hãy cho phép cài đặt bị hạn chế trong thông tin ứng dụng của PainMod trước.</string>
     <string name="task_error">Lỗi tác vụ: %1$s</string>
-    <string name="task_app_blocked">“%1$s” đang bị tắt, nên PainMod không thể đọc hoặc thao tác nó. Cho phép nó trong Cài đặt › Quyền truy cập ứng dụng và thử lại.</string>
+    <string name="task_app_blocked">“%1$s” đang bị tắt, nên PainMod không thể đọc hoặc thao tác nó. Cho phép nó trong Cài đặt › Hành động › Quyền truy cập ứng dụng và thử lại.</string>
     <string name="task_app_this_app">Ứng dụng này</string>
-    <string name="task_app_access_unavailable">Không đọc được cài đặt quyền truy cập ứng dụng. Đặt lại chúng trong Cài đặt › Quyền truy cập ứng dụng và thử lại.</string>
+    <string name="task_app_access_unavailable">Không đọc được cài đặt quyền truy cập ứng dụng. Đặt lại chúng trong Cài đặt › Hành động › Quyền truy cập ứng dụng và thử lại.</string>
     <string name="task_app_protected">Màn hình này cần bạn tự xử lý; PainMod không thể tự động hóa nó.</string>
     <string name="task_app_unverified">Không xác nhận được ứng dụng nào ở phía trước, nên không làm gì thêm. Thử lại, hoặc mở ứng dụng đích trước.</string>
     <string name="task_condition_interrupted">Kiểm tra điều kiện đã bị gián đoạn</string>

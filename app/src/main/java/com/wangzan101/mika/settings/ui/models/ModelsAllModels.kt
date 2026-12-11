@@ -175,6 +175,14 @@ internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: P
                 running -> FooterNote(ModelSetupCopy.TESTING, Modifier.testTag("use-as-testing"))
                 pick is ListState.Failed -> FooterNote(pick.message, Modifier.testTag("use-as-failed"), color = c.bad)
             }
+            // 影响关系详情:这个模型被哪些功能引用、改动会影响什么(没接路由时不给这一行)
+            actions.openModelDetail?.let { open ->
+                ListRow(
+                    null, ModelsCopy.DETAIL_ENTRY,
+                    onClick = { open(p.id, model) },
+                    modifier = Modifier.testTag("use-as-model-detail"),
+                ) { RowChevron() }
+            }
             option?.let { o ->
                 val usedForVision = ModelRole.Vision in ui.rolesOf(p.id, model)
                 val sees = ModelOptions.seesImages(o.capabilities.vision, o.visionByUser, usedForVision)

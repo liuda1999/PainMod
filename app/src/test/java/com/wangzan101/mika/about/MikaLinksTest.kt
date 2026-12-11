@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.net.URI
 import java.net.URLDecoder
 
 class MikaLinksTest {
@@ -35,15 +34,25 @@ class MikaLinksTest {
         assertTrue(body.startsWith("- 机型：SAMSUNG SM-S9180\n"))
     }
 
+    /** 更新渠道已摘除:仓库地址暂空,等本项目仓库就绪再填回这里。 */
+    @Test
+    fun updateChannelIsBlankedOut() {
+        for (link in listOf(
+            MikaLinks.REPO, MikaLinks.REPO_LABEL, MikaLinks.README, MikaLinks.RELEASES,
+            MikaLinks.NEW_ISSUE, MikaLinks.X, MikaLinks.X_HANDLE, MikaLinks.LATEST_RELEASE_API,
+        )) {
+            assertEquals("", link)
+        }
+    }
+
     @Test
     fun issueUrlIsEncoded() {
         val url = MikaLinks.issueUrl(device)
-        assertTrue(url.startsWith("https://github.com/wangzan101/Mika/issues/new?title=&body="))
+        // 更新渠道暂空:NEW_ISSUE 前缀为空,这里只验证「标题与正文走 URL 编码」的行为
+        assertTrue(url.startsWith("${MikaLinks.NEW_ISSUE}?title=&body="))
         val query = url.substringAfter('?')
         assertFalse("no raw spaces or newlines", query.any { it == ' ' || it == '\n' || it == '+' })
         assertFalse("no raw non-ASCII", query.any { it.code > 127 })
-        // 能被当成合法 URI 解析,正文解码回原样
-        URI(url)
         val body = URLDecoder.decode(query.substringAfter("body="), "UTF-8")
         assertEquals(MikaLinks.issueBody(device), body)
     }

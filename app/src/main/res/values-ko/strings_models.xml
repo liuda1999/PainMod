@@ -89,6 +89,8 @@
         <item quantity="other">모델 %1$d개</item>
     </plurals>
     <string name="models_used_by">%1$s로 사용 중</string>
+    <string name="models_detail_entry">기능과 영향</string>
+    <string name="models_detail_set_here">이 용도로 사용</string>
 
     <string name="chatgpt_use_plan_title">ChatGPT 요금제 사용</string>
     <string name="chatgpt_use_plan_body">이 앱의 해당 AI 요청을 ChatGPT 요금제에 포함된 사용량이나 크레딧 잔액으로 처리해요. ChatGPT Plus와 Pro에서 쓸 수 있어요. PainMod 자체는 무료이며 PainMod가 청구하는 비용은 없어요.</string>

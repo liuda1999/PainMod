@@ -49,7 +49,8 @@ object MikaSpace {
 object MikaSize {
     val TopBar = 56.dp
     val IconButton = 40.dp
-    val RowMin = 52.dp
+    /** 列表行的最小高度:对齐 iOS 行的紧凑观感,留出触控余量。 */
+    val RowMin = 48.dp
     val Button = 52.dp
     val Composer = 52.dp
     val Icon = 22.dp

@@ -16,10 +16,6 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import android.content.ClipboardManager
-import com.wangzan101.mika.about.CheckStatus
-import com.wangzan101.mika.about.MikaLinks
-import com.wangzan101.mika.about.ReleaseInfo
-import com.wangzan101.mika.about.UpdateState
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.settings.AccessibilityState
 import com.wangzan101.mika.settings.Prerequisites
@@ -41,27 +37,21 @@ class AboutScreenTest {
 
     @get:Rule val compose = createComposeRule()
 
-    private val r020 = ReleaseInfo(
-        "0.2.0", "Mika 0.2.0", "### 新增\n- 附件面板", "2026-11-05",
-        "https://github.com/wangzan101/Mika/releases/tag/v0.2.0", "https://github.com/x/mika-0.2.0.apk",
-    )
-
     private class Calls {
         val urls = mutableListOf<String>()
-        var checks = 0
         var saves = 0
         var licenses = 0
     }
 
     private val sampleDiagnostics = "PainMod 诊断信息 / PainMod diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
 
-    private fun about(update: UpdateState = UpdateState()): Calls {
+    private fun about(): Calls {
         val calls = Calls()
         compose.setContent {
             MikaTheme {
                 AboutScreen(
-                    versionName = "0.1.0", build = "abc1234", beta = true, update = update, issueUrl = "issue://prefilled",
-                    onCheck = { calls.checks++ }, onOpenUrl = { calls.urls += it },
+                    versionName = "0.1.0", build = "abc1234", beta = true, issueUrl = "issue://prefilled",
+                    onOpenUrl = { calls.urls += it },
                     onSaveQr = { calls.saves++; true }, onOpenLicense = { calls.licenses++ }, onBack = {},
                     diagnostics = { sampleDiagnostics },
                 )
@@ -83,22 +73,13 @@ class AboutScreenTest {
         compose.onNodeWithText("版本 0.1.0").assertIsDisplayed()
         compose.onNodeWithText("Beta").assertIsDisplayed()
         compose.onNodeWithText("· 构建 abc1234").assertIsDisplayed()
-        for (t in listOf("检查更新", "更新记录", "联系作者", "关注作者", "反馈问题", "开源仓库", "使用说明与参与方式", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
+        // 更新渠道已摘除:检查更新/更新记录/仓库/社交等行不再出现
+        for (t in listOf("联系作者", "反馈问题", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
             scrollTo(t)
             compose.onNodeWithText(t).assertIsDisplayed()
         }
         // 许可证只在页脚,不再单独一行
         compose.onAllNodesWithText("开源许可").assertCountEquals(0)
-    }
-
-    @Test
-    fun externalRowsOpenLinks() {
-        val calls = about()
-        for (t in listOf("关注作者", "开源仓库", "使用说明与参与方式")) {
-            scrollTo(t)
-            compose.onNodeWithText(t).performClick()
-        }
-        assertEquals(listOf(MikaLinks.X, MikaLinks.REPO, MikaLinks.README), calls.urls)
     }
 
     @Test
@@ -155,51 +136,6 @@ class AboutScreenTest {
     }
 
     @Test
-    fun checkRowStartsCheckWhenNoUpdate() {
-        val calls = about(UpdateState(latest = r020.copy(version = "0.1.0")))
-        compose.onNodeWithText(AboutCopy.UP_TO_DATE).assertIsDisplayed()
-        compose.onNodeWithText("检查更新").performClick()
-        assertEquals(1, calls.checks)
-        compose.onAllNodesWithTag("update-dot", useUnmergedTree = true).assertCountEquals(0)
-    }
-
-    @Test
-    fun checkingShowsSpinner() {
-        about(UpdateState(status = CheckStatus.Checking))
-        compose.onNodeWithTag("update-spinner").assertExists()
-    }
-
-    @Test
-    fun offlineShowsReason() {
-        about(UpdateState(status = CheckStatus.Failed))
-        compose.onNodeWithText(AboutCopy.OFFLINE).assertIsDisplayed()
-    }
-
-    @Test
-    fun updateRowOpensUpdateSheet() {
-        val calls = about(UpdateState(latest = r020, update = r020, status = CheckStatus.Done))
-        compose.onNodeWithText("0.2.0 可更新").assertIsDisplayed()
-        compose.onNodeWithTag("update-dot", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("检查更新").performClick()
-        compose.awaitOne("发现新版本 0.2.0")
-        compose.onNodeWithText("当前 0.1.0 Beta · 2026-11-05 发布").assertExists()
-        compose.onNodeWithText("以后再说").assertExists()
-        compose.onNodeWithText("下载更新").assertExists()
-        compose.waitForIdle()
-        assertEquals(0, calls.checks)
-        assertTrue(calls.urls.isEmpty())
-    }
-
-    @Test
-    fun updateWithoutApkStillOpensReleasePage() {
-        val r = r020.copy(apkUrl = null)
-        val calls = about(UpdateState(latest = r, update = r))
-        compose.onNodeWithText("检查更新").performClick()
-        compose.awaitOne("从 GitHub 下载").performClick()
-        assertEquals(listOf(r.pageUrl), calls.urls)
-    }
-
-    @Test
     fun downloadedUpdateOffersInstallAndDelete() {
         var installs = 0
         var deletes = 0
@@ -246,17 +182,6 @@ class AboutScreenTest {
         }
         compose.onNodeWithText("重新下载").performClick()
         assertEquals(1, retries)
-    }
-
-    @Test
-    fun changelogSheetShowsLatestNotes() {
-        val calls = about(UpdateState(latest = r020))
-        compose.onNodeWithText("更新记录").performClick()
-        compose.awaitOne(AboutCopy.CHANGELOG_ALL)
-        compose.onNodeWithText("0.2.0 · 2026-11-05").assertExists()
-        compose.onNodeWithText(AboutCopy.CHANGELOG_ALL).performClick()
-        compose.waitForIdle()
-        assertEquals(listOf(MikaLinks.RELEASES), calls.urls)
     }
 
     /** 侧栏最底下一行:设置靠左;有新版时右边才出现「更新」带红点(红点在最右边),点它进「关于 PainMod」。 */

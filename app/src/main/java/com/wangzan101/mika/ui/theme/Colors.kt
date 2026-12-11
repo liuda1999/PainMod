@@ -94,12 +94,13 @@ class MikaColors(
 
     /**
      * 简约列表页(设置、AI 电话)的配色:浅灰页面上放纯白分组,分组不描边不投影。
-     * 深色下页面纯黑,分组深灰。
+     * 深色下页面纯黑,分组深灰。浅色底对齐 iOS grouped(#F2F2F7),分隔线是能看见的一档。
      */
     fun forPlainList(): MikaColors = MikaColors(
-        bg = if (isDark) Color(0xFF000000) else Color(0xFFF2F2F4),
+        bg = if (isDark) Color(0xFF000000) else Color(0xFFF2F2F7),
         surface = if (isDark) Color(0xFF1C1C1E) else Color(0xFFFFFFFF),
-        fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair,
+        fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft,
+        hair = if (isDark) Color(0x1FFFFFFF) else Color(0x1F000000),
         edge = Color.Transparent,
         accent = accent, accentSoft = accentSoft, onAccent = onAccent,
         ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft, bad = bad, badSoft = badSoft,

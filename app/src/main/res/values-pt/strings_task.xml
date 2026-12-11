@@ -38,9 +38,9 @@
     <string name="task_no_a11y">O serviço de acessibilidade do PainMod está desativado. Ative o PainMod em Acessibilidade nas configurações do sistema.</string>
     <string name="task_a11y_not_running">O serviço de acessibilidade do PainMod está ativado, mas o Android ainda não se conectou a ele. Desative o PainMod e ative-o novamente em Acessibilidade nas configurações do sistema. Se o Android impedir isso, permita primeiro as configurações restritas nas informações do PainMod.</string>
     <string name="task_error">Erro na tarefa: %1$s</string>
-    <string name="task_app_blocked">“%1$s” está desativado, então o PainMod não pode lê-lo nem operá-lo. Permita-o em Configurações › Acesso a apps e tente de novo.</string>
+    <string name="task_app_blocked">“%1$s” está desativado, então o PainMod não pode lê-lo nem operá-lo. Permita-o em Configurações › Ações › Acesso a apps e tente de novo.</string>
     <string name="task_app_this_app">Este app</string>
-    <string name="task_app_access_unavailable">Não foi possível ler as configurações de acesso a apps. Redefina-as em Configurações › Acesso a apps e tente de novo.</string>
+    <string name="task_app_access_unavailable">Não foi possível ler as configurações de acesso a apps. Redefina-as em Configurações › Ações › Acesso a apps e tente de novo.</string>
     <string name="task_app_protected">Esta tela precisa que você mesmo cuide dela; o PainMod não pode automatizá-la.</string>
     <string name="task_app_unverified">Não foi possível confirmar qual app está na frente, então nada mais foi feito. Tente de novo ou abra primeiro o app desejado.</string>
     <string name="task_condition_interrupted">Verificação da condição interrompida</string>

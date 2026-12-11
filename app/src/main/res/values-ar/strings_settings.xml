@@ -10,6 +10,8 @@
     <string name="language_system">اتباع لغة النظام</string>
     <string name="settings_language_appearance">اللغة والمظهر</string>
     <string name="settings_model">النموذج</string>
+    <string name="settings_actions">الإجراءات</string>
+    <string name="settings_skills">المهارات</string>
     <string name="settings_not_set">غير مُعدّ</string>
     <string name="settings_phone_ops">التحكم بالهاتف</string>
     <string name="settings_during_work">تشغيل المهام</string>

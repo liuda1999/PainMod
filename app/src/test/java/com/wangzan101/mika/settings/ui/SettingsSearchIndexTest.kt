@@ -98,9 +98,9 @@ class SettingsSearchIndexTest {
         assertEquals("lock_screen_credential", SettingsSearch.search(items, "锁屏").first().item.entry.id)
         assertTrue(SettingsSearch.search(items, "锁屏").any { it.item.entry.id == "lock_screen_tasks" })
         assertTrue(SettingsSearch.search(items, "Scheduled").isEmpty())
-        // 子页带着它在哪:沙盒在「高级 › 运行环境」下面
+        // 子页带着它在哪:沙盒在「技能 › 运行环境」下面
         val sandbox = items.single { it.entry.id == "sandbox" }
-        assertTrue(sandbox.path.startsWith(ResFileTexts.chinese.strings.getValue("settings_advanced")))
+        assertTrue(sandbox.path.startsWith(ResFileTexts.chinese.strings.getValue("settings_skills")))
     }
 
     private companion object {

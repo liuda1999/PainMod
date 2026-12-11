@@ -16,6 +16,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
@@ -74,6 +77,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.theme.MikaColors
@@ -87,10 +91,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** 分组小标题:13 / 500,辅助文字色。 */
+/**
+ * 分组小标题:iOS section header——与卡片里的文字对齐(左右再内缩 16),和上一张卡片的间距收紧,字距略开。
+ */
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.padding(top = 8.dp, bottom = 8.dp), style = MikaType.Label, color = MikaTheme.colors.ink3)
+    Text(
+        text,
+        modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 6.dp),
+        style = MikaType.Label.copy(letterSpacing = 0.4.sp),
+        color = MikaTheme.colors.ink3,
+    )
 }
 
 /** 分组下面的说明,和卡片里的文字对齐。 */
@@ -202,19 +213,15 @@ fun FoldRow(
             headerModifier
                 .fillMaxWidth()
                 .topHairline(first, if (icon != null) TextStartWithIcon else TextStartPlain, c.hair)
-                .clickable(
-                    enabled = enabled,
-                    role = Role.Button,
-                    onClick = {
-                        val willOpen = !expanded
-                        onToggle()
-                        if (willOpen) {
-                            scope.launch {
-                                requester.bringExpandedIntoView({ boxSize }, density, reduce, bottomBreathingSpace)
-                            }
+                .rowPress(enabled = enabled, role = Role.Button, color = c.fill) {
+                    val willOpen = !expanded
+                    onToggle()
+                    if (willOpen) {
+                        scope.launch {
+                            requester.bringExpandedIntoView({ boxSize }, density, reduce, bottomBreathingSpace)
                         }
-                    },
-                )
+                    }
+                }
                 .then(if (stateLabel != null) Modifier.semantics { stateDescription = stateLabel } else Modifier)
                 .heightIn(min = MikaSize.RowMin)
                 .padding(horizontal = 16.dp),
@@ -327,6 +334,28 @@ private val TextStartWithIcon = 60.dp
 private val TextStartPlain = 16.dp
 
 /**
+ * 行的按压态:整行浅灰高亮(iOS 式),比 ripple 柔和——ripple 盖满整行还压过分隔线。
+ * 高亮色用 [color](通常是 `c.fill`),松手淡出;系统关了动画时直接到位。
+ */
+private fun Modifier.rowPress(
+    color: Color,
+    enabled: Boolean = true,
+    role: Role? = null,
+    onClick: () -> Unit,
+): Modifier = composed {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val reduce = MikaTheme.reduceMotion
+    val bg by animateColorAsState(
+        if (pressed && enabled) color else Color.Transparent,
+        MikaMotion.switch(reduce),
+        label = "row-press",
+    )
+    this.clickable(enabled = enabled, role = role, interactionSource = source, indication = null, onClick = onClick)
+        .background(bg)
+}
+
+/**
  * 列表行:左边图标块可选,中间标题和说明,右边是 [trailing](值、胶囊、开关、箭头)。
  * [detail] 是说明下面再一行的小字(如「上次结果」),颜色由 [detailColor] 定。
  * [first] 为分组首行时不画上分隔线;[onClick] 为空时整行不可点。
@@ -357,7 +386,7 @@ fun ListRow(
     Row(
         modifier.fillMaxWidth()
             .topHairline(first, if (icon != null) TextStartWithIcon else TextStartPlain, c.hair)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.rowPress(color = c.fill, onClick = onClick) else Modifier)
             .heightIn(min = MikaSize.RowMin)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

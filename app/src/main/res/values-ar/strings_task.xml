@@ -41,9 +41,9 @@
     <string name="task_no_a11y">خدمة إمكانية الوصول في PainMod متوقفة. فعّل PainMod ضمن إمكانية الوصول في إعدادات النظام.</string>
     <string name="task_a11y_not_running">خدمة إمكانية الوصول في PainMod مفعّلة، لكن Android لم يتصل بها. أوقف PainMod ثم أعد تشغيله ضمن إمكانية الوصول في إعدادات النظام. إذا منع Android ذلك، فاسمح أولًا بالإعدادات المقيّدة في معلومات تطبيق PainMod.</string>
     <string name="task_error">خطأ في المهمة: %1$s</string>
-    <string name="task_app_blocked">«%1$s» معطّل، لذا لا يستطيع PainMod قراءته أو تشغيله. اسمح به من الإعدادات › الوصول إلى التطبيقات ثم حاول مجددًا.</string>
+    <string name="task_app_blocked">«%1$s» معطّل، لذا لا يستطيع PainMod قراءته أو تشغيله. اسمح به من الإعدادات › الإجراءات › الوصول إلى التطبيقات ثم حاول مجددًا.</string>
     <string name="task_app_this_app">هذا التطبيق</string>
-    <string name="task_app_access_unavailable">تعذّرت قراءة إعدادات الوصول إلى التطبيقات. أعد ضبطها من الإعدادات › الوصول إلى التطبيقات ثم حاول مجددًا.</string>
+    <string name="task_app_access_unavailable">تعذّرت قراءة إعدادات الوصول إلى التطبيقات. أعد ضبطها من الإعدادات › الإجراءات › الوصول إلى التطبيقات ثم حاول مجددًا.</string>
     <string name="task_app_protected">يتطلب هذا التطبيق أن تتولى الأمر بنفسك؛ لا يستطيع PainMod أتمتته.</string>
     <string name="task_app_unverified">تعذّر التحقق من التطبيق الظاهر، لذا لم يُتخذ أي إجراء آخر. حاول مجددًا أو افتح التطبيق المطلوب أولًا.</string>
     <string name="task_condition_interrupted">توقف فحص الشرط</string>

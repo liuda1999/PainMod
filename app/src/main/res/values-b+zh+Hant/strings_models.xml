@@ -95,6 +95,8 @@
         <item quantity="other">%1$d 個模型</item>
     </plurals>
     <string name="models_used_by">%1$s在用</string>
+    <string name="models_detail_entry">功能與影響</string>
+    <string name="models_detail_set_here">改為該模型</string>
 
     <!-- 用 ChatGPT 登入 -->
     <string name="chatgpt_use_plan_title">用你的 ChatGPT 方案</string>

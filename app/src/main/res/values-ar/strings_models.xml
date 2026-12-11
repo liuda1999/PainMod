@@ -114,6 +114,8 @@
         <item quantity="other">%1$d نموذج</item>
     </plurals>
     <string name="models_used_by">يُستخدم بصفته %1$s</string>
+    <string name="models_detail_entry">الوظائف والتأثير</string>
+    <string name="models_detail_set_here">استخدمه لهذا</string>
 
     <!-- 用 ChatGPT 登录 -->
     <string name="chatgpt_use_plan_title">استخدم خطة ChatGPT الخاصة بك</string>

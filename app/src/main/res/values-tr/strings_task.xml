@@ -37,9 +37,9 @@
     <string name="task_no_a11y">PainMod\'nın erişilebilirlik hizmeti kapalı. Sistem ayarlarında Erişilebilirlik altında PainMod\'yı açın.</string>
     <string name="task_a11y_not_running">PainMod\'nın erişilebilirlik hizmeti etkin, ancak Android onu bağlamadı. Sistem ayarlarında Erişilebilirlik altında PainMod\'yı kapatıp yeniden açın. Android engelliyorsa, önce PainMod\'nın uygulama bilgisinde kısıtlı ayarlara izin verin.</string>
     <string name="task_error">Görev hatası: %1$s</string>
-    <string name="task_app_blocked">\“%1$s\” devre dışı, bu yüzden PainMod onu okuyamıyor veya çalıştıramıyor. Ayarlar › Uygulama erişimi\'nde izin verin ve tekrar deneyin.</string>
+    <string name="task_app_blocked">\“%1$s\” devre dışı, bu yüzden PainMod onu okuyamıyor veya çalıştıramıyor. Ayarlar › Eylemler › Uygulama erişimi\'nde izin verin ve tekrar deneyin.</string>
     <string name="task_app_this_app">Bu uygulama</string>
-    <string name="task_app_access_unavailable">Uygulama erişim ayarları okunamıyor. Ayarlar › Uygulama erişimi\'nde sıfırlayın ve tekrar deneyin.</string>
+    <string name="task_app_access_unavailable">Uygulama erişim ayarları okunamıyor. Ayarlar › Eylemler › Uygulama erişimi\'nde sıfırlayın ve tekrar deneyin.</string>
     <string name="task_app_protected">Bu ekranı kendiniz halletmeniz gerekiyor; PainMod onu otomatikleştiremez.</string>
     <string name="task_app_unverified">Hangi uygulamanın önde olduğu doğrulanamadı, bu yüzden daha fazla işlem yapılmadı. Tekrar deneyin ya da önce hedef uygulamayı açın.</string>
     <string name="task_condition_interrupted">Koşul denetimi kesildi</string>

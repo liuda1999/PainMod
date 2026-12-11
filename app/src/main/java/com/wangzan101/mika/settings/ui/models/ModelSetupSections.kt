@@ -25,6 +25,7 @@ import com.wangzan101.mika.settings.RoleChoice
 import com.wangzan101.mika.settings.VoiceChoice
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
+import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
@@ -162,5 +163,48 @@ internal fun VoiceCatalogSection(onOpenVoiceCatalog: (() -> Unit)?) {
             ModelsCopy.VOICE_ICON, stringResource(R.string.models_voice_catalog),
             first = true, onClick = onOpenVoiceCatalog,
         ) { RowChevron() }
+    }
+}
+
+/**
+ * 「通话」组:AI 接打电话的模型编排与通话设置,按五类信息架构归入模型类。
+ * 四行各自跟着回调走,回调都没给时(上手流程)整组不出现。
+ */
+@Composable
+internal fun CallSection(
+    onCallMode: (() -> Unit)?,
+    onCallThink: (() -> Unit)?,
+    onRealtime: (() -> Unit)?,
+    onCallsSettings: (() -> Unit)?,
+) {
+    if (onCallMode == null && onCallThink == null && onRealtime == null && onCallsSettings == null) return
+    GroupLabel(stringResource(R.string.calls_title))
+    GroupCard(Modifier.testTag("models-call-group")) {
+        var first = true
+        fun take(): Boolean = first.also { first = false }
+        onCallMode?.let {
+            ListRow(
+                MikaIcons.Handset, stringResource(R.string.voice_hub_call_mode), stringResource(R.string.call_mode_lead),
+                first = take(), onClick = it, modifier = Modifier.testTag("models-call-mode"),
+            ) { RowChevron() }
+        }
+        onCallThink?.let {
+            ListRow(
+                MikaIcons.Spark, stringResource(R.string.call_mode_think), stringResource(R.string.call_think_lead),
+                first = take(), onClick = it, modifier = Modifier.testTag("models-call-think"),
+            ) { RowChevron() }
+        }
+        onRealtime?.let {
+            ListRow(
+                MikaIcons.Ripple, stringResource(R.string.voice_hub_realtime), stringResource(R.string.realtime_lead),
+                first = take(), onClick = it, modifier = Modifier.testTag("models-realtime"),
+            ) { RowChevron() }
+        }
+        onCallsSettings?.let {
+            ListRow(
+                MikaIcons.Phone, stringResource(R.string.calls_title), stringResource(R.string.calls_voice_phone_lead),
+                first = take(), onClick = it, modifier = Modifier.testTag("models-calls-settings"),
+            ) { RowChevron() }
+        }
     }
 }

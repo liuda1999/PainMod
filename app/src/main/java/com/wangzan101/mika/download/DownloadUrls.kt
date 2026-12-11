@@ -1,6 +1,5 @@
 package com.wangzan101.mika.download
 
-import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.about.UpdateMirror
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -15,7 +14,10 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  *   以及清单里单独写明、同样固定提交的 GitHub 原始文件(许可证原文)。镜像只镜像 GitHub 发布附件。
  */
 object DownloadUrls {
-    private val release = "${MikaLinks.RELEASES}/download/".toHttpUrl()
+    // 应用更新渠道已摘除(MikaLinks.RELEASES 暂空),发布附件白名单不再跟随它;
+    // 语音包仍走模型清单里原仓库的发布附件,基底固定在这里,后续换仓库时一并改。
+    private const val RELEASE_BASE = "https://github.com/wangzan101/Mika/releases"
+    private val release = "$RELEASE_BASE/download/".toHttpUrl()
     private val commit = "[0-9a-f]{40}"
     /** 上游主机和它的固定提交路径形式:`/<作者>/<仓库>/resolve/<提交>/…`、`/<作者>/<仓库>/<提交>/…`。 */
     private val upstream = mapOf(

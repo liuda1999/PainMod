@@ -11,6 +11,8 @@ internal sealed interface SettingsDestination {
     data class Page(val page: SettingsPage, val item: String? = null) : SettingsDestination
     data object Models : SettingsDestination
     data class ModelRoute(val route: SettingsModelRoute) : SettingsDestination
+    /** 通话设置(AI 接打电话),随模型类走 Activity 的 Route.Calls。 */
+    data object Calls : SettingsDestination
     data object Plans : SettingsDestination
     data object Files : SettingsDestination
     data object MiniApps : SettingsDestination
@@ -42,6 +44,8 @@ internal enum class SettingsRequirement {
     Memory,
     /** 接入了模型下的子页路由。 */
     ModelSubPages,
+    /** 接入了通话设置的路由(随模型类,Activity 的 Route.Calls)。 */
+    CallsSettings,
     /** Android 16+ 的实时任务通知。 */
     LiveTaskUpdates,
 }

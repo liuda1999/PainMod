@@ -104,6 +104,8 @@
         <item quantity="other">%1$d модели</item>
     </plurals>
     <string name="models_used_by">используется как: %1$s</string>
+    <string name="models_detail_entry">Функции и влияние</string>
+    <string name="models_detail_set_here">Использовать здесь</string>
 
     <!-- 用 ChatGPT 登录 -->
     <string name="chatgpt_use_plan_title">Использовать ваш тариф ChatGPT</string>

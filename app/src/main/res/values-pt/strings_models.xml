@@ -99,6 +99,8 @@
         <item quantity="other">%1$d modelos</item>
     </plurals>
     <string name="models_used_by">usado como %1$s</string>
+    <string name="models_detail_entry">Funções e impacto</string>
+    <string name="models_detail_set_here">Usar para isto</string>
 
     <string name="chatgpt_use_plan_title">Use o seu plano do ChatGPT</string>
     <string name="chatgpt_use_plan_body">Conclua as solicitações de IA elegíveis neste app com o uso incluído no seu plano do ChatGPT ou no saldo de créditos. Funciona com ChatGPT Plus e Pro. O PainMod em si é gratuito; o PainMod não cobra nada.</string>
