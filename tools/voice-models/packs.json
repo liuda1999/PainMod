@@ -163,6 +163,53 @@
         "attribution": "Whisper by OpenAI, https://github.com/openai/whisper (Copyright (c) 2022 OpenAI); ONNX export by k2-fsa/sherpa-onnx"
       },
       "note": "Optional pack: more accurate, slower; recommendedFor empty until Task 10 on-device latency decides es/pt/ru/vi. Same MIT LICENSE as whisper-base. Not under `upstream`. Whisper language codes: Hebrew=iw, Javanese=jw."
+    },
+    {
+      "id": "kws-zh-en-3m",
+      "version": 1,
+      "backend": "sherpa-onnx",
+      "family": "kws",
+      "displayName": "唤醒词模型（你好小M）",
+      "languages": ["zh", "en"],
+      "recommendedFor": [],
+      "upstream": "https://hf-mirror.com/mwalikokelvo/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/resolve/main/kevo-wake-model/",
+      "files": [
+        {
+          "name": "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+          "role": "encoder",
+          "size": 4599656,
+          "sha256": "408bbd740838c42d5bf6d1c5b80b3c88b616c7860b92d980328b5b068c76ae48"
+        },
+        {
+          "name": "decoder-epoch-13-avg-2-chunk-16-left-64.onnx",
+          "role": "decoder",
+          "size": 759829,
+          "sha256": "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21"
+        },
+        {
+          "name": "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+          "role": "joiner",
+          "size": 86629,
+          "sha256": "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1"
+        },
+        {
+          "name": "tokens.txt",
+          "role": "tokens",
+          "size": 1928,
+          "sha256": "2d3f32311f9b692b964da3c90e830258d3e78e013cb0c992dbfb15cd5a1a71b0"
+        },
+        {
+          "name": "LICENSE",
+          "role": "license",
+          "size": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ],
+      "license": {
+        "name": "Apache-2.0",
+        "file": "LICENSE",
+        "attribution": "Keyword-spotting zipformer (zh-en, 3M) by k2-fsa/sherpa-onnx; mirror upload by mwalikokelvo (HuggingFace)"
+      }
     }
   ]
 }

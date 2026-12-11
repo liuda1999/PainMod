@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -62,6 +63,10 @@ def asset_name(pack_id, file_name):
 
 
 def upstream_of(pack):
+    # A pack hosted somewhere the huggingface.co template can't express (mirror host,
+    # repo subpath) carries its base URL in "upstream"; the rest come from hfRepo@commit.
+    if "upstream" in pack:
+        return pack["upstream"]
     return f"https://huggingface.co/{pack['hfRepo']}/resolve/{pack['commit']}/"
 
 
@@ -82,7 +87,9 @@ def validate_packs(packs):
         if not isinstance(pack, dict):
             raise ValueError(f"pack {index}: not an object")
         where = f"pack {pack['id']!r}" if "id" in pack else f"pack {index}"
-        require(where, pack, PACK_KEYS)
+        # A pack with a custom "upstream" has no hfRepo/commit; the rest point at HuggingFace.
+        keys = [k for k in PACK_KEYS if k not in ("hfRepo", "commit")] if "upstream" in pack else PACK_KEYS
+        require(where, pack, keys)
         require(f"{where} license", pack["license"], LICENSE_KEYS)
         for position, entry in enumerate(pack["files"]):
             require(f"{where} file {position}", entry, FILE_KEYS)
@@ -160,6 +167,10 @@ def check_upstream(packs, opener=default_opener, log=lambda line: None):
     Files with an explicit url (license texts from the original GitHub repo) are not on HF.
     """
     for pack in packs:
+        if "hfRepo" not in pack:
+            # Custom upstream: there is no HuggingFace tree listing to compare against.
+            log(f"skip    {pack['id']} (custom upstream, pins are checked after download)")
+            continue
         url = f"https://huggingface.co/api/models/{pack['hfRepo']}/tree/{pack['commit']}"
         with opener(url) as response:
             tree = {item["path"]: item for item in json.loads(response.read()) if item.get("type") == "file"}
@@ -276,7 +287,8 @@ def asset_upload_args(tag, paths, clobber=False):
     argv = ["gh", "release", "upload", tag, "--repo", GITHUB_REPO]
     if clobber:
         argv.append("--clobber")
-    return argv + [str(p) for p in paths]
+    # Forward slashes on every host: gh accepts them on Windows too, and the tests pin the spelling.
+    return argv + [p.as_posix() for p in paths]
 
 
 def release_state(tag, run):
@@ -313,7 +325,12 @@ def upload(packs, cache, tag, run=subprocess.run, clobber=False, log=lambda line
         for pack in packs:
             for entry in pack["files"]:
                 link = Path(staging) / asset_name(pack["id"], entry["name"])
-                os.symlink(cached_path(cache, pack, entry).resolve(), link)
+                source = cached_path(cache, pack, entry).resolve()
+                try:
+                    os.symlink(source, link)
+                except OSError:
+                    # Windows without the symlink privilege: gh uploads file content either way.
+                    shutil.copyfile(source, link)
                 staged.append(link)
         log(f"upload  {len(staged)} files to {tag}")
         done = run(asset_upload_args(tag, staged, clobber))
