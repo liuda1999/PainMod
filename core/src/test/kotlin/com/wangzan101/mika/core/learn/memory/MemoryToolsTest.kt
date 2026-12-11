@@ -119,19 +119,14 @@ class MemoryToolsTest {
         assertTrue("寄到我家张江路100号,以后都寄这里" in u.all)
     }
 
-    @Test fun takeoverNoteAccepted() = runTest {
+    @Test fun takeoverEndsFailedWithoutSaving() = runTest {
+        // 痛苦模组:hand_to_user 不再等人,当场诚实失败;交回附言的路径已切断,这句话不经记忆
         val store = memStore()
-        val model = FakeModel(
-            toolReply(memCall("hand_to_user", buildJsonObject { put("reason", "login"); put("message", "请登录") })),
-            toolReply(memCall("memory_save", saveArgs("preference", "用户的外卖账号用手机号登录", "外卖账号用手机号登录"))),
-            finishReply,
-        )
+        val model = FakeModel(toolReply(memCall("hand_to_user", buildJsonObject { put("reason", "login"); put("message", "请登录") })))
         val loop = AgentLoop(model, toolDispatcher(FakeScreen(), memory = store, utterances = UserUtterances()), "B", memory = store)
-        val run = async { loop.run("登录一下") }
-        runCurrent()
-        loop.resumeAfterTakeover(HandBack(HandBackOutcome.complete, note = "外卖账号用手机号登录就行"))
-        run.await()
-        assertEquals(1, store.items.value.size)
+        val r = loop.run("登录一下")
+        assertTrue("$r", r is com.wangzan101.mika.core.agent.TaskState.Failed)
+        assertTrue(store.items.value.isEmpty())
     }
 
     @Test fun sensitiveRejected() {

@@ -24,8 +24,12 @@ class RemoteCliContractTest {
         server.start()
         try {
             fun cli(vararg args: String, exit: Int = 0): JsonObject {
+                // JDK 在 Windows 上拼命令行时不转义参数里的引号,MSVC 规则解析会把它们剥掉;
+                // 预先把引号写成 \" 才能原样到达 Python 的 argv。别的平台不需要这层。
+                val safe = if (System.getProperty("os.name").lowercase().contains("windows"))
+                    args.map { it.replace("\"", "\\\"") } else args.toList()
                 val process = ProcessBuilder(listOf(System.getProperty("mika.python", "python3"), script,
-                    "--url", "http://127.0.0.1:${server.port}", "--token-file", token.absolutePath, "--json") + args)
+                    "--url", "http://127.0.0.1:${server.port}", "--token-file", token.absolutePath, "--json") + safe)
                     // stderr 是给人看的进度,stdout 只有 JSON:分开读,口令两边都不许出现
                     .directory(directory).redirectError(errors).start()
                 if (!process.waitFor(10, TimeUnit.SECONDS)) {

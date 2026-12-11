@@ -40,11 +40,18 @@ class WechatImagesTest {
     private fun server(block: suspend (MockWebServer, WechatApi) -> Unit) = runBlocking {
         MockWebServer().use { server ->
             server.start(InetAddress.getByName("127.0.0.1"), 0)
-            block(server, WechatApi(OkHttpClient(), "0.1.38", cdnBaseUrl = server.url("/c2c").toString()))
+            block(server, WechatApi(OkHttpClient(), "0.1.38", cdnBaseUrl = server.loopbackUrl("/c2c")))
         }
     }
 
-    private fun account(server: MockWebServer) = WechatAccount("bot-secret", server.url("/").toString(), "bot", "owner")
+    /**
+     * 用环回字面量构造这个服务的地址:有的环境(如 Docker Desktop)把 127.0.0.1 反解成机器名,
+     * server.url() 带出的主机就落在本机信任检查之外;测试与被测代码都按字面量对齐。
+     */
+    private fun MockWebServer.loopbackUrl(path: String) =
+        url(path).newBuilder().host("127.0.0.1").build().toString()
+
+    private fun account(server: MockWebServer) = WechatAccount("bot-secret", server.loopbackUrl("/"), "bot", "owner")
     private fun response(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun image(key: String? = null, fullUrl: String? = null, hex: String? = null) =
         WechatImage(WechatCdnMedia("download+/=&", key, fullUrl = fullUrl), aesKey = hex)
@@ -113,7 +120,7 @@ class WechatImagesTest {
 
     @Test fun fullUrlWinsAndPlainImagesAreAcceptedBySignature() = server { server, api ->
         server.enqueue(MockResponse().setHeader("Content-Type", "application/octet-stream").setBody(Buffer().write(png)))
-        val downloaded = api.downloadImage(image(fullUrl = server.url("/actual-image?reference=1").toString()))
+        val downloaded = api.downloadImage(image(fullUrl = server.loopbackUrl("/actual-image?reference=1")))
         assertArrayEquals(png, downloaded.bytes)
         assertEquals("/actual-image?reference=1", server.takeRequest(1, TimeUnit.SECONDS)!!.path)
     }
@@ -167,7 +174,7 @@ class WechatImagesTest {
     }
 
     @Test fun uploadUsesTrustedFullUrlAndRequiresDownloadHeader() = server { server, api ->
-        val url = server.url("/direct-upload").toString()
+        val url = server.loopbackUrl("/direct-upload")
         server.enqueue(response("""{"upload_full_url":"$url","upload_param":"ignored"}"""))
         server.enqueue(MockResponse())
         assertEquals("WeChat image upload returned no download reference", expectIo { api.uploadImage(account(server), "owner", png) }.message)
@@ -190,9 +197,9 @@ class WechatImagesTest {
     @Test fun neverFollowsCdnOrAuthenticatedUploadRedirects() = server { server, api ->
         MockWebServer().use { destination ->
             destination.start(InetAddress.getByName("127.0.0.1"), 0)
-            server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", destination.url("/stolen")))
+            server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", destination.loopbackUrl("/stolen")))
             assertEquals(302, (expectIo { api.downloadImage(image()) } as WechatHttpException).httpCode)
-            server.enqueue(MockResponse().setResponseCode(307).setHeader("Location", destination.url("/stolen")))
+            server.enqueue(MockResponse().setResponseCode(307).setHeader("Location", destination.loopbackUrl("/stolen")))
             assertEquals(307, (expectIo { api.uploadImage(account(server), "owner", png) } as WechatHttpException).httpCode)
             assertEquals(0, destination.requestCount)
         }
@@ -226,7 +233,7 @@ class WechatImagesTest {
         MockWebServer().use { server ->
             server.start(InetAddress.getByName("127.0.0.1"), 0)
             val http = OkHttpClient()
-            val api = WechatApi(http, "0.1.38", cdnBaseUrl = server.url("/c2c").toString())
+            val api = WechatApi(http, "0.1.38", cdnBaseUrl = server.loopbackUrl("/c2c"))
             server.enqueue(MockResponse().setBody(Buffer().write(png)).throttleBody(1, 1, TimeUnit.SECONDS))
             val work = async(Dispatchers.Default) { api.downloadImage(image()) }
             assertNotNull(server.takeRequest(2, TimeUnit.SECONDS))
@@ -242,7 +249,7 @@ class WechatImagesTest {
         MockWebServer().use { server ->
             server.start(InetAddress.getByName("127.0.0.1"), 0)
             val http = OkHttpClient()
-            val api = WechatApi(http, "0.1.38", cdnBaseUrl = server.url("/c2c").toString())
+            val api = WechatApi(http, "0.1.38", cdnBaseUrl = server.loopbackUrl("/c2c"))
             server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
             val work = async(Dispatchers.Default) { api.uploadImage(account(server), "owner", png) }
             assertNotNull(server.takeRequest(2, TimeUnit.SECONDS))
@@ -259,7 +266,7 @@ class WechatImagesTest {
         MockWebServer().use { server ->
             server.start(InetAddress.getByName("127.0.0.1"), 0)
             val http = OkHttpClient()
-            val api = WechatApi(http, "0.1.38", cdnBaseUrl = server.url("/c2c").toString())
+            val api = WechatApi(http, "0.1.38", cdnBaseUrl = server.loopbackUrl("/c2c"))
             server.enqueue(response("""{"upload_param":"reserved"}"""))
             server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
             val work = async(Dispatchers.Default) { api.uploadImage(account(server), "owner", png) }

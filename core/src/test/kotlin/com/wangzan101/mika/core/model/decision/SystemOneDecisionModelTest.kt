@@ -48,8 +48,15 @@ class SystemOneDecisionModelTest {
 
     private fun model(path: String = "/v1/systemone", model: String = "jev-1.14.0", http: OkHttpClient = OkHttpClient()): SystemOneDecisionModel {
         clients += http
-        return SystemOneDecisionModel(server.url(path).toString(), key, model, http)
+        return SystemOneDecisionModel(server.loopbackUrl(path), key, model, http)
     }
+
+    /**
+     * 用环回字面量构造本服务的地址:有的环境(如 Docker Desktop)把 127.0.0.1 反解成机器名,
+     * server.url() 带出的主机就不被当作本机(http 明文的信任检查会拒掉);测试与被测代码都按字面量对齐。
+     */
+    private fun MockWebServer.loopbackUrl(path: String) =
+        url(path).newBuilder().host("127.0.0.1").build().toString()
 
     private fun response(extra: String = "", applicability: String = "") = """{
         "model":"jev-1.14.0",
@@ -164,7 +171,7 @@ class SystemOneDecisionModelTest {
     }
 
     @Test fun doesNotFollowRedirectsWithCredentials() = runBlocking {
-        server.enqueue(MockResponse().setResponseCode(307).addHeader("Location", server.url("/unexpected")))
+        server.enqueue(MockResponse().setResponseCode(307).addHeader("Location", server.loopbackUrl("/unexpected")))
         val error = failure { model().choose(state, "Choose", options, null) }
         assertEquals(307, (error as DecisionError.Http).status)
         assertEquals(1, server.requestCount)
@@ -224,7 +231,7 @@ class SystemOneDecisionModelTest {
     @Test fun usageCallbackReceivesReportedTokensAndCannotBreakTheDecision() = runBlocking {
         val received = mutableListOf<Pair<Usage?, Int>>()
         val http = OkHttpClient().also(clients::add)
-        val decision = SystemOneDecisionModel(server.url("/v1/systemone").toString(), key, "jev-1.14.0", http) { usage, attempts ->
+        val decision = SystemOneDecisionModel(server.loopbackUrl("/v1/systemone"), key, "jev-1.14.0", http) { usage, attempts ->
             received += usage to attempts
             throw IllegalStateException("Usage store unavailable")
         }
@@ -236,7 +243,7 @@ class SystemOneDecisionModelTest {
     @Test fun invalidConfigurationDoesNotEchoKeysOrSendARequest() = runBlocking {
         val invalid = listOf(key + "\nX-Header: private-request-body", "")
         invalid.forEach { value ->
-            val error = failure { SystemOneDecisionModel(server.url("/").toString(), value, "jev-1.14.0") }
+            val error = failure { SystemOneDecisionModel(server.loopbackUrl("/"), value, "jev-1.14.0") }
             assertTrue(error is DecisionError.InvalidRequest)
             noSecrets(error)
             assertNull(error.cause)

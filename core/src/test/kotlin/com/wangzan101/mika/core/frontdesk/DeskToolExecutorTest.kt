@@ -192,7 +192,7 @@ class DeskToolExecutorTest {
     @Test
     fun toolSetsCarryOnlyHandoffTools() {
         fun names(set: DeskToolSet) = DeskTools.specs(set).map { LlmBrain.toolSpec(it).name }.toSet()
-        assertEquals(setOf("dispatch_task", "add_to_task", "answer_task", "cancel_task", "read_task_result"), names(DeskToolSet.User))
+        assertEquals(setOf("dispatch_task", "add_to_task", "answer_task", "cancel_task", "read_task_result", "sleep_mode", "unlock_assist"), names(DeskToolSet.User))
         assertEquals(setOf("ask_owner"), names(DeskToolSet.Phone))
         val dispatchSpec = LlmBrain.toolSpec(DeskTools.specs(DeskToolSet.User).first { LlmBrain.toolSpec(it).name == DeskTools.DISPATCH })
         assertFalse(dispatchSpec.description.startsWith("\""))

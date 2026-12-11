@@ -87,7 +87,7 @@ private val FIXED_RETRY = RetryPolicy(jitter = { 1.0 })
 class AgentLoopTest {
     /** 只有手机、展开了手机一组之后的系统提示词:几组的入口、交给用户的规矩、手机一段(去掉没提供的工具那几行)。 */
     private fun phoneOpenedPrompt(base: String) = listOf(
-        base, com.wangzan101.mika.core.capability.PromptEnv(setOf("phone_launch_app", "phone_set_alarm", "phone_system_command"), false).gate(SystemPrompt.read("groups")), SystemPrompt.read("handover"),
+        base, com.wangzan101.mika.core.capability.PromptEnv(setOf("phone_launch_app", "phone_set_alarm", "phone_system_command", "phone_set_volume", "phone_set_torch"), false).gate(SystemPrompt.read("groups")), SystemPrompt.read("handover"),
         SystemPrompt.read("phone").lines().filterNot { "<!-- needs: phone_open_link -->" in it || "<!-- needs: phone_find_visually -->" in it || "<!-- needs: phone_sms_login -->" in it }.joinToString("\n"),
     ).joinToString("\n\n")
 
@@ -584,13 +584,12 @@ class AgentLoopTest {
         assertEquals(TaskState.Failed("没有库存", FailKind.GaveUp), r)
     }
 
-    @Test fun cancelEndsWithCancelled() = runTest {
-        val l = loop(FakeModel(tools(call("hand_to_user", """{"reason":"other","message":"m"}"""))))
-        val run = async { l.run("t") }
-        advanceUntilIdle()
-        l.cancel()
-        assertEquals(TaskState.Cancelled, run.await())
-        assertEquals(TaskState.Cancelled, l.state.value)
+    @Test fun takeoverEndsFailedWithoutWaiting() = runTest {
+        // 痛苦模组:hand_to_user/接管不再等人动手,当场诚实失败(Failed),没有可取消的等待窗口
+        val r = loop(FakeModel(tools(call("hand_to_user", """{"reason":"other","message":"m"}""")))).run("t")
+        r as TaskState.Failed
+        assertTrue(r.reason, "needs hands on the screen (other)" in r.reason)
+        assertEquals(FailKind.GaveUp, r.kind)
     }
 
     @Test fun cancelDuringModelCall() = runTest {

@@ -235,10 +235,11 @@ class AgentLoopGateTest {
         com.wangzan101.mika.core.testing.assertAnswered(DONE, l.run("t"))
         val r = m.result(2)
         assertEquals("payment_requires_takeover", r.s("error"))
-        assertTrue(r.s("message"), "hand_to_user" in r.s("message"))
+        // 痛苦模组:付款绝不交给人动手
+        assertTrue(r.s("message"), "never handed over" in r.s("message"))
     }
 
-    @Test fun payTapBlockedPointsToTakeoverOnly() = runTest {
+    @Test fun payTapBlockedPointsToConfirmationOnly() = runTest {
         val s = ChatScreen().apply { button = "立即支付" }
         val m = FakeModel(OBSERVE, tapSend(), FINISH)
         loop(m, s).run("t")
@@ -246,10 +247,10 @@ class AgentLoopGateTest {
         val r = m.result(2)
         assertEquals("confirmation_required", r.s("error")); assertEquals("pay", r.s("action"))
         val msg = r.s("message")
-        // 付款单说一条路:不叫先申请确认再说付款不用它
-        assertTrue(msg, "First call request_confirmation" !in msg)
-        assertTrue(msg, "hand_to_user" in msg && "reason=payment" in msg)
-        assertTrue(msg, "item" in msg && "amount" in msg && "address" in msg)
+        // 付款单说一条路:绝不交给人,先申请确认、同意后再做
+        assertTrue(msg, "never handed over" in msg)
+        assertTrue(msg, "First call request_confirmation" in msg)
+        assertTrue(msg, "where, what is bought and how much" in msg)
     }
 
     @Test fun cancelWhileWaitingConfirmation() = runTest {

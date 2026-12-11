@@ -50,11 +50,13 @@ class SystemPromptTest {
         assertTrue(p.contains("may describe methods, tools, scripts or channels") && p.contains("Use only the tools you have"))
     }
 
-    // 结局的约定只说一次:不带调用的回复就是最终回答;做不成、要问、要用户亲手做各有工具;不再写依据行
+    // 结局的约定只说一次:不带调用的回复就是最终回答;做不成、要问各有工具;交给人动手的出口被切断
     @Test fun endingContractStatedOnce() {
         val p = flat()
         assertTrue("a reply without any tool call is your final answer and ends the task" in p)
-        assertTrue("call end_not_done" in p && "call ask_user" in p && "calling hand_to_user" in p)
+        assertTrue("call end_not_done" in p && "call ask_user" in p)
+        // 痛苦模组:hand_to_user 只以「不许调用」出现,不再有等人接手的路径
+        assertTrue("Never call hand_to_user" in p)
         assertTrue("Do not write a separate evidence or sources line" in p)
         assertFalse("依据" in p)
         assertFalse(Regex("\\bfinish\\b").containsMatchIn(SystemPrompt.identity()))
@@ -65,12 +67,15 @@ class SystemPromptTest {
         val general = listOf("system/identity.md", "system/principles.md", "capabilities/general.md")
             .joinToString("\n") { com.wangzan101.mika.core.prompt.Prompts.read(it) }
         val screenWords = Regex("(?i)\\bscreens?\\b|on-screen|屏幕|读屏")
-        assertEquals(emptyList<String>(), screenWords.findAll(general).map { it.value }.toList())
+        // 身份与准则里没有「屏幕」;general 里唯一一处是痛苦模组的交付规则——本来就没有屏幕可交付
+        assertEquals(emptyList<String>(), screenWords.findAll(general.substringBefore("Delivery rule")).map { it.value }.toList())
+        assertTrue("there is no screen" in general)
     }
 
-    @Test fun userFinishedItselfMeansVerifyOnly() {
+    @Test fun finishedButUnverifiableIsNotSuccess() {
         val p = flat()
-        assertTrue("finished the task themselves" in p && "not operate the app further" in p)
+        // 办完但核实不了不算成功:现读现核,核实不了就 end_not_done
+        assertTrue("A finished step that cannot be verified is not a success" in p && "read the app's current state and verify the result" in p)
     }
 
     @Test fun presetSearchWordIsNotTheQuery() {
@@ -130,16 +135,13 @@ class SystemPromptTest {
         assertFalse("request_confirmation" in p)
     }
 
-    @Test fun handBackRulesSpelledOut() {
+    @Test fun handOverIsSeveredAndBlockedStepsEndNotDone() {
         val p = flat()
-        assertTrue("Handing control back does not mean the step succeeded" in p && "open the page the user has to deal with" in p)
+        // 接管路径整体切断:没有可等的交回,真需要手的步骤如实 end_not_done
+        assertTrue("nothing is ever handed over" in p)
+        assertTrue("end_not_done with subtype blocked" in p)
         val t = tool("hand_to_user")
-        // 先核实、核实不了问三选一、零操作也核实、不按时长、跳过/超时不是交回、付款分项、先开页面
-        assertTrue("read the screen first and check the result" in t)
-        assertTrue("ask_user" in t && "\"Done\" / \"Not done, let me take over again\" / \"Stop\"" in t)
-        assertTrue("Check even when inputCount is 0" in t && "Never go by durationMs" in t)
-        assertTrue("Outcome skipped or timeout means nothing was handed back" in t)
-        assertTrue("Say in message exactly what they need to do" in t)
+        assertTrue("Never call this tool" in t && "call end_not_done instead with subtype blocked" in t)
     }
 
     @Test fun recallEarlierScreensInsteadOfNavigatingBack() {
@@ -149,7 +151,9 @@ class SystemPromptTest {
 
     @Test fun barriersReportedAndClassified() {
         val p = rules()
-        assertTrue("use available signed-in or autofill options first" in p && "call handle_obstacle and hand over that step" in p)
+        assertTrue("use available signed-in or autofill options first" in p)
+        // 登录墙过不去:换路线,都不行就如实失败——绝不交给人动手
+        assertTrue("never hands a step over to the user" in p)
         // 登录墙的四种表现
         assertTrue("will not\n  close" in p && "redirect to a sign-in page" in p && "while signed\n  out" in p && "covered by a sign-in prompt" in p)
         assertTrue("do not call a risk-control page" in p && "arbitrary popup a CAPTCHA" in p)

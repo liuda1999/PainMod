@@ -197,7 +197,7 @@ class ToolDispatcherDiffTest {
         d.execute(call("phone_observe"))
         p.protectedPage = true
         val a = d.execute(call("phone_back")).content["screen"]!!.jsonObject
-        assertEquals("true", a.s("protected")); assertTrue("hand_to_user" in a.s("hint"))
+        assertEquals("true", a.s("protected")); assertTrue("nothing is handed over" in a.s("hint"))
         assertNull(a["elements"]); assertNull(a["added"])
         p.protectedPage = false
         // 之后从全量重新开始

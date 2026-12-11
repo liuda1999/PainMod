@@ -521,11 +521,11 @@ class ToolDispatcherTest {
 
     @Test fun obstacleHintsPerKind() = runTest {
         val expect = mapOf(
-            "popup" to listOf("own close control", "Do not call hand_to_user"),
-            "login" to listOf("hand_to_user with reason login"),
-            "captcha" to listOf("hand_to_user with reason captcha"),
-            "access_blocked" to listOf("Do not retry", "hand_to_user with reason access_blocked", "subtype blocked"),
-            "payment" to listOf("complete it directly"),
+            "popup" to listOf("own close control", "close it yourself"),
+            "login" to listOf("never touches the screen", "end_not_done with subtype blocked"),
+            "captcha" to listOf("Do not try to solve", "end_not_done with subtype blocked"),
+            "access_blocked" to listOf("Do not retry", "end_not_done with subtype blocked"),
+            "payment" to listOf("complete it directly", "never handed over"),
         )
         for ((k, words) in expect) {
             val r = barrier(k)
@@ -548,10 +548,10 @@ class ToolDispatcherTest {
     }
 
     @Test fun loginAndCaptchaHintsUnchangedInMeaning() = runTest {
-        // M1 的两种:都是叫 hand_to_user(带同名 reason)、交回后重新读屏;带 reason 参数不影响结果
+        // 痛苦模组:登录与验证码都不交给人动手,统一按 blocked 如实收尾;带 reason 参数不影响结果
         for (k in listOf("login", "captcha")) {
             val h = barrier(k, reason = "页面要求登录后查看").s("hint")
-            assertTrue(h, "hand_to_user with reason $k" in h && "observe again" in h)
+            assertTrue(h, "end_not_done with subtype blocked" in h)
         }
         assertTrue("Do not try to solve" in barrier("captcha").s("hint"))
     }

@@ -97,7 +97,8 @@ class ToolDispatcherAccuracyTest {
         val s = FakeScreen().apply { result = ActionResult.Failed("app_in_use_by_user") }
         val r = toolDispatcher(s).execute(call("phone_launch_app", """{"package":"com.x"}"""))
         assertEquals("app_in_use_by_user", r.content.s("error"))
-        assertTrue("hand_to_user" in r.content.s("message"))
+        // 痛苦模组:不交给人,等用户用完或如实收尾
+        assertTrue("in use on the user's screen" in r.content.s("message"))
     }
 
     private class TypingScreen(val v: Verification?) : ScreenPort by FakeScreen() {
@@ -138,7 +139,7 @@ class ToolDispatcherAccuracyTest {
         assertTrue(moving.content.b("screenChangedDuringRead")); assertTrue("note" in moving.content)
 
         val prot = toolDispatcher(FlagScreen(false, true), visionEnabled = true).execute(call("phone_observe"))
-        assertTrue(prot.content.b("protected")); assertTrue("hand_to_user" in prot.content.s("hint"))
+        assertTrue(prot.content.b("protected")); assertTrue("nothing is handed over" in prot.content.s("hint"))
         assertNull(prot.image) // 黑屏图不给模型
     }
 
@@ -155,7 +156,8 @@ class ToolDispatcherAccuracyTest {
         val r = toolDispatcher(s).execute(call("phone_diagnose"))
         assertEquals("protected", r.content.s("state")); assertTrue(r.content.b("needsHuman"))
         assertEquals("other", r.content.s("takeoverReason")); assertFalse(r.content.b("usable"))
-        assertTrue("hand_to_user" in r.content.s("hint"))
+        // 痛苦模组:受保护页面不交给人,用可读元素或如实收尾
+        assertTrue("nothing is handed over" in r.content.s("hint"))
         assertEquals("com.bank", r.content.s("currentApp"))
 
         val normal = object : ScreenPort by FakeScreen() {

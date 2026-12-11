@@ -219,17 +219,12 @@ class AgentLoopVerifyTest {
         assertEquals(listOf("89"), (r as TaskState.Succeeded).unconfirmed)
     }
 
-    @Test fun paymentHandedOverIsVerifiedEvenWhenGrounded() = runTest {
-        val main = FakeModel(tools(call("hand_to_user", """{"reason":"payment","message":"请付款"}""")), observe(), text(GROUNDED))
-        val checker = FakeModel(text(CANNOT))
-        val l = loop(main, checker)
-        val run = async { l.run("t") }
-        advanceUntilIdle()
-        l.resumeAfterTakeover(AgentLoop.USER_FINISHED_NOTE)
-        assertEquals(TaskState.Succeeded(GROUNDED, verified = false, note = "结果页看不到", sources = (run.await() as TaskState.Succeeded).sources), run.await())
-        assertEquals(1, checker.requests.size)
-        // 核查请求里写明这是做过不可逆事的任务
-        assertTrue(checker.requests.single().toString(), "irreversible" in checker.requests.single().toString())
+    @Test fun paymentHandedOverEndsFailedWithoutWaiting() = runTest {
+        // 痛苦模组:付款接管不再等人,当场诚实失败;「交回不等于办成」的核查契约由 LoopScenarioTest.m_irreversible_verified 覆盖
+        val main = FakeModel(tools(call("hand_to_user", """{"reason":"payment","message":"请付款"}""")))
+        val r = loop(main, FakeModel(text(CANNOT))).run("t")
+        r as TaskState.Failed
+        assertTrue(r.reason, "needs hands on the screen (payment)" in r.reason)
     }
 
     // ---- 来源 ----

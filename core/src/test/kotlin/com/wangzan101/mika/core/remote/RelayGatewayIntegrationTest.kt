@@ -85,8 +85,11 @@ class RelayGatewayIntegrationTest {
             val script = File("../companions/mika/scripts/mika_cli.py").canonicalPath
             fun cli(vararg args: String): JsonObject {
                 lateinit var err: File
+                // JDK 在 Windows 上不转义参数里的引号(MSVC 解析会剥掉):先写成 \" 才能原样到 Python。见 RemoteCliContractTest。
+                val safe = if (System.getProperty("os.name").lowercase().contains("windows"))
+                    args.map { it.replace("\"", "\\\"") } else args.toList()
                 val cli = ProcessBuilder(listOf(System.getProperty("mika.python", "python3"), script,
-                    "--url", base, "--token-file", tokenFile.absolutePath, "--json") + args)
+                    "--url", base, "--token-file", tokenFile.absolutePath, "--json") + safe)
                     .directory(tmp.root).redirectError(File.createTempFile("cli", ".err", tmp.root).also { err = it }).start()
                 if (!cli.waitFor(10, TimeUnit.SECONDS)) { cli.destroyForcibly(); fail("Remote CLI timed out") }
                 // Progress goes to stderr; stdout carries only the JSON result.

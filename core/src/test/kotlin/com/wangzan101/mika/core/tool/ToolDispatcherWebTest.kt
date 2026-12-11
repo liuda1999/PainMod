@@ -669,7 +669,7 @@ class ToolDispatcherWebTest {
         t.go()
         val r = t.execute(call("web_capture", """{"id":"1"}""")).content
         assertEquals("您的访问行为异常", r.s("riskControl"))
-        assertTrue(r.s("hint"), r.s("hint").contains("access_blocked"))
+        assertTrue(r.s("hint"), "end_not_done with subtype blocked" in r.s("hint"))
         web.captured = listOf(resp("2", body = """{"code":0,"message":"Success"}"""))
         assertFalse("riskControl" in t.execute(call("web_capture", """{"id":"2"}""")).content)
     }

@@ -77,8 +77,15 @@ class GoogleDecisionModelTest {
         onUsage: (Usage?, Int) -> Unit = { _, _ -> },
     ): GoogleDecisionModel {
         clients += http
-        return GoogleDecisionModel(server.url(path).toString(), key, model, http, onUsage)
+        return GoogleDecisionModel(server.loopbackUrl(path), key, model, http, onUsage)
     }
+
+    /**
+     * 用环回字面量构造本服务的地址:有的环境(如 Docker Desktop)把 127.0.0.1 反解成机器名,
+     * server.url() 带出的主机就不被当作本机(http 明文的信任检查会拒掉);测试与被测代码都按字面量对齐。
+     */
+    private fun MockWebServer.loopbackUrl(path: String) =
+        url(path).newBuilder().host("127.0.0.1").build().toString()
 
     private fun choiceResponse(extra: String = "", applicability: String = "") = """{
         "model":"gemini-decision-1",
@@ -288,11 +295,11 @@ class GoogleDecisionModelTest {
             noSecrets(error)
         }
         for (badKey in listOf("", "   ", "$key\nX-Injected: private-request-body", "bad key")) {
-            val error = failure { GoogleDecisionModel(server.url("/v1beta/decisions").toString(), badKey) }
+            val error = failure { GoogleDecisionModel(server.loopbackUrl("/v1beta/decisions"), badKey) }
             assertTrue(error is DecisionError.InvalidRequest)
             noSecrets(error)
         }
-        val blankModelError = failure { GoogleDecisionModel(server.url("/v1beta/decisions").toString(), key, " ") }
+        val blankModelError = failure { GoogleDecisionModel(server.loopbackUrl("/v1beta/decisions"), key, " ") }
         assertTrue(blankModelError is DecisionError.InvalidRequest)
         assertEquals(0, server.requestCount)
     }
@@ -310,7 +317,7 @@ class GoogleDecisionModelTest {
             }
             noSecrets(error)
         }
-        server.enqueue(MockResponse().setResponseCode(307).addHeader("Location", server.url("/redirected")))
+        server.enqueue(MockResponse().setResponseCode(307).addHeader("Location", server.loopbackUrl("/redirected")))
         val redirectError = failure { decision.choose(state, "Choose", options, null) }
         assertEquals(307, (redirectError as DecisionError.Http).status)
         assertEquals(7, server.requestCount)
@@ -339,7 +346,7 @@ class GoogleDecisionModelTest {
         val rejected = mutableListOf<Pair<String, Int>>()
         val client = OkHttpClient().also { clients += it }
         val decision = GoogleDecisionModel(
-            server.url("/v1beta/decisions").toString(), key, DecisionConfig.GOOGLE_MODEL, client,
+            server.loopbackUrl("/v1beta/decisions"), key, DecisionConfig.GOOGLE_MODEL, client,
             keySupplier = { if (seen++ == 0) "AIza-bad" else "AIza-good" },
             onKeyRejected = { bad, _, status -> rejected += bad to status },
         )
