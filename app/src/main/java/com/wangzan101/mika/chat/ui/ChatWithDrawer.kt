@@ -477,6 +477,10 @@ fun ChatWithDrawer(
                     onSelectAll = {
                         selected = if (selectableIds.isNotEmpty() && selectableIds.all { it in selected }) emptySet() else selectableIds
                     },
+                    onSelectIds = {
+                        selecting = true
+                        selected = it.toSet()
+                    },
                     onDeleteSelected = {
                         val ids = selectableIds.filter { it in selected }
                         if (ids.isNotEmpty()) confirmingMany = ids

@@ -30,7 +30,8 @@ class DeskNotifierTest {
 
         val last = store.turns("p").last()
         assertEquals(DeskNotifier.STATUS, last.status)
-        assertEquals("", last.userText)
+        // 收尾轮 userText 带任务名(列表标题可见,空对话治理),结果原文仍在 outcome
+        assertEquals("订票", last.userText)
         assertEquals(listOf("c1"), last.deskTasks)
         // 办好了写后台给的结果原文,不加任务名、不截断
         assertEquals("订好了明早 8 点的票", last.outcome)

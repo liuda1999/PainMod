@@ -326,4 +326,5 @@
     <string name="chat_edited_resend">重傳</string>
     <string name="chat_resend_edited_title">重新傳送已編輯的訊息</string>
     <string name="chat_hide_edits">收合編輯</string>
+    <string name="drawer_system_section">系統記錄 (%1$d)</string>
 </resources>

@@ -885,18 +885,23 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /**
      * 按设置把太久没有新消息的对话收进归档:启动时跑一次,设置里改了天数也跑一次。
      * 正在跑任务的对话和用户此刻在看的对话不动;之后再有新的一轮写进来会自动取消归档。
+     * 仅系统轮的对话(任务收尾/提醒)另有 1 天快速归档,不随天数设置——它们不是用户创建的内容(空对话治理)。
      */
     fun autoArchiveNow() {
         val days = FeatureFlags.get(this).autoArchiveDays()
-        if (days <= 0) return
         scope.launch(Dispatchers.IO) {
             runCatching {
-                AutoArchive.run(
-                    conversations, days,
-                    running = taskState.activeConversations.value,
-                    currentId = (conversations.currentChat() as? CurrentChat.Open)?.id,
-                    isRunning = { it in taskState.activeConversations.value },
-                )
+                val running = taskState.activeConversations.value
+                val currentId = (conversations.currentChat() as? CurrentChat.Open)?.id
+                AutoArchive.runSystemOnly(conversations, running = running, currentId = currentId, isRunning = { it in running })
+                if (days > 0) {
+                    AutoArchive.run(
+                        conversations, days,
+                        running = running,
+                        currentId = currentId,
+                        isRunning = { it in running },
+                    )
+                }
             }.onFailure { Log.w("MikaChat", "could not auto archive conversations", it) }
         }
     }

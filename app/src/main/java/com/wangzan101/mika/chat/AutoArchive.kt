@@ -45,5 +45,25 @@ object AutoArchive {
             .count { store.archiveIfStillEligible(it, cutoff, at = now, isRunning = isRunning) }
     }
 
+    /**
+     * 空对话快速归档:仅系统轮(任务收尾/提醒,userText 全空白)的对话 1 天后即收进归档,
+     * 不随用户归档天数设置——它们不是用户创建的内容,长期占列表是「空对话治理」的目标(2026-12-11)。
+     * 归档(非删除),随时可在归档视图恢复。
+     */
+    fun runSystemOnly(
+        store: ConversationStore,
+        running: Collection<String> = emptyList(),
+        currentId: String? = null,
+        now: Long = System.currentTimeMillis(),
+        isRunning: (String) -> Boolean = { false },
+    ): Int {
+        val keep = running.toSet() + listOfNotNull(currentId)
+        val cutoff = now - DAY_MS
+        return store.autoArchiveCandidates().asSequence()
+            .filter { it.id !in keep }
+            .filter { store.isSystemOnly(it.id) }
+            .count { store.archiveIfStillEligible(it, cutoff, at = now, isRunning = isRunning) }
+    }
+
     private const val DAY_MS = 24L * 60 * 60 * 1000
 }

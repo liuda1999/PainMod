@@ -186,13 +186,14 @@ class ConversationStore(
             .map { it to it.lastModified() }
             .sortedWith(compareByDescending<Pair<File, Long>> { it.second }.thenBy { it.first.name })
             .asSequence().mapNotNull { (f, updatedAt) ->
-                val first = firstMessage(f) ?: return@mapNotNull null
+                // 列表展示文本:第一条非空用户轮;全部为系统轮(收尾/提醒)时回退系统文本并标记 systemOnly(侧栏折叠分组)
+                val display = firstDisplayText(f) ?: return@mapNotNull null
                 val id = f.nameWithoutExtension
                 // 前台派活开的子对话在前台对话里看,不单独列(前台对话没了就单独列,见 hiddenDeskChild)
                 if (hiddenDeskChild(id)) return@mapNotNull null
                 val archivedAt = archivedAt(id)
                 if (!includeArchived && archivedAt != null) return@mapNotNull null
-                ConversationSummary(id, title(id) ?: first, updatedAt, pinnedAt(id), pageOrigin(id), branchOrigin(id), archivedAt, restoredAt(id), projectId(id))
+                ConversationSummary(id, title(id) ?: display.text, updatedAt, pinnedAt(id), pageOrigin(id), branchOrigin(id), archivedAt, restoredAt(id), projectId(id), systemOnly = display.systemOnly)
             }
         return (unsaved + saved).drop(offset).take(limit).toList()
     }
@@ -214,6 +215,38 @@ class ConversationStore(
         firstMessages[f.name] = FirstMessage(modified, size, text)
         return text
     }
+
+    private data class FirstDisplay(val modified: Long, val size: Long, val text: String, val systemOnly: Boolean)
+    private val firstDisplayCache = mutableMapOf<String, FirstDisplay>()
+
+    /**
+     * 列表展示用首条可读文本:第一条「用户说的话不为空白」的轮;全部轮次都是系统收尾/提醒(userText 空白)时,
+     * 回退到第一条轮的 outcome/note 文本,并标记 [FirstDisplay.systemOnly]=true(仅系统轮对话,侧栏折叠分组用)。
+     * 文件不存在或没有任何轮次(连系统轮都没有)返回 null:这样的对话不进列表。
+     */
+    private fun firstDisplayText(f: File): FirstDisplay? {
+        if (!f.isFile) return null
+        val modified = f.lastModified()
+        val size = f.length()
+        firstDisplayCache[f.name]?.let { if (it.modified == modified && it.size == size) return it }
+        val records = read(f).orEmpty()
+        if (records.isEmpty()) return null
+        val firstUser = records.firstOrNull { it.first.userText.isNotBlank() }?.first?.userText
+        val display = when {
+            firstUser != null -> FirstDisplay(modified, size, firstUser, systemOnly = false)
+            else -> {
+                val readable = records.asSequence().map { it.first }.map { t -> t.outcome.ifBlank { t.note.orEmpty() } }
+                    .firstOrNull(String::isNotBlank) ?: return null
+                FirstDisplay(modified, size, readable, systemOnly = true)
+            }
+        }
+        firstDisplayCache[f.name] = display
+        return display
+    }
+
+    /** 空对话快速归档判定:仅系统轮对话(全部轮次 userText 均空白,任务收尾/提醒落盘)。 */
+    @Synchronized
+    fun isSystemOnly(id: String): Boolean = firstDisplayText(file(id))?.systemOnly == true
 
     /** 对话起好的标题(见 [ConversationTitler]);没有、读不到为 null。标题放在对话文件旁边的 `.title` 文件里,不动对话文件的格式。 */
     @Synchronized
@@ -290,6 +323,7 @@ class ConversationStore(
         liveDeskParents.remove(safe(conversationId))
         pendingSettings.remove(safe(conversationId))
         firstMessages.remove(main)
+        firstDisplayCache.remove(main)
         messageTimes.remove(main)
         // 删掉的正是用户此刻在的那个:不再指着它,胶囊回落到最近那个
         if (_current.value == CurrentChat.Open(safe(conversationId))) setCurrent(null)
@@ -960,6 +994,8 @@ class ConversationStore(
         if (!f.isFile) return false
         val records = read(f) ?: return false
         if (turnIndex !in records.indices) return false
+        // 系统收尾轮(deskTasks 非空)不是用户说的话,不允许编辑重发
+        if (records[turnIndex].first.deskTasks.isNotEmpty()) return false
         if (records[turnIndex].first.userText == newUserText) return true
         val updated = records.toMutableList()
         updated[turnIndex] = updated[turnIndex].let { (t, fs) ->
@@ -982,6 +1018,16 @@ class ConversationStore(
         return true
     }
 
+    /** 系统收尾轮(deskTasks 非空)是任务收尾记录,不是用户说的话,不允许编辑重发。 */
+    @Synchronized
+    fun isSystemTurn(conversationId: String, turnIndex: Int): Boolean {
+        val f = file(conversationId)
+        if (!f.isFile) return false
+        val records = read(f) ?: return false
+        if (turnIndex !in records.indices) return false
+        return records[turnIndex].first.deskTasks.isNotEmpty()
+    }
+
     /** 记忆删了或全部清除时:去掉指向这些条目的提示和「用到」记录;[ids] 为 null 时去掉全部。 */
     @Synchronized
     fun stripMemory(ids: Set<String>?) {
@@ -996,6 +1042,7 @@ class ConversationStore(
     private fun write(conversationId: String, all: List<Pair<Turn, List<SharedFile>>>) {
         bumpArchiveVersion(conversationId)
         messageTimes.remove(file(conversationId).name)
+        firstDisplayCache.remove(file(conversationId).name)
         dir.mkdirs()
         val json = JsonArray(all.map { (it, fs) ->
             buildJsonObject {
@@ -1115,6 +1162,8 @@ data class ConversationSummary(
     val projectId: String? = null,
     /** 这个对话已有的轮数;只读控制台查询时填,普通列表为 0。 */
     val turnCount: Int = 0,
+    /** 仅系统轮对话(任务收尾/每日提醒,userText 全空白):侧栏折叠分组展示,不与普通对话混排。 */
+    val systemOnly: Boolean = false,
 )
 
 /** 对话用的人格和切换记录;人格本身在 PersonaStore 里,这里只存 id。 */

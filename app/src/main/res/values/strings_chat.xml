@@ -341,4 +341,5 @@
     <string name="chat_edited_resend">Resend</string>
     <string name="chat_resend_edited_title">Resend edited message</string>
     <string name="chat_hide_edits">Hide edits</string>
+    <string name="drawer_system_section">System records (%1$d)</string>
 </resources>

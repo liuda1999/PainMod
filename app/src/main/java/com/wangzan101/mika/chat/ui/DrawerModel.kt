@@ -47,6 +47,8 @@ data class DrawerConversation(
     val projectId: String? = null,
     /** 所属项目分组名称(用于在已归档、搜索和进行中列表里直接标明归属)。 */
     val projectName: String? = null,
+    /** 仅系统轮对话(任务收尾/提醒,userText 全空白):默认折叠进「系统记录」分组,不与普通对话混排。 */
+    val systemOnly: Boolean = false,
 )
 
 /** 一次批量归档的结果:归档了几个、几个因为在跑任务或是当前对话没动。 */
@@ -64,12 +66,14 @@ data class ArchiveGroup(val period: ArchivePeriod, val rows: List<DrawerConversa
 /** 侧栏里的一个项目分组及其成员对话。 */
 data class DrawerProjectGroup(val project: Project, val rows: List<DrawerConversation>)
 
-/** 侧栏里的对话分段:进行中、项目分组、置顶、最近。 */
+/** 侧栏里的对话分段:进行中、项目分组、置顶、最近、系统记录(仅系统轮对话折叠分组)。 */
 data class DrawerSections(
     val running: List<DrawerConversation>,
     val recent: List<DrawerConversation>,
     val pinned: List<DrawerConversation> = emptyList(),
     val projects: List<DrawerProjectGroup> = emptyList(),
+    /** 仅系统轮对话(任务收尾/提醒):默认折叠,展开后按天分组;支持整组批量归档。 */
+    val systemOnly: List<DrawerConversation> = emptyList(),
 )
 
 /** 多选能勾的对话:普通侧栏是此刻列出来的;归档视图里是收起来的那些。没有编号的行勾不了。 */
@@ -79,7 +83,7 @@ fun drawerSelectableIds(
     archivedView: Boolean,
 ): Set<String> =
     if (archivedView) archived.mapNotNull { it.id }.toSet()
-    else (sections.running + sections.pinned + sections.recent + sections.projects.flatMap { it.rows }).mapNotNull { it.id }.toSet()
+    else (sections.running + sections.pinned + sections.recent + sections.systemOnly + sections.projects.flatMap { it.rows }).mapNotNull { it.id }.toSet()
 
 /** 搜索候选:删掉的当场不搜;再按归档状态筛,全部时归档的也搜(结果行带归档标记)。 */
 internal fun drawerSearchCandidates(
@@ -144,7 +148,7 @@ fun drawerSections(
     }
     val runningIds = running.mapNotNull { it.id }.toSet()
     fun entry(s: ConversationSummary): DrawerConversation =
-        drawerEntry(s, current.id, running = s.id in runningIds, time = timeOf(s.id), projectName = s.projectId?.let(projectNames::get))
+        drawerEntry(s, current.id, running = s.id in runningIds, time = timeOf(s.id), projectName = s.projectId?.let(projectNames::get), systemOnly = s.systemOnly)
     // 归档的对话不在主列表里;当前正在看的那个例外,不然打开归档对话后不知道自己在哪
     val rest = all.filter { it.id !in runningIds && (it.archivedAt == null || it.id == current.id) }
     val grouped = rest.filter { it.projectId != null && it.projectId in projectNames }.groupBy { it.projectId!! }
@@ -155,9 +159,11 @@ fun drawerSections(
         DrawerProjectGroup(project, rows)
     }
     val standalone = rest.filter { it.projectId == null || it.projectId !in projectNames }
+    // 仅系统轮对话(任务收尾/提醒)折叠进「系统记录」分组:不与普通对话混排,置顶的例外(置顶意味着用户在意,单独列)
+    val systemRows = standalone.filter { it.systemOnly && it.pinnedAt == null && it.id != current.id }.sortedByDescending { it.updatedAt }.map(::entry)
     val pinnedRows = standalone.filter { it.pinnedAt != null }.sortedByDescending { it.pinnedAt }.map(::entry)
-    val recent = standalone.asSequence().filter { it.pinnedAt == null }.take(MAX_RECENT).map(::entry).toList()
-    return DrawerSections(running, recent, pinnedRows, projectGroups)
+    val recent = standalone.asSequence().filter { it.pinnedAt == null && !it.systemOnly }.take(MAX_RECENT).map(::entry).toList()
+    return DrawerSections(running, recent, pinnedRows, projectGroups, systemRows)
 }
 
 /** 一条对话在侧栏里的样子:侧栏列表和搜索结果共用，免得两处规则走岔。 */
@@ -169,13 +175,14 @@ internal fun drawerEntry(
     subtitle: String = "",
     target: ChatTarget? = null,
     projectName: String? = null,
+    systemOnly: Boolean = false,
 ): DrawerConversation {
     val isCurrent = s.id == currentId
     return DrawerConversation(
         s.id, ChatCopy.plainTitle(s.title), subtitle, running, isCurrent, true, time,
         pinned = s.pinnedAt != null, site = s.page?.host, branch = s.branchOf != null,
         archived = s.archivedAt != null, saved = s.updatedAt != 0L, archivedAt = s.archivedAt, target = target,
-        projectId = s.projectId, projectName = projectName,
+        projectId = s.projectId, projectName = projectName, systemOnly = s.systemOnly || systemOnly,
     )
 }
 

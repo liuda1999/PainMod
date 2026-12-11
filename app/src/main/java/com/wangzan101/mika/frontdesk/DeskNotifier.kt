@@ -68,7 +68,8 @@ class DeskNotifier(
         val outcome = rowText(report)
         if (outcome != null) withContext(Dispatchers.IO) {
             val output = taskOutput(conversations, event.taskId)
-            conversations.append(conversationId, Turn(userText = "", outcome = outcome, status = STATUS,
+            // 收尾轮 userText 写任务名而非空串:对话列表标题取首条 userText,空串会造成「空对话」卡片(改名治理 2026-12-11)
+            conversations.append(conversationId, Turn(userText = report.title, outcome = outcome, status = STATUS,
                 runId = DeskTurn.RUN_PREFIX + UUID.randomUUID(), deskTasks = listOf(event.taskId), miniapps = output.miniapps), output.files)
         }
         // 语音交付(痛苦模组 2026-12-10,问题 11/D5):对话活跃时收尾结果直接整条念出来,

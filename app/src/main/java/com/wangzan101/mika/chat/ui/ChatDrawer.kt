@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -34,6 +35,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,6 +93,8 @@ fun ChatDrawer(
     onExitSelect: () -> Unit = {},
     onToggleSelect: (DrawerConversation) -> Unit = {},
     onSelectAll: () -> Unit = {},
+    /** 「系统记录」分组行的「全选」:把整组勾上,之后走多选既有的批量删除/归档。 */
+    onSelectIds: (Collection<String>) -> Unit = {},
     onDeleteSelected: () -> Unit = {},
     /** 归档视图里多选后「取消归档」;普通侧栏里用不到。 */
     onUnarchiveSelected: () -> Unit = {},
@@ -158,6 +163,8 @@ fun ChatDrawer(
         }
         // 搜索时搜索框下面按归档状态筛;归档视图里没有搜索,自然也没有这一行
         if (searchActive) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)
+        // 仅系统轮对话分组默认折叠;状态在列表外记住,LazyListScope 里不能调 remember
+        var systemExpanded by rememberSaveable { mutableStateOf(false) }
         // 侧栏关着时列表只剩末尾那一项;打开时对话插在它前面,列表会按原来那一项停在最底下。最上面一项变了就回到顶上
         val list = rememberLazyListState()
         val first = when {
@@ -258,6 +265,24 @@ fun ChatDrawer(
                             it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
                             onToggleSelect = onToggleSelect,
                         )
+                    }
+                }
+                // 仅系统轮对话(任务收尾/提醒):默认折叠成一条「系统记录」,点开按最近时间展开;支持整组勾选归档/删除
+                if (sections.systemOnly.isNotEmpty()) {
+                    item("h-system") {
+                        SystemLabel(
+                            stringResource(R.string.drawer_system_section, sections.systemOnly.size),
+                            onToggle = { systemExpanded = !systemExpanded },
+                            onSelectAll = { onSelectIds(sections.systemOnly.mapNotNull { it.id }) },
+                        )
+                    }
+                    if (systemExpanded) {
+                        items(sections.systemOnly, key = { "sys-${it.id}" }) {
+                            ConversationEntry(
+                                it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
+                                onToggleSelect = onToggleSelect,
+                            )
+                        }
                     }
                 }
             }

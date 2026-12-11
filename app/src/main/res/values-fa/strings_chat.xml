@@ -341,4 +341,5 @@
     <string name="chat_edited_resend">ارسال دوباره</string>
     <string name="chat_resend_edited_title">ارسال دوباره پیام ویرایش‌شده</string>
     <string name="chat_hide_edits">پنهان کردن ویرایش‌ها</string>
+    <string name="drawer_system_section">رکوردهای سیستم (%1$d)</string>
 </resources>

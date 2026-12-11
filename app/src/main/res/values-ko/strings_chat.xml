@@ -326,4 +326,5 @@
     <string name="chat_edited_resend">다시 보내기</string>
     <string name="chat_resend_edited_title">수정한 메시지 다시 보내기</string>
     <string name="chat_hide_edits">수정 내역 숨기기</string>
+    <string name="drawer_system_section">시스템 기록 (%1$d)</string>
 </resources>

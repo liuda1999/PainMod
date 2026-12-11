@@ -259,9 +259,24 @@ internal fun RunningLabel(onScreens: () -> Unit) {
 }
 
 @Composable
-internal fun SectionLabel(text: String) {
+internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text, Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 6.dp),
+        text, modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 6.dp),
         style = SectionText, color = MikaTheme.colors.ink3,
     )
+}
+
+/** 「系统记录」的段标题:点文字折叠/展开;右边一个「全选」把整组勾上,之后走多选既有的批量删除/归档。 */
+@Composable
+internal fun SystemLabel(text: String, onToggle: () -> Unit, onSelectAll: () -> Unit) {
+    val c = MikaTheme.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Box(Modifier.weight(1f).clickable(role = Role.Button, onClick = onToggle)) { SectionLabel(text) }
+        Text(
+            stringResource(R.string.drawer_select_all),
+            Modifier.clip(NavShape).clickable(role = Role.Button, onClick = onSelectAll)
+                .padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = 6.dp),
+            style = MikaType.Hint, color = c.ink2,
+        )
+    }
 }
