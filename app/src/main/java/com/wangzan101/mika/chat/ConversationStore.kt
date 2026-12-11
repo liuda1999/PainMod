@@ -325,6 +325,8 @@ class ConversationStore(
         firstMessages.remove(main)
         firstDisplayCache.remove(main)
         messageTimes.remove(main)
+        // 索引里的链引用(对话 id+轮序)可能指着刚删的对话:全量重建一次(删除少见,重扫可接受)
+        runCatching { taskIndex.rebuild() }
         // 删掉的正是用户此刻在的那个:不再指着它,胶囊回落到最近那个
         if (_current.value == CurrentChat.Open(safe(conversationId))) setCurrent(null)
         _changes.tryEmit(conversationId)
@@ -420,6 +422,20 @@ class ConversationStore(
             val id = f.nameWithoutExtension
             ArchiveCandidate(id, archiveVersions[id] ?: 0L)
         }
+
+    /**
+     * 短对话死信判定(2026-12-11):仅一条用户发言、没有回复(outcome 空)、无文件/记忆/技能/小应用产出、
+     * 也不带任务或提醒标记——多半是问了一句没得到结果的弃置对话。
+     * 1 天后随 [AutoArchive.runShortDead] 收进归档(可恢复);正常的问答(有回复)不在此列。
+     */
+    internal fun shortDead(conversationId: String): Boolean {
+        val records = records(conversationId)
+        if (records.size != 1) return false
+        val (t, fs) = records[0]
+        if (t.userText.isBlank() || t.outcome.isNotBlank()) return false
+        if (fs.isNotEmpty() || t.deskTasks.isNotEmpty() || NoticeTurn.isNotice(t)) return false
+        return t.memoryNotes.isEmpty() && t.usedMemory.isEmpty() && t.skillNotes.isEmpty() && t.miniapps.isEmpty()
+    }
 
     /** 正文在锁外读取，写入前再次检查状态和文件是否变化。 */
     internal fun archiveIfStillEligible(
@@ -950,6 +966,8 @@ class ConversationStore(
         } else turn
         val stored = if (withEdit.atMs == null) withEdit.copy(atMs = clock()) else withEdit
         write(conversationId, insertByTime(prior.orEmpty(), stored to files))
+        // 任务轮登记进归档索引(链并入/时间桶):普通聊天轮不进索引,免每轮重扫
+        if (turn.deskTasks.isNotEmpty()) runCatching { taskIndex.refresh(conversationId) }
     }
 
     private val pendingEditMetadata = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
@@ -994,8 +1012,8 @@ class ConversationStore(
         if (!f.isFile) return false
         val records = read(f) ?: return false
         if (turnIndex !in records.indices) return false
-        // 系统收尾轮(deskTasks 非空)不是用户说的话,不允许编辑重发
-        if (records[turnIndex].first.deskTasks.isNotEmpty()) return false
+        // 系统收尾轮(deskTasks 非空)与通知提醒轮(NoticeTurn)不是用户说的话,不允许编辑重发
+        if (records[turnIndex].first.deskTasks.isNotEmpty() || NoticeTurn.isNotice(records[turnIndex].first)) return false
         if (records[turnIndex].first.userText == newUserText) return true
         val updated = records.toMutableList()
         updated[turnIndex] = updated[turnIndex].let { (t, fs) ->
@@ -1015,6 +1033,8 @@ class ConversationStore(
         val records = read(f) ?: return false
         if (fromTurn !in records.indices) return false
         write(conversationId, records.take(fromTurn))
+        // 轮序变了,链内引用(对话 id+轮序)跟着重扫,悬空的清掉
+        runCatching { taskIndex.refresh(conversationId) }
         return true
     }
 
@@ -1027,6 +1047,18 @@ class ConversationStore(
         if (turnIndex !in records.indices) return false
         return records[turnIndex].first.deskTasks.isNotEmpty()
     }
+
+    /**
+     * 任务链归档索引(双维度:按任务/按时间,见 [ArchiveIndex]):索引是派生物,可随时从对话文件全量重建。
+     * 接线点:任务轮 append、truncateFrom、delete(2026-12-11);索引文件缺失(首次升级/被清)时自动全量重建。
+     */
+    private val taskIndex by lazy {
+        val f = File(dir, "archive.index.json")
+        ArchiveIndex(f, this).also { if (f.isFile) it.load() else it.rebuild() }
+    }
+
+    /** 任务链归档索引的入口(侧栏「任务链」分组、按任务/按时间查询)。 */
+    fun taskArchive(): ArchiveIndex = taskIndex
 
     /** 记忆删了或全部清除时:去掉指向这些条目的提示和「用到」记录;[ids] 为 null 时去掉全部。 */
     @Synchronized

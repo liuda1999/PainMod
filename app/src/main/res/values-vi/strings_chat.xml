@@ -325,4 +325,5 @@
     <string name="chat_resend_edited_title">Gửi lại tin nhắn đã sửa</string>
     <string name="chat_hide_edits">Ẩn chỉnh sửa</string>
     <string name="drawer_system_section">Bản ghi hệ thống (%1$d)</string>
+    <string name="drawer_task_section">Chuỗi tác vụ (%1$d)</string>
 </resources>

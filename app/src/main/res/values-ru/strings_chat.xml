@@ -372,4 +372,5 @@
     <string name="chat_resend_edited_title">Отправить изменённое сообщение</string>
     <string name="chat_hide_edits">Скрыть изменения</string>
     <string name="drawer_system_section">Системные записи (%1$d)</string>
+    <string name="drawer_task_section">Цепочки задач (%1$d)</string>
 </resources>

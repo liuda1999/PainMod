@@ -100,7 +100,13 @@ class ArchiveIndex(private val file: File, private val store: ConversationStore,
         val ref = Ref(conversationId, turnIndex)
         val chain = if (existing != null) {
             if (ref in existing.refs) return
-            existing.copy(refs = existing.refs + ref, toMs = maxOf(existing.toMs, turn.atMs ?: existing.toMs))
+            // 跨度取两端极值:晚到的轮次(补写/乱序处理)可能早于已有起点,fromMs 也要收拢,
+            // 否则链活跃期被首处理顺序决定,时间桶会漏掉更早的活动日(2026-12-11 修复)
+            existing.copy(
+                refs = existing.refs + ref,
+                fromMs = minOf(existing.fromMs, turn.atMs ?: existing.fromMs),
+                toMs = maxOf(existing.toMs, turn.atMs ?: existing.toMs),
+            )
         } else {
             Chain(id = chainId, tag = titleKey.ifBlank { taskId }, title = turn.userText.ifBlank { turn.outcome },
                 refs = listOf(ref), fromMs = turn.atMs ?: 0L, toMs = turn.atMs ?: 0L,

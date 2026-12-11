@@ -894,6 +894,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 val running = taskState.activeConversations.value
                 val currentId = (conversations.currentChat() as? CurrentChat.Open)?.id
                 AutoArchive.runSystemOnly(conversations, running = running, currentId = currentId, isRunning = { it in running })
+                // 短对话死信(问了没下文的单轮)1 天后同样收进归档,不随天数设置(短对话治理)
+                AutoArchive.runShortDead(conversations, running = running, currentId = currentId, isRunning = { it in running })
                 if (days > 0) {
                     AutoArchive.run(
                         conversations, days,

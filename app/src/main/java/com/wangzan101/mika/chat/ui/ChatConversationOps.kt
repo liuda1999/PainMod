@@ -259,6 +259,22 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
         ids.filter { it !in _deleted.value }.forEach { runCatching { store.setArchived(it, false) } }
     }
 
+    /** 侧栏「任务链」分组数据(按任务归档视图):按最近活动倒序,最多 20 条。 */
+    fun taskChains(): List<DrawerTaskChain> = runCatching {
+        store.taskArchive().snapshot().first
+            .sortedByDescending { it.toMs }
+            .take(20)
+            .map { c ->
+                DrawerTaskChain(
+                    title = c.title.ifBlank { c.tag },
+                    state = c.state,
+                    refCount = c.refs.size,
+                    lastAtMs = c.toMs,
+                    conversationId = c.refs.last().conversationId,
+                )
+            }
+    }.getOrDefault(emptyList())
+
     /**
      * 普通侧栏里多选后一次归档 [ids]:未保存首轮的草稿、在跑的、删掉的、当前正在看的跳过
      * (当前对话归档要换新对话,批量里不悄悄换)。返回实际归档了几个。

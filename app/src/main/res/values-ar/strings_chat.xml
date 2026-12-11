@@ -402,4 +402,5 @@
     <string name="chat_resend_edited_title">إعادة إرسال الرسالة المعدّلة</string>
     <string name="chat_hide_edits">إخفاء التعديلات</string>
     <string name="drawer_system_section">سجلات النظام (%1$d)</string>
+    <string name="drawer_task_section">سلاسل المهام (%1$d)</string>
 </resources>

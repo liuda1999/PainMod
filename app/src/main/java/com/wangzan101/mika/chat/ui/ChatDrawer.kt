@@ -95,6 +95,9 @@ fun ChatDrawer(
     onSelectAll: () -> Unit = {},
     /** 「系统记录」分组行的「全选」:把整组勾上,之后走多选既有的批量删除/归档。 */
     onSelectIds: (Collection<String>) -> Unit = {},
+    /** 侧栏「任务链」分组(按任务归档视图):同类任务聚成一条链,点开最近一次对话。 */
+    taskChains: List<DrawerTaskChain> = emptyList(),
+    onOpenTaskChain: (String) -> Unit = {},
     onDeleteSelected: () -> Unit = {},
     /** 归档视图里多选后「取消归档」;普通侧栏里用不到。 */
     onUnarchiveSelected: () -> Unit = {},
@@ -165,6 +168,8 @@ fun ChatDrawer(
         if (searchActive) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)
         // 仅系统轮对话分组默认折叠;状态在列表外记住,LazyListScope 里不能调 remember
         var systemExpanded by rememberSaveable { mutableStateOf(false) }
+        // 任务链分组同样默认折叠
+        var tasksExpanded by rememberSaveable { mutableStateOf(false) }
         // 侧栏关着时列表只剩末尾那一项;打开时对话插在它前面,列表会按原来那一项停在最底下。最上面一项变了就回到顶上
         val list = rememberLazyListState()
         val first = when {
@@ -265,6 +270,17 @@ fun ChatDrawer(
                             it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
                             onToggleSelect = onToggleSelect,
                         )
+                    }
+                }
+                // 任务链分组(按任务归档,2026-12-11):同类任务聚成一条链,默认折叠,点开最近一次的对话
+                if (taskChains.isNotEmpty()) {
+                    item("h-tasks") {
+                        ToggleLabel(stringResource(R.string.drawer_task_section, taskChains.size)) { tasksExpanded = !tasksExpanded }
+                    }
+                    if (tasksExpanded) {
+                        items(taskChains, key = { "chain-${it.conversationId}-${it.lastAtMs}" }) { chain ->
+                            TaskChainRow(chain) { onOpenTaskChain(chain.conversationId) }
+                        }
                     }
                 }
                 // 仅系统轮对话(任务收尾/提醒):默认折叠成一条「系统记录」,点开按最近时间展开;支持整组勾选归档/删除

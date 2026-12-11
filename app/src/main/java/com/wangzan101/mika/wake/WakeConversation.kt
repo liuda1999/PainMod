@@ -5,9 +5,16 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.chat.ConversationStore
+import com.wangzan101.mika.core.workspace.AtomicFiles
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import com.wangzan101.mika.voice.Pcm16
 import com.wangzan101.mika.core.frontdesk.DeskPersona
 import com.wangzan101.mika.core.frontdesk.DeskPrompt
@@ -74,8 +81,37 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
     /** 用户最近说过的整句(DeskWords 核对源):模型的片段必须落在其中,派单交的是整句原话。 */
     private val saidLines = ArrayDeque<String>()
 
-    /** 锁屏挂起的派单任务(解锁后用户说"继续"即接续执行;经 background 提示给模型)。 */
+    /** 锁屏挂起的派单任务(解锁后用户说"继续"即接续执行;经 background 提示给模型)。
+     *  进程被杀也要不断链(2026-12-11):落到 wake/pending_dispatch.json,构造时读回——
+     *  挂起的原话一并恢复进 [saidLines],DeskWords 派单核对才能匹配到整句。 */
+    private val pendingFile = File(context.filesDir, "wake/pending_dispatch.json")
     private val pendingDispatch = ArrayDeque<String>()
+
+    init { loadPendingDispatch() }
+
+    /** 构造时读回上次进程留下的挂起派单:解锁后甚至重启后说「继续」,链路照样接得上(任务链路连续可追溯)。 */
+    private fun loadPendingDispatch() {
+        runCatching {
+            if (!pendingFile.isFile) return
+            val words = Json.parseToJsonElement(pendingFile.readText()).jsonArray
+                .mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank) }
+            words.takeLast(PENDING_KEEP).forEach {
+                pendingDispatch.addLast(it)
+                if (saidLines.none { s -> s == it }) saidLines.addLast(it)
+            }
+        }.onFailure { android.util.Log.w("WakeConv", "could not load pending dispatch", it) }
+    }
+
+    /** 挂起/接续时落盘:只存挂着的任务原话,上限 [PENDING_KEEP] 条。 */
+    private fun savePendingDispatch() {
+        val words = synchronized(pendingDispatch) {
+            while (pendingDispatch.size > PENDING_KEEP) pendingDispatch.removeFirst()
+            pendingDispatch.toList()
+        }
+        runCatching {
+            AtomicFiles.write(pendingFile, buildJsonArray { words.forEach { add(it) } }.toString(), durable = false)
+        }.onFailure { android.util.Log.w("WakeConv", "could not save pending dispatch", it) }
+    }
 
     /** 语音休眠标志(用户说退下/隐藏):本轮回回复完即结束对话态,浮层随 finally 隐藏;WakeService/定时任务不动。 */
     @Volatile private var sleepAfterReply = false
@@ -335,6 +371,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                                     ttsQueue.trySend(bye)
                                     if (words.isNotBlank()) saidLines.addLast(words)
                                     pendingDispatch.addLast(words)
+                                    savePendingDispatch()
                                     return buildJsonObject {
                                         put("status", "suspended")
                                         put("spoken", true)
@@ -344,6 +381,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                                 val exec = executor ?: return buildJsonObject { put("status", "failed"); put("reason", "session not ready") }
                                 val result = exec.execute(name, arguments)
                                 pendingDispatch.removeAll { it == words }
+                                savePendingDispatch()
                                 return result
                             }
                             // 锁屏辅助解锁工具(D9/D12):用户表达解锁意愿(「请解锁屏幕」「我要扫脸」「按指纹」)时模型调用——
@@ -695,6 +733,9 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
     private companion object {
         /** DeskWords 核对源保留的用户原话条数。 */
         const val SAID_LINES_KEEP = 8
+
+        /** 磁盘上保留的挂起派单条数(跨进程接续「继续」;超过的丢最旧的)。 */
+        const val PENDING_KEEP = 10
 
         /** 流式播报的句末切分标点:模型输出命中任一即立刻入队合成,不等全文生成完(2026-12-09)。 */
         val SENTENCE_ENDS = setOf('。', '！', '？', '；', '\n')

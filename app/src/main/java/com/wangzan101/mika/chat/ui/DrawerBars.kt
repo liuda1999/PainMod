@@ -258,6 +258,27 @@ internal fun RunningLabel(onScreens: () -> Unit) {
     }
 }
 
+/** 可折叠的段标题:点文字开合,没有尾部动作(「任务链」用)。 */
+@Composable
+internal fun ToggleLabel(text: String, onToggle: () -> Unit) {
+    Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle)) { SectionLabel(text) }
+}
+
+/** 「任务链」行:链标签 + 轮次数,点开最近一次的对话。 */
+@Composable
+internal fun TaskChainRow(chain: DrawerTaskChain, onClick: () -> Unit) {
+    val c = MikaTheme.colors
+    Row(
+        Modifier.fillMaxWidth().clip(NavShape).clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 24.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(chain.title, Modifier.weight(1f), style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("${chain.refCount}", Modifier.testTag("drawer-chain-count"), style = MikaType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
+        DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(10.dp), tint = c.ink3)
+    }
+}
+
 @Composable
 internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(

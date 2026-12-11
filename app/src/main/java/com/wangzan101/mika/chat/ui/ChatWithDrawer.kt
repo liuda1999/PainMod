@@ -399,6 +399,8 @@ fun ChatWithDrawer(
                 val sections = remember(all, current, others, deleted, projects) {
                     drawerSections(all.filter { it.id !in deleted }, current, others.filter { it !in deleted }, vm::runningGoal, System.currentTimeMillis(), projects = projects)
                 }
+                // 侧栏「任务链」分组:索引快照转 UI 行,对话有变化时重算
+                val taskChainRows = remember(all, deleted) { vm.taskChains() }
                 // 归档视图里的行:按归档时间倒序,最近收起来的在前;副标题写清所属项目和归档了多久
                 val archivedRows = remember(all, current, deleted, runningIds, projectNames) {
                     val now = System.currentTimeMillis()
@@ -481,6 +483,8 @@ fun ChatWithDrawer(
                         selecting = true
                         selected = it.toSet()
                     },
+                    taskChains = taskChainRows,
+                    onOpenTaskChain = { id -> vm.openConversation(id) },
                     onDeleteSelected = {
                         val ids = selectableIds.filter { it in selected }
                         if (ids.isNotEmpty()) confirmingMany = ids

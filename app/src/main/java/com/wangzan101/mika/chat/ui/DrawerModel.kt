@@ -76,6 +76,20 @@ data class DrawerSections(
     val systemOnly: List<DrawerConversation> = emptyList(),
 )
 
+/** 侧栏「任务链」行(按任务归档视图,2026-12-11):同一事项的收尾轮聚成一条链,点开最近一次的对话。 */
+data class DrawerTaskChain(
+    /** 链标签(索引里的链标题;标签即任务名)。 */
+    val title: String,
+    /** 链状态(进行中/收尾/挂起,原样来自索引)。 */
+    val state: String,
+    /** 链内轮次引用数。 */
+    val refCount: Int,
+    /** 最近一次活动时间(排序依据)。 */
+    val lastAtMs: Long,
+    /** 最近一次轮次所在的对话,点开它。 */
+    val conversationId: String,
+)
+
 /** 多选能勾的对话:普通侧栏是此刻列出来的;归档视图里是收起来的那些。没有编号的行勾不了。 */
 fun drawerSelectableIds(
     sections: DrawerSections,

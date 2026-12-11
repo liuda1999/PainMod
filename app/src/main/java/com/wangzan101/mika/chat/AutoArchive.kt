@@ -65,5 +65,25 @@ object AutoArchive {
             .count { store.archiveIfStillEligible(it, cutoff, at = now, isRunning = isRunning) }
     }
 
+    /**
+     * 短对话死信快速归档:只有一条用户发言、没有回复、无任何产出(见 [ConversationStore.shortDead])的对话
+     * 1 天后即收进归档,不随用户归档天数设置——问了一句没下文的弃置对话长期占列表是「短对话治理」的目标(2026-12-11)。
+     * 归档(非删除),随时可在归档视图恢复;之后用户回来继续说,append 会自动取消归档。
+     */
+    fun runShortDead(
+        store: ConversationStore,
+        running: Collection<String> = emptyList(),
+        currentId: String? = null,
+        now: Long = System.currentTimeMillis(),
+        isRunning: (String) -> Boolean = { false },
+    ): Int {
+        val keep = running.toSet() + listOfNotNull(currentId)
+        val cutoff = now - DAY_MS
+        return store.autoArchiveCandidates().asSequence()
+            .filter { it.id !in keep }
+            .filter { store.shortDead(it.id) }
+            .count { store.archiveIfStillEligible(it, cutoff, at = now, isRunning = isRunning) }
+    }
+
     private const val DAY_MS = 24L * 60 * 60 * 1000
 }

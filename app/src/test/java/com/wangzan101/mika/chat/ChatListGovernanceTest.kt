@@ -1,5 +1,6 @@
 package com.wangzan101.mika.chat
 
+import com.wangzan101.mika.core.agent.NoticeTurn
 import com.wangzan101.mika.core.agent.Turn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -107,5 +108,61 @@ class ChatListGovernanceTest {
         store.append(id, legacySystemTurn("收尾", atMs = 1000))
         assertTrue(store.isSystemTurn(id, 0))
         assertFalse(store.editTurnUserText(id, 0, "hack"))
+    }
+
+    @Test
+    fun noticeTurnCannotBeEdited() {
+        val store = store()
+        val id = store.newConversation()
+        // 每日提醒轮没有 deskTasks,靠 NoticeTurn 前缀纳入系统轮守卫(2026-12-11)
+        store.append(id, Turn(userText = "", outcome = "今天的提醒:喝水", status = "succeeded", runId = NoticeTurn.RUN_PREFIX + "n1", atMs = 1000))
+        assertFalse(store.isSystemTurn(id, 0))
+        assertFalse(store.editTurnUserText(id, 0, "hack"))
+    }
+
+    @Test
+    fun taskTurnsBuildChainsThroughStore() {
+        val store = store()
+        val c1 = store.newConversation()
+        store.append(c1, newSystemTurn(title = "查天气", outcome = "第一天:晴", atMs = 1000))
+        // 同标签跨对话并入同一条链(链延续判定走生产接线,不再是休眠代码)
+        val c2 = store.newConversation()
+        store.append(c2, newSystemTurn(title = "查天气", outcome = "第二天:多云", atMs = 1000 + 86_400_000))
+        val chains = store.taskArchive().snapshot().first
+        assertEquals(1, chains.size)
+        assertEquals(2, chains[0].refs.size)
+        // 不同标签开新链
+        store.append(c1, newSystemTurn(title = "查汇率", outcome = "6.9", atMs = 1000 + 86_400_000))
+        assertEquals(2, store.taskArchive().snapshot().first.size)
+    }
+
+    @Test
+    fun deletingConversationRebuildsTaskIndex() {
+        val store = store()
+        val c1 = store.newConversation()
+        store.append(c1, newSystemTurn(title = "查天气", outcome = "晴", atMs = 1000))
+        val c2 = store.newConversation()
+        store.append(c2, newSystemTurn(title = "查汇率", outcome = "6.9", atMs = 1000))
+        assertEquals(2, store.taskArchive().snapshot().first.size)
+        store.delete(c1)
+        val chains = store.taskArchive().snapshot().first
+        assertEquals(1, chains.size)
+        assertEquals("查汇率", chains[0].title)
+    }
+
+    @Test
+    fun shortDeadConversationArchivesAfterOneDay() {
+        val store = store()
+        // 问了一句没有回复、没有任何产出:1 天后收进归档(短对话治理)
+        val dead = store.newConversation()
+        store.append(dead, Turn(userText = "在吗", outcome = "", status = "succeeded", atMs = 1000))
+        // 正常问答(有回复)不在快速归档之列
+        val answered = store.newConversation()
+        store.append(answered, userTurn("你好", atMs = 1000))
+        val now = 1000 + 2L * 24 * 60 * 60 * 1000
+        assertEquals(1, AutoArchive.runShortDead(store, now = now))
+        assertTrue(store.archivedAt(dead) != null)
+        assertTrue(store.archivedAt(answered) == null)
+        assertEquals(1, store.listPage(0, 50).size)
     }
 }

@@ -327,4 +327,5 @@
     <string name="chat_resend_edited_title">Kirim ulang pesan yang diedit</string>
     <string name="chat_hide_edits">Sembunyikan editan</string>
     <string name="drawer_system_section">Catatan sistem (%1$d)</string>
+    <string name="drawer_task_section">Rantai tugas (%1$d)</string>
 </resources>

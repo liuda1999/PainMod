@@ -472,6 +472,7 @@ class ChatViewModel(
     fun unarchiveConversation(id: String) = chats.unarchiveConversation(id)
     fun unarchiveConversations(ids: Collection<String>) = chats.unarchiveConversations(ids)
     fun archiveConversations(ids: Collection<String>): Int = chats.archiveConversations(ids)
+    fun taskChains(): List<DrawerTaskChain> = chats.taskChains()
 
     // ChatBranchOps
     fun branchTurn(key: String): Int? = branching.branchTurn(key)
