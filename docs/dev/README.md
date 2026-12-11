@@ -8,8 +8,9 @@
 
 | 文档 | 讲什么 |
 | --- | --- |
-| [architecture.md](architecture.md) | 按代码现状写的整体结构，带类名和文件路径：主循环、工具、手机操作、浏览器、沙箱、电脑连接、知识与技能 |
+| [architecture.md](architecture.md) | 按代码现状写的整体结构，带类名和文件路径：主循环、工具、手机操作、浏览器、沙箱、电脑连接、知识与技能；顶部有模块总览图与职责/依赖表（2026-12-11 现状） |
 | [roadmap.md](roadmap.md) | 已完成、接下来、已知问题与暂缓 |
+| [remediation-2026-12-11.md](remediation-2026-12-11.md) | 整改台账（2026-12-11）：改名/空对话治理/归档索引/启动修复/设置五类重构/v0.0.1 与胶囊移除/金属设计体系的完成情况、依据与遗留清单 |
 
 ## 写知识和技能
 
@@ -34,8 +35,8 @@
 | [remote-mcp.md](remote-mcp.md) | 自托管远程 CLI / MCP 的部署、手机鉴权和断线语义；[英文部署说明](../../companions/relay/README.md) |
 | [teach-mika.md](teach-mika.md) | 人工示范怎样收成待确认的知识型技能 |
 | [anywhere.md](anywhere.md) | 只读 Web 控制台的手机端端点：对话与运行状态的契约、安全边界、已知限制与验证；网关侧见 [CONSOLE.md](../../companions/relay/CONSOLE.md)（英文） |
-| [assistant.md](assistant.md) | 默认数字助理：长按电源键叫出、系统交来的屏幕、和胶囊共用的发送与语音识别的影响 |
-| [capsule-controls.md](capsule-controls.md) | 悬浮胶囊：贴边半圆、快捷设置磁贴、全屏自动隐藏、扇形入口与对话页小画面缩放 |
+| [assistant.md](assistant.md) | 默认数字助理：长按电源键叫出、系统交来的屏幕、和胶囊共用的发送与语音识别的影响（⚠️ 悬浮胶囊已于 v0.0.1 移除，文中胶囊表述过时，语音与发送部分仍有效） |
+| [capsule-controls.md](capsule-controls.md) | ⚠️ **已废弃（v0.0.1 移除悬浮胶囊）**：仅存档；现存的卡片共享 UI 见 architecture.md「模块总览」与整改台账 |
 | [model-groups.md](model-groups.md) | 模型组：一个用途配多个模型，按策略选用、失败时换下一个 |
 | [doubao-asr.md](doubao-asr.md) | 豆包流式语音识别：凭据配置、实时识别路径与费用边界 |
 | [live-asr.md](live-asr.md) | 千问实时语音识别：自建识别服务怎么部署，以及接阿里云百炼 |
@@ -54,6 +55,7 @@
 | [triage-2026-11-18.md](triage-2026-11-18.md) | 远端 issue 分析（2026-11-18） |
 | [triage-2026-11-29.md](triage-2026-11-29.md) | open issue 分诊（2026-11-29） |
 | [miniapps-acceptance-2026-12-01.md](miniapps-acceptance-2026-12-01.md) | 小应用验收（2026-12-01） |
+| [remediation-2026-12-11.md](remediation-2026-12-11.md) | 集中整改台账（2026-12-11）：七个提交的整改项、验证依据与遗留 L1-L12 |
 
 ## 仓库里别处的开发文档
 

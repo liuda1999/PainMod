@@ -4,6 +4,69 @@
 
 路径缩写:`core/…` = `core/src/main/kotlin/com/wangzan101/mika/core/`,`app/…` = `app/src/main/java/com/wangzan101/mika/`。
 
+## 0. 模块总览图与职责（2026-12-11,胶囊移除后现状）
+
+```mermaid
+flowchart TB
+    subgraph UI["app 界面层（MainActivity 路由）"]
+        ChatUI["聊天页 + 侧栏\n(任务链/系统记录/归档视图)"]
+        SettingsUI["设置页\n(模型/行动/技能/人格/高级 五类)"]
+        CardUI["card 包\n(浏览器问答面板/助手面板语音/小应用钉选)"]
+        OtherUI["浏览器 / 语音通话 / 小应用 / 记忆 / 人格 / 备份 / 文件库"]
+    end
+    subgraph Svc["前台服务与运行时（app 各包）"]
+        Wake["wake\nWakeService/WakeConversation/WakeOverlay\n语音唤醒与浮层"]
+        A11y["无障碍服务\n手机操作(SHELL/截屏/手势)"]
+        Task["task\nTaskService/TaskCenter/TaskRun/RunStore"]
+        Desk["frontdesk\nDeskRegistry/DeskNotifier/DeskSpeechPipe"]
+        Channels["渠道\n微信/Telegram/Discord/Slack"]
+        Rest["proactive 定时提醒 / workflow 流程\ncalls AI 电话 / assistant 电源键助理\nmedia 导出 / pocket 守护 / miniapp"]
+    end
+    subgraph Store["数据与存储（app）"]
+        Conv["chat/ConversationStore\n(+ArchiveIndex 双索引/AutoArchive)"]
+        Flags["settings/FeatureFlags + 各 Store\n(MemoryPrefs→SharedPreferences)"]
+        RunData["record/RunStore + TraceStore"]
+    end
+    subgraph Core[":core 纯 Kotlin"]
+        Agent["agent/AgentLoop\nToolDispatcher/StopRules"]
+        Cap["能力装配 assembly + cap/*\nphone/web/sandbox/calls/mcp"]
+        Base["model 服务商与角色 / memory / skills\nknowledge / run 记录 / remote 契约"]
+    end
+
+    UI -->|"ChatViewModel/各 ViewModel"| Svc
+    UI --> Store
+    ChatUI --> CardUI
+    Desk --> Task
+    Task --> Agent
+    Agent --> Cap
+    Cap --> Base
+    Wake --> Conv
+    Task --> RunData
+    SettingsUI --> Flags
+    Svc --> Flags
+```
+
+### 模块职责与关键依赖
+
+| 模块（位置） | 职责 | 关键依赖 |
+|---|---|---|
+| `ui/MainActivity + Navigation` | 全部路由（对话/设置/模型/通话/关于…）与 CompositionRoot 装配 | 各 ViewModel、MikaApp |
+| `chat/` | 对话存储与 UI：ConversationStore（+任务链 ArchiveIndex/AutoArchive 快速归档）、ChatViewModel、侧栏（五类入口、系统记录折叠） | core.agent.Turn、task、settings |
+| `card/`（2026-12-11 新） | 悬浮胶囊移除后保留的共享卡片 UI：浏览器页内问答线程、助手面板语音（HoldTalk）、「把这一屏交给」HandOff | chat、voice |
+| `settings/ui` | 设置五类页（模型/行动/技能/人格/高级）+ 搜索 + 路径文案（SettingsPathTextsTest 守护） | FeatureFlags、models、about |
+| `settings/models` | 服务商连接、模型角色（ProviderStore.roles）、模型详情页（ModelDetailScreen 影响关系视图） | core.model、voice |
+| `wake/` | 语音唤醒：WakeService 录音循环、WakeConversation 会话、挂起派单持久化（pending_dispatch.json）、WakeOverlay 浮层 | MikaApp、frontdesk、voice |
+| `frontdesk/` | 前台陪聊与派单：DeskRegistry（每对话一个 FrontDesk）、DeskNotifier 收尾轮（userText=任务名）、DeskSpeechPipe | core.frontdesk、task |
+| `task/` | 任务运行：TaskService 前台服务、TaskCenter 并行与排队、TaskRun、RunStore/TraceStore、PhoneHistory 远程导出 | core.run、core.agent、cap.sandbox |
+| `cap/`（各能力目录互不引用） | 手机操作（无障碍/Shizuku）、浏览器、沙箱、AI 电话、MCP 客户端 | core.cap 对应接口 |
+| `about/` | 版本信息与许可（更新渠道已摘除，MikaLinks 占位；UpdateChecker 服务保留未触发） | BuildConfig |
+| `:core/agent` | AgentLoop 调度、ToolDispatcher、TurnPolicy/StopRules | core.model、core.tool |
+| `:core/assembly + cap/*` | 能力装配与平台无关能力（能力互不引用，仅装配层全认识） | core.* |
+| `:core/learn + memory` | 记忆（memoryNotes 引用存于 Turn）、技能、知识 | core.agent |
+| `companions/relay`（Go） | 自托管远程 CLI/MCP 网关（不进 APK） | core.remote 契约 |
+
+注：悬浮胶囊（原 `capsule/` 包）已于 v0.0.1 移除，入口/组件/权限声明无残留；其共享 UI 逻辑由 `card/` 承接。整改记录见 [remediation-2026-12-11.md](remediation-2026-12-11.md)。
+
 ## 1. 模块与分层
 
 仓库有两个 Gradle 模块:
