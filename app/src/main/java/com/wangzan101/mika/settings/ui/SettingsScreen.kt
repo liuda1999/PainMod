@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.R
+import com.wangzan101.mika.assistant.ui.AssistantRoleRow
 import com.wangzan101.mika.cap.sandbox.SandboxState
 import com.wangzan101.mika.cap.web.WebProxy
 import com.wangzan101.mika.core.agent.SpeedFlags
@@ -767,6 +768,9 @@ internal fun ActionsCategoryScreen(
                 RowValue(notifText, notifTone)
                 RowChevron()
             }
+        }
+        GroupCard {
+            AssistantRoleRow()
         }
         GroupCard {
             ListRow(MikaIcons.Shield, stringResource(R.string.appaccess_title), first = true, onClick = onOpenAppAccess) { RowChevron() }
