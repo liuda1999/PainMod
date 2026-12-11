@@ -1,9 +1,9 @@
 name: PainMod Dev APK
 
-# Build the owner's feature branch without requiring a PR or a main-branch push.
+# Build the owner's main branch without requiring a PR or CI: uploads a side-by-side dev APK.
 on:
   push:
-    branches: [feat/capsule-controls]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -45,7 +45,7 @@ jobs:
           {
             printf '%s\n' '## PainMod Dev test APK'
             printf '%s\n' 'Download the PainMod-Dev artifact below, unzip it, and install the APK.'
-            printf '%s\n' 'Package: com.wangzan101.mika.dev. It installs alongside PainMod; configure its model and phone permissions separately.'
+            printf '%s\n' 'Package: com.tongkumozu.app.dev. It installs alongside PainMod; configure its model and phone permissions separately.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test APK
         uses: actions/upload-artifact@v7

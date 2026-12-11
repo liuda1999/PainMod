@@ -175,6 +175,8 @@ tasks.register<Test>("relayTest") {
     classpath = sourceSets.test.get().runtimeClasspath
     include("**/RelayGatewayIntegrationTest*")
     systemProperty("mika.relayBinary", layout.buildDirectory.file("relay-check/mika-relay").get().asFile.absolutePath)
+    // 网关全链路也经真实 Python CLI;-PmikaPython 与 cliContractTest 同一个开关
+    systemProperty("mika.python", providers.gradleProperty("mikaPython").getOrElse("python3"))
 }
 
 val cliContractTest by tasks.registering(Test::class) {

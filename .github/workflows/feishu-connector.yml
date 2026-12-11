@@ -6,7 +6,7 @@ on:
       - 'companions/mika-feishu/**'
       - '.github/workflows/feishu-connector.yml'
   push:
-    branches: [main]
+    branches: [main, master]
     paths:
       - 'companions/mika-feishu/**'
       - '.github/workflows/feishu-connector.yml'
