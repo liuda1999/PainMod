@@ -82,14 +82,22 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
     private val saidLines = ArrayDeque<String>()
 
     /** 锁屏挂起的派单任务(解锁后用户说"继续"即接续执行;经 background 提示给模型)。
-     *  进程被杀也要不断链(2026-12-11):落到 wake/pending_dispatch.json,构造时读回——
-     *  挂起的原话一并恢复进 [saidLines],DeskWords 派单核对才能匹配到整句。 */
-    private val pendingFile = File(context.filesDir, "wake/pending_dispatch.json")
+     *  进程被杀也要不断链(2026-12-11):落到 wake/pending_dispatch.json,首次使用时读回——
+     *  挂起的原话一并恢复进 [saidLines],DeskWords 派单核对才能匹配到整句。
+     *  Service 构造期 base context 还没 attach,getFilesDir 会 NPE:路径与读回都延迟到首次使用。 */
+    private val pendingFile: File by lazy { File(context.filesDir, "wake/pending_dispatch.json") }
     private val pendingDispatch = ArrayDeque<String>()
 
-    init { loadPendingDispatch() }
+    private var pendingLoaded = false
 
-    /** 构造时读回上次进程留下的挂起派单:解锁后甚至重启后说「继续」,链路照样接得上(任务链路连续可追溯)。 */
+    /** 首次用到挂起队列时读回上次进程留下的任务(会话期调用,context 已就绪)。 */
+    private fun ensurePendingLoaded() {
+        if (pendingLoaded) return
+        pendingLoaded = true
+        loadPendingDispatch()
+    }
+
+    /** 读回上次进程留下的挂起派单:解锁后甚至重启后说「继续」,链路照样接得上(任务链路连续可追溯)。 */
     private fun loadPendingDispatch() {
         runCatching {
             if (!pendingFile.isFile) return
@@ -104,6 +112,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
 
     /** 挂起/接续时落盘:只存挂着的任务原话,上限 [PENDING_KEEP] 条。 */
     private fun savePendingDispatch() {
+        ensurePendingLoaded()
         val words = synchronized(pendingDispatch) {
             while (pendingDispatch.size > PENDING_KEEP) pendingDispatch.removeFirst()
             pendingDispatch.toList()
@@ -269,6 +278,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                         val desk = runCatching { app.desks.background(id).render("") }.getOrNull()
                         // 锁屏挂起的任务:用户解锁后说"继续"即由模型重新派单接续(原话已在 saidLines 核对源里);
                         // 最多提示最近 3 条,防背景膨胀
+                        ensurePendingLoaded()
                         val pendingHint = synchronized(pendingDispatch) {
                             pendingDispatch.takeLast(3).joinToString("；") { it.take(80) }.takeIf { it.isNotBlank() }
                         }?.let { "[挂起任务]:用户解锁后说\"继续\"即执行:$it" }
@@ -370,6 +380,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                                     pending.incrementAndGet()
                                     ttsQueue.trySend(bye)
                                     if (words.isNotBlank()) saidLines.addLast(words)
+                                    ensurePendingLoaded()
                                     pendingDispatch.addLast(words)
                                     savePendingDispatch()
                                     return buildJsonObject {
@@ -380,6 +391,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                                 }
                                 val exec = executor ?: return buildJsonObject { put("status", "failed"); put("reason", "session not ready") }
                                 val result = exec.execute(name, arguments)
+                                ensurePendingLoaded()
                                 pendingDispatch.removeAll { it == words }
                                 savePendingDispatch()
                                 return result
