@@ -55,7 +55,8 @@ class GeminiModel(
 
     override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
         val (status, retryAfter, text) = requestWithKeyRotation(::resolveKey, onKeyRejected, ::mapError) { key ->
-            HttpSupport.execute(http, request(system, messages, tools, stream = false, key = key.orEmpty()))
+            // 非流式整个调用限时:服务端接了请求迟迟不回话时到点中止,不把推理服务的槽位无限占住
+            HttpSupport.execute(http, request(system, messages, tools, stream = false, key = key.orEmpty()), HttpSupport.NON_STREAM_CALL_TIMEOUT_MS)
         }
         if (status !in 200..299) throw mapError(status, retryAfter, text)
         return parse(text)

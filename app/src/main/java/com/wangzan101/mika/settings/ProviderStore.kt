@@ -190,7 +190,13 @@ class ProviderStore(
         internal const val USE_NONE = "none"
 
         // 连服务商的客户端都经 NetProxy 建:走设置 › 网络代理,本机、局域网地址(本地模型)直连
-        internal val http by lazy { NetProxy.shared.client(OkHttpClient.Builder().readTimeout(DEFAULT_MODEL_READ_TIMEOUT_SECONDS.toLong(), TimeUnit.SECONDS)) }
+        // 建连、写超时收口:挂死的请求尽快失败,不占着推理服务的槽位(实测单槽 llama-server 被堵死,见 P1);
+        // 读超时保持流式语义(生成多久都可能),流停滞由 HttpSupport 的 SseStallWatch 按无数据时长判定。
+        internal val http by lazy {
+            NetProxy.shared.client(OkHttpClient.Builder()
+                .connectTimeout(15, TimeUnit.SECONDS).writeTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(DEFAULT_MODEL_READ_TIMEOUT_SECONDS.toLong(), TimeUnit.SECONDS))
+        }
 
         /** 和对话模型共用的连接池;同一服务商的其他请求(如语音转写)也用它。 */
         val modelHttp: OkHttpClient get() = http
