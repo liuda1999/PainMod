@@ -29,7 +29,6 @@
     <string name="about_follow">Theo dõi tác giả</string>
     <string name="about_follow_sub">X %1$s, là người đầu tiên biết về tính năng mới</string>
     <string name="about_repo">Mã nguồn</string>
-    <string name="about_repo_sub">%1$s · hoan nghênh tặng sao</string>
     <string name="about_guide">Hướng dẫn &amp; cách đóng góp</string>
     <string name="about_guide_sub">Bắt đầu sử dụng; bổ sung kiến thức ứng dụng ngay cả khi không biết lập trình</string>
     <string name="about_data_note">Những gì bạn gửi cho PainMod — tin nhắn, nội dung màn hình và ảnh chụp màn hình — chỉ được gửi tới nhà cung cấp mô hình bạn đã thiết lập. PainMod không có máy chủ riêng và không thu thập dữ liệu nào của bạn; việc kiểm tra cập nhật sẽ liên hệ GitHub hoặc các mirror bạn đã bật.</string>

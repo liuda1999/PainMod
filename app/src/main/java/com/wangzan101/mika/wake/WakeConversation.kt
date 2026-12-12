@@ -355,9 +355,13 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                                 sentenceBuf.append(buf.substring(cut + 1))
                                 if (sentence.isNotEmpty()) {
                                     // 问题 1(用户实测):单句 >200 字先按逗号/硬切分再入队,防超长文本轰炸
-                                    for (chunk in splitLongSentenceForTest(sentence)) {
-                                        pending.incrementAndGet()
-                                        ttsQueue.trySend(chunk)
+                                    // 休眠告别(2026-12-12 用户实测):sleep_mode 已由工具层播告别语,模型的收尾回信
+                                    // 只上屏不再播——提示词的「别复述」是软约束,拦不住模型照例客套一句,听感就是重复回复
+                                    if (!sleepAfterReply) {
+                                        for (chunk in splitLongSentenceForTest(sentence)) {
+                                            pending.incrementAndGet()
+                                            ttsQueue.trySend(chunk)
+                                        }
                                     }
                                 }
                             }
@@ -442,8 +446,8 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                     // 全文生成完:残余半句也入队播完
                     val tail = sentenceBuf.toString().trim()
                     sentenceBuf.setLength(0)
-                    if (tail.isNotEmpty()) {
-                        // 尾句可能没有句末标点,同样走超长切分(问题 1)
+                    if (tail.isNotEmpty() && !sleepAfterReply) {
+                        // 尾句可能没有句末标点,同样走超长切分(问题 1);休眠告别后静默(同上)
                         for (chunk in splitLongSentenceForTest(tail)) {
                             pending.incrementAndGet()
                             ttsQueue.trySend(chunk)

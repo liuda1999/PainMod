@@ -25,12 +25,10 @@ class ChatCopyTest {
     }
 
     /** 顶部推广卡:三张,第一张是 GitHub star,每张都有标题、说明和提示词。 */
-    @Test fun promosStartWithGithubStar() {
+    @Test fun promosAreEmptyAfterUpstreamRetirement() {
+        // 上游推广卡(star 原仓库/关注作者/分享链接)已下架:链接指向原项目,fork 后不再适用
         val promos = ChatCopy.promos
-        assertEquals(3, promos.size)
-        assertEquals(ChatCopy.ExampleKind.Web, promos.first().kind)
-        assertTrue(promos.first().prompt.contains("https://github.com/wangzan101/mika"))
-        promos.forEach { assertTrue(it.title.isNotBlank() && it.prompt.isNotBlank() && !it.blurb.isNullOrBlank()) }
+        assertTrue("promos should be empty", promos.isEmpty())
     }
 
     @Test fun taskCostShowsTwoDecimalPlaces() {

@@ -29,7 +29,6 @@
     <string name="about_follow">Seguir al autor</string>
     <string name="about_follow_sub">X %1$s, para enterarte primero de las novedades</string>
     <string name="about_repo">Código fuente</string>
-    <string name="about_repo_sub">%1$s · las estrellas son bienvenidas</string>
     <string name="about_guide">Guía y cómo contribuir</string>
     <string name="about_guide_sub">Primeros pasos; añade conocimiento de apps aunque no programes</string>
     <string name="about_data_note">Lo que le envías a PainMod (mensajes, contenido de la pantalla y capturas) va solo al proveedor de modelos que configuraste. PainMod no tiene servidores propios y no recoge ninguno de tus datos; al buscar actualizaciones se conecta con GitHub o con las réplicas que activaste.</string>

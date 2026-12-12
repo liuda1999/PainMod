@@ -1146,8 +1146,11 @@ function syncComposer() {
     goal = $("goal"),
     key = route.key || "";
   if (key !== composerKey) {
-    // 连接落地前后路由会从「未选中」(@new 或还没目标)切到具体会话:用户已输入、还没落位的草稿要跟过去,
-    // 不能在刷新落地的那一刻把正在打的字清掉。用户自己点过会话/新对话之后,各键草稿各自保留,不迁移。
+    // Across a connect the route can jump from "nothing chosen yet" (@new or no
+    // target) to a concrete conversation: a draft the user already typed must
+    // follow along, not get wiped the moment the connection lands. Once the user
+    // has picked a chat or new conversation themselves, each key keeps its own
+    // draft; nothing migrates then.
     const untargeted = composerKey === fresh || composerKey === "";
     const pending = untargeted && !userChoseGroup ? drafts.get(composerKey) : undefined;
     if (pending !== undefined && pending.trim() && !drafts.has(key)) drafts.set(key, pending);

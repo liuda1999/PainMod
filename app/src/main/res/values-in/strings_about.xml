@@ -29,7 +29,6 @@
     <string name="about_follow">Ikuti pembuat</string>
     <string name="about_follow_sub">X %1$s, jadi yang pertama tahu fitur baru</string>
     <string name="about_repo">Kode sumber</string>
-    <string name="about_repo_sub">%1$s · beri bintang ya</string>
     <string name="about_guide">Panduan &amp; cara berkontribusi</string>
     <string name="about_guide_sub">Mulai memakai; tambahkan pengetahuan aplikasi tanpa perlu coding</string>
     <string name="about_data_note">Apa yang Anda kirim ke PainMod — pesan, isi layar, dan tangkapan layar — hanya dikirim ke penyedia model yang Anda atur. PainMod tidak punya server sendiri dan tidak mengumpulkan data Anda; pemeriksaan pembaruan menghubungi GitHub atau mirror yang Anda aktifkan.</string>

@@ -29,7 +29,6 @@
     <string name="about_follow">개발자 팔로우</string>
     <string name="about_follow_sub">X %1$s, 새 기능을 가장 먼저 만나 보세요</string>
     <string name="about_repo">소스 코드</string>
-    <string name="about_repo_sub">%1$s · 별은 언제나 환영이에요</string>
     <string name="about_guide">가이드 및 기여 방법</string>
     <string name="about_guide_sub">시작하기, 코딩을 몰라도 앱 지식을 추가할 수 있어요</string>
     <string name="about_data_note">PainMod에 보내는 내용(메시지, 화면 내용, 스크린샷)은 직접 설정한 모델 제공업체에게만 전달돼요. PainMod는 자체 서버가 없고 데이터를 수집하지 않아요. 업데이트 확인은 GitHub 또는 활성화한 미러에 연결해요.</string>

@@ -29,7 +29,6 @@
     <string name="about_follow">关注作者</string>
     <string name="about_follow_sub">X %1$s，第一时间看新功能</string>
     <string name="about_repo">开源仓库</string>
-    <string name="about_repo_sub">%1$s · 欢迎点星</string>
     <string name="about_guide">使用说明与参与方式</string>
     <string name="about_guide_sub">上手指南；不会写代码也能补充 App 知识</string>
     <string name="about_data_note">你发给 痛苦模组 的话、屏幕内容和截图，只发给你自己设置的模型服务商。痛苦模组 没有自己的服务器，不收集你的数据；检查更新时会访问 GitHub 或你启用的镜像。</string>

@@ -29,7 +29,6 @@
     <string name="about_follow">Follow the author</string>
     <string name="about_follow_sub">X %1$s, first to hear about new features</string>
     <string name="about_repo">Source code</string>
-    <string name="about_repo_sub">%1$s · stars welcome</string>
     <string name="about_guide">Guide &amp; how to contribute</string>
     <string name="about_guide_sub">Getting started; add app knowledge even without coding</string>
     <string name="about_data_note">What you send PainMod — messages, screen content and screenshots — goes only to the model provider you set up. PainMod has no servers of its own and collects none of your data; update checks contact GitHub or your enabled mirrors.</string>

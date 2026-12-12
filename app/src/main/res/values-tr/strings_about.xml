@@ -29,7 +29,6 @@
     <string name="about_follow">Yazarı takip et</string>
     <string name="about_follow_sub">X %1$s, yeni özelliklerden ilk haberdar olun</string>
     <string name="about_repo">Kaynak kod</string>
-    <string name="about_repo_sub">%1$s · yıldızlar makbule geçer</string>
     <string name="about_guide">Kılavuz ve nasıl katkıda bulunulur</string>
     <string name="about_guide_sub">Başlangıç; kod yazmadan bile uygulama bilgisi ekleyin</string>
     <string name="about_data_note">PainMod\'ya gönderdikleriniz — mesajlar, ekran içeriği ve ekran görüntüleri — yalnızca kurduğunuz model sağlayıcısına gider. PainMod\'nın kendi sunucuları yoktur ve verilerinizi toplamaz; güncelleme denetimleri GitHub veya etkinleştirdiğiniz yansılarla iletişim kurar.</string>

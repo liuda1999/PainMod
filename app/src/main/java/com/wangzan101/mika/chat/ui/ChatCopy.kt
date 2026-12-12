@@ -5,7 +5,6 @@ import com.wangzan101.mika.core.agent.AttachedPage
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.i18n.uiLocale
 import com.wangzan101.mika.i18n.trPlural
 
 /** 对话页上按状态算出来的文字;不碰界面,单测直接测。 */
@@ -27,20 +26,12 @@ object ChatCopy {
     enum class ExampleKind { Web, Follow, GroupChat, Share, Alarm, Schedule }
     data class Example(val kind: ExampleKind, val title: String, val prompt: String, val blurb: String? = null)
 
-    /** 界面是不是中文。中文界面的推广卡用国内 App(小红书、微信),其他语言用海外的。 */
-    private fun chineseUi(): Boolean = uiLocale().language == "zh"
-
     /**
-     * 空对话顶部的推广卡,写死在这里,每次按当前界面语言取,点了填进去的也是当前语言。
-     * 中文:GitHub star、小红书关注、微信群总结;其他语言:GitHub star、X 关注、把 PainMod 分享给朋友。
+     * 空对话顶部的推广卡(2026-12-12 下架):原三张是上游仓库的 star/关注/分享卡,链接指向原项目,
+     * fork 后不再适用——星云里只显示本机应用与功能示例,不再放推广卡。
      * 用户自己加的任务不在这里,在输入框加号面板里。
      */
-    val promos get() = listOf(
-        Example(ExampleKind.Web, tr(R.string.chat_example_github_star_title), tr(R.string.chat_example_github_star), tr(R.string.chat_example_github_star_blurb)),
-        Example(ExampleKind.Follow, tr(R.string.chat_example_follow_title), tr(R.string.chat_example_follow), tr(R.string.chat_example_follow_blurb)),
-        if (chineseUi()) Example(ExampleKind.GroupChat, tr(R.string.chat_example_group_summary_title), tr(R.string.chat_example_group_summary), tr(R.string.chat_example_group_summary_blurb))
-        else Example(ExampleKind.Share, tr(R.string.chat_example_share_title), tr(R.string.chat_example_share), tr(R.string.chat_example_share_blurb)),
-    )
+    val promos: List<Example> get() = emptyList()
 
     /**
      * 推荐任务(加号面板里那份)第一次初始化用的内容。只在本机还没有保存过时用一次,
@@ -64,6 +55,7 @@ object ChatCopy {
             R.string.chat_example_github_star_title to R.string.chat_example_github_star,
             R.string.chat_example_follow_title to R.string.chat_example_follow,
             R.string.chat_example_group_summary_title to R.string.chat_example_group_summary,
+            R.string.chat_example_share_title to R.string.chat_example_share,
         )
         return com.wangzan101.mika.i18n.AppLanguage.entries.mapNotNull { it.tag }.flatMap { tag ->
             val config = android.content.res.Configuration(context.resources.configuration)
