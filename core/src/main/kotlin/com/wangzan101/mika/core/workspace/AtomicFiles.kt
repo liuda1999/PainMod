@@ -72,7 +72,10 @@ object AtomicFiles {
     ): Boolean = write(target, text.toByteArray(Charsets.UTF_8), durable, move, fallback, temp)
 
     private fun replace(temp: File, target: File, move: Move): Boolean = when (move) {
-        Move.Rename -> temp.renameTo(target)
+        // Android/POSIX 上 renameTo 就是原子替换(目标存在则整个换掉);Windows JVM 的 renameTo 遇到已存在的目标
+        // 会直接失败,这里用 Files.move(REPLACE_EXISTING) 兜底,把本机测试环境对齐到同一语义。真机上 renameTo
+        // 对已存在目标照常成功,永远走不到兜底分支。
+        Move.Rename -> temp.renameTo(target) || moveReplacing(temp, target)
         Move.Atomic -> {
             Files.move(temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
             true
@@ -83,6 +86,21 @@ object AtomicFiles {
         } catch (_: Exception) {
             temp.renameTo(target)
         }
+    }
+
+    /** Windows 上目标正被别的句柄(并发读、杀毒扫描)短暂占用时替换会失败:优先单调用原子替换(MoveFileEx REPLACE,
+     *  避免 JDK Files.move(REPLACE_EXISTING)「先删后移」在竞争下的目标丢失窗口),小退避重试。
+     *  目标是目录时直接失败(文件不能替换目录,JDK 的「先删后移」会穿过空目录),交回上层 fallback。 */
+    private fun moveReplacing(temp: File, target: File): Boolean {
+        if (target.isDirectory) return false
+        for (attempt in 1..4) {
+            if (runCatching {
+                    Files.move(temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+                }.isSuccess) return true
+            if (runCatching { Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING) }.isSuccess) return true
+            Thread.sleep(10L * attempt)
+        }
+        return false
     }
 
     /** 坏文件怎么留现场。名字都是 `<原名>.<标签>-<时间>`，[dedupe] 时同名已存在就加 `-1`、`-2`…… */
@@ -109,7 +127,11 @@ object AtomicFiles {
         if (dedupe) while (backup.exists()) backup = File(file.parentFile, "$base-${n++}")
         return when (style) {
             Quarantine.CopyCorrupt -> { file.copyTo(backup); backup }
-            Quarantine.RenameCorrupt, Quarantine.RenameBad -> backup.takeIf { file.renameTo(it) }
+            // 与 [replace] 的 Rename 同一语义:POSIX 上 renameTo 会覆盖已存在的目标(dedupe=false 的场景),
+            // Windows JVM 不覆盖,用 Files.move 兜底对齐;源不存在时两条路都失败,仍返回 null。
+            Quarantine.RenameCorrupt, Quarantine.RenameBad -> backup.takeIf {
+                file.renameTo(it) || runCatching { Files.move(file.toPath(), it.toPath(), StandardCopyOption.REPLACE_EXISTING) }.isSuccess
+            }
             Quarantine.MoveBroken -> { Files.move(file.toPath(), backup.toPath(), StandardCopyOption.ATOMIC_MOVE); backup }
         }
     }

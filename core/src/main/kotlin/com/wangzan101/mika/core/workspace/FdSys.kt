@@ -136,7 +136,8 @@ object NioFdSys : FdSys {
     override fun lstat(dir: OpenFd, name: String): FdStat? = statOf(fd(dir).path.resolve(name))
 
     override fun readlink(dir: OpenFd, name: String): String? =
-        runCatching { Files.readSymbolicLink(fd(dir).path.resolve(name)).toString() }.getOrNull()
+        // Windows 把链接目标里的「/」读成「\」;真机 readlink 返回存储原样(POSIX 形式),近似实现同样归一。
+        runCatching { Files.readSymbolicLink(fd(dir).path.resolve(name)).toString().replace('\\', '/') }.getOrNull()
 
     override fun list(dir: OpenFd): List<String> = Files.list(fd(dir).path).use { s -> s.map { it.fileName.toString() }.toList() }
 

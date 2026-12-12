@@ -51,7 +51,11 @@ object SandboxPaths {
             val p = cur.toPath()
             if (Files.isSymbolicLink(p)) {
                 if (!Files.exists(p)) return null
-                cur = cur.canonicalFile
+                // 显式解析链接目标:Windows 的 File.canonicalFile 不解析符号链接(只规范大小写/短名),
+                // 隐式依赖它会让「链接指到 root 外」的检查在 Windows 上失效;readSymbolicLink 两个平台都给出目标。
+                var target = Files.readSymbolicLink(p)
+                if (!target.isAbsolute) target = p.parent.resolve(target)
+                cur = target.toFile().canonicalFile
                 if (!inside(cur, base)) return null
             }
         }
