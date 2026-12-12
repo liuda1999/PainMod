@@ -506,7 +506,6 @@ internal fun PersonalHeader(
                     ) {
                         MikaLogo(52.dp, corner = 26.dp)
                     }
-                    Text("PainMod", Modifier.padding(top = 7.dp), style = MikaType.Title.copy(fontWeight = WordmarkWeight), color = c.ink)
                 }
                 if (frame != null) {
                     Image(

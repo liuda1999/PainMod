@@ -83,6 +83,8 @@ internal fun EmptyState(
     /** 输入框此刻有焦点:失焦的那一刻建议栏就开始退,不等收键盘的动画放完。 */
     fieldFocused: Boolean = false,
     onPick: (RecommendedTask) -> Unit,
+    /** 点星云中心 logo(原顶栏标题入口迁来):空对话里才有星云,其他入口不变。 */
+    onLogoClick: (() -> Unit)? = null,
 ) {
     val c = MikaTheme.colors
     val context = LocalContext.current
@@ -109,6 +111,7 @@ internal fun EmptyState(
                     all.apps, all.promos, paused = active, reduceMotion = reduceMotion,
                     onShow = { idea, promo, tint -> linked = Linked(idea, promo) },
                     onTap = { app -> app.idea?.let { onPick(it.task) } },
+                    onLogoClick = onLogoClick,
                     modifier = Modifier.fillMaxSize().graphicsLayer {
                         alpha = enter.value
                         scaleX = 0.96f + 0.04f * enter.value

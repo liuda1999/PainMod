@@ -61,6 +61,8 @@ internal fun AppNebula(
     reduceMotion: Boolean,
     onShow: (Idea, Promo?, Color) -> Unit,
     onTap: (NebulaApp) -> Unit,
+    /** 点中星云中心 logo(2026-12-12):原顶栏标题的入口迁到这里,空时中心不可点。 */
+    onLogoClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val sim = remember(apps) { NebulaSim(apps, promos, Random(System.nanoTime())) }
@@ -91,8 +93,23 @@ internal fun AppNebula(
     val colors = MikaTheme.colors
     val logo = rememberMikaLogoPainter()
     Canvas(
-        modifier.testTag("empty-nebula").pointerInput(sim) {
-            detectTapGestures { pos -> sim.hit(pos)?.let { node -> sim.tap(node); tap(node.app) } }
+        modifier.testTag("empty-nebula").pointerInput(sim, onLogoClick) {
+            detectTapGestures { pos ->
+                // 中心 logo 命中优先于星云节点;判定式与 drawCenter 的绘制公式一致(58*unit*k 圆角块,余量 1.2)
+                if (onLogoClick != null) {
+                    val unit = 1.dp.toPx()
+                    val radius = min(size.width * 0.34f, size.height * 0.36f)
+                    val k = radius / (132 * unit)
+                    val half = 58 * unit * k / 2 * 1.2f
+                    if (kotlin.math.abs(pos.x - size.width / 2f) < half &&
+                        kotlin.math.abs(pos.y - size.height / 2f) < half
+                    ) {
+                        onLogoClick()
+                        return@detectTapGestures
+                    }
+                }
+                sim.hit(pos)?.let { node -> sim.tap(node); tap(node.app) }
+            }
         },
     ) {
         if (frame < 0) return@Canvas // 读一下 frame:每帧重画
