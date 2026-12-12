@@ -231,7 +231,10 @@ class CommittedCatalogTest(unittest.TestCase):
         kws = self.catalog["packs"][4]
         self.assertEqual(kws["family"], "kws")
         self.assertEqual(kws["recommendedFor"], [])
-        self.assertTrue(kws["upstream"].startswith("https://hf-mirror.com/"))
+        self.assertTrue(kws["upstream"].startswith("https://huggingface.co/"))
+        # App 侧 DownloadUrls 只认 huggingface.co / raw.githubusercontent.com 的固定提交地址,
+        # kws 包的 upstream 必须落在同一形式上,否则内置清单过不了白名单。
+        self.assertRegex(kws["upstream"], r"https://huggingface\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/")
 
     def test_asset_names_are_unique(self):
         names = [publish.asset_name(p["id"], f["name"]) for p in self.catalog["packs"] for f in p["files"]]
