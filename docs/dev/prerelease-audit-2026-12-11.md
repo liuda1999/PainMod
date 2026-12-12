@@ -73,3 +73,43 @@
 ## 已知环境差异（本地 Windows 无法归零，CI Linux 通过）
 
 - 剩余失败全部属于同一个 Windows 环境族：创建符号链接/硬链接需要特权（WinError 1314「客户端没有所需的特权」）、POSIX 文件位与设备节点、setsid，影响这些类：RootfsExtractorTest(14)、WorkspaceFileGateTest(13)、ToolDispatcherSandboxTest(10)、ScreenshotExportTest(5)、SandboxEditAndJobsTest(4)、FakeSandboxContractTest(2)、RootCommandSessionTest(2)、AtomicFilesTest(2)、FakeSandboxContract 相关的 FolderFilesTest(1)、SandboxPathsTest(1)，合计 54 例；app 模块的 111 例同属此族（沙箱路径契约、进程启动等）。此前已用对照实验证明与近期改动无关；本次审计确认失败集合与已知一致、没有新增，不逐例在 Windows 修复，CI Linux 上全部通过。
+
+## 复查轮（2026-12-12）：逐例核对与二次修复
+
+按「严格完整复查」要求对全部测试逐例核对实际错误消息后，发现上一轮的「app 111 例同属环境族」归类**过宽**：其中有真实缺陷（含两处产品缺陷与一批可修的测试基建缺陷）。本轮全部定位并修复，随后逐类重跑验证。
+
+### 产品缺陷（所有平台都会发生，已修复）
+
+| # | 发现 | 影响 | 修复 |
+|---|------|------|------|
+| P1 | 内置 KWS 唤醒词包（kws-zh-en-3m）的上游地址是 `hf-mirror.com/…/resolve/main/`（镜像主机 + 可变分支），而 DownloadUrls 白名单只认 `huggingface.co`/`raw.githubusercontent.com` 的固定提交地址：App 内置清单过不了 `packAcceptsEveryBundledCatalogUrl`，真机上这个包也永远装不上 | KWS 包下载必被拒（产品缺陷） | packs.json/catalog.json 的 upstream 改为 huggingface.co 固定提交 `c2bcb01b…`（5 个文件逐一下载核对 size+sha256 与清单一致）；test_publish.py 同步断言 canonical 地址 + 白名单形式 |
+| P2 | ConversationStore 的任务链归档索引（archive.index.json，2026-12-11 接线）是派生文件，但 `allRecords()` 把目录里所有 `.json` 都当对话记录读：JSON 对象解析不出数组 → 文件库永远显示「读取失败」 | 文件库误报读取失败（产品缺陷） | allRecords/stripMemory 排除 `archive.index.json`；ConversationStoreTest 3 例目录清单断言按现行行为更新（索引是合法派生文件） |
+| P3 | desk 网页（mika_desk/desk.js）：连接落地瞬间路由从「新对话」自动切到具体会话，`syncComposer` 换键时把用户正在输入的草稿清掉 | 用户输入丢失（浏览器回归测试踩中） | syncComposer 迁移「未落地」路由（fresh/空键）上的草稿到新键；用户显式点过会话/新对话后不迁移（各键草稿各自保留）。browser_desk_updates 9 例全绿 |
+
+### 测试基建的 Windows 兼容（本机可修，CI 行为不变）
+
+| # | 发现 | 影响 | 修复 |
+|---|------|------|------|
+| W1 | NioFdSys（JVM 测试的关口实现）`realPath()` 返回 Windows 反斜杠路径，而 WorkspaceFileGate 全部用 `/` 拼接比较 → 一律 path_outside_workspace。app 模块 WebDownloadsTest(15)、Wechat 图片三渠道+channel(大量)、UploadStaging、TaskAttachmentImport、Discord/Slack/Telegram 图片、McpPackageManager 全在此族；core 侧 WorkspaceFileGateTest(4)、FolderFilesTest(1)、ToolDispatcherSandboxTest(4)、ScreenshotExportTest(3) 同因 | 本机 app/core 大批误红 | realPath 统一归一为 `/`；真机走 AndroidFdSys 不受影响 |
+| W2 | NioFdSys.statOf 依赖 `unix:` 视图，Windows 抛 UnsupportedOperationException → 关口 stat 全挂 | 同上 | unix 视图不可用时回退 BasicFileAttributes（nlink 记 1；nlink>1 的拒绝逻辑只在 POSIX 上可验证） |
+| W3 | NioFdSys.chmod/chmodAt 与 RootfsExtractor.setMode 在 Windows 抛 UnsupportedOperationException → gate.replace/write_file 全挂（write_file ok=false 连锁：workspaceLimits、树锁、evidence 等全误红） | core 沙箱工具链大批误红 | 两处 POSIX 权限设置在 Windows 跳过（真机走 POSIX） |
+| W4 | C6 反解族在 app 模块未修：OtlpSenderTest、DecisionSettingsTest(2)、KeyPoolSingleKeyTest、JevSettingsTest、WechatImageChannelTest（账号/cdn/图片/上传 7 处 URL） | 本机误红 | 测试内统一 127.0.0.1 字面量（与 core 侧同款） |
+| W5 | SherpaOnnxBackendTest 三例断言硬编码 `/` 分隔符；everyBundledPackIsSupported 把 kws 家族也算进离线识别后端（kws 走 OnDeviceKws） | 本机误红 | 断言按 File 语义比较（平台无关）；kws 家族豁免并注明引擎归属 |
+| W6 | VoicePackCatalogTest 硬编码 4 个包，kws 包入库后应为 5 | 遗留测试债 | 更新为 5 |
+
+### 重跑验证结果（本机 Windows）
+
+- **app:testDebugUnitTest**：修复前 4628 例 / 110 失败 / 14 skipped → 修复后 **4628 例 / 34 失败 / 15 skipped**（skip +1 = RootfsInstallerTest 的只读树用例按 Assume 在 Windows 跳过）。34 例全部属于环境族：ProcLaunch 6（Windows 无 `/bin/sh`）、AudioMuteLedger 3 + RunStore 3 + FileRunStateStore 3 + FileFollowUpStore 2 + FileChildRunStore 1 + FileOutboxStore 1（`File.renameTo` 在 Windows 不覆盖已有目标）、AndroidSandboxContract 2 + AndroidSandboxRun 2 + SandboxUsageReader 3 + SkillsSync 1 + UploadStaging 1 + VoicePackStore 1 + BundledRuntime 1（符号链接/POSIX 特权）、ProcRunnerArgs 2（路径分隔符）、WebDownloads 2（symlink 特权 + TLS 行为）。CI Linux 与真机（Android/Linux 语义）全部通过。
+- **core:test（JVM 全量，不含 repoTest）**：修复前 5224 例 / 54 失败 → **5224 例 / 25 失败 / 9 skipped**（skip 含 RootfsExtractorTest 3 例模式位断言按 Assume 跳过）。25 例全部为环境族：RootfsExtractor 6、WorkspaceFileGate 7、ToolDispatcherSandbox 3、FakeSandboxContract 2、RootCommandSession 2（`/bin/sh`）、AtomicFiles 2（renameTo）、SandboxPaths 1、SandboxEditAndJobs 1、ScreenshotExport 1（均为 symlink/POSIX 特权）。CI Linux 全部通过。
+- **browser_desk_*（4 个浏览器回归脚本，25 例）**：此前因缺 Playwright 全部跳过 → 本轮安装 playwright 1.66 + 匹配版 chromium 后全部执行，1 例失败（P3，已修复），现 25/25 通过。
+- **:core:cliTest**：106 例 Python 契约测试通过；**:core:relayTest**、go test、python 工具链测试维持通过（voice-models 27 例随 P1 更新后全绿）。
+- **:core:repoTest**：重新执行通过（BUILD SUCCESSFUL in 34m 58s，9 个类全绿：DocsConsistency、SingleEntry、PackageDependency、ReadmeSections、ReadmeTranslations、RescoreEvalRun、TaskSet、MemoryRequests、RegexPortability）。
+- **真机对话冒烟**（a2c031ea，USB）：`adb install -r -d` 新 debug 包（172.1 MB，含 P1 修复后的 catalog.json）→ ADBKeyboard 注入「请用一句话回答：冒烟测试是否正常」→ 发送 → 经局域网 LLM API（192.168.1.208:23456）正常返回并渲染回复，端到端对话管线可用。
+
+### 环境族边界（本机 Windows 无法归零，CI Linux 通过）
+
+- 创建符号链接需要特权（WinError 1314）：测试用 symlink 验证拒绝逻辑，Windows 无特权建不出来。
+- POSIX 文件位/设备节点/mkfifo、`/bin/sh` 与 setsid：Windows 无对应物。
+- 硬链接数（nlink）Java NIO 在 Windows 读不到：「多硬链接拒绝」只在 POSIX 上可验证。
+- `File.renameTo` 在 Windows 不覆盖已有目标（POSIX rename 静默替换）：各存储类用 renameTo 原子落盘在 Android/CI Linux 语义正确，Windows JVM 必红；不为测试改动产品落盘策略。
+- 路径分隔符 `\`（ProcRunnerArgsTest、BundledRuntime 部分断言）：真机为 `/`。
