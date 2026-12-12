@@ -99,7 +99,6 @@ import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.components.FooterNote
-import com.wangzan101.mika.ui.components.ProgressDots
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.ui.theme.MikaShapes
 import androidx.compose.runtime.setValue
@@ -109,7 +108,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.settings.ui.models.refresh
 import com.wangzan101.mika.setup.ui.Onboarding
+import com.wangzan101.mika.setup.ui.OnboardingBackground
+import com.wangzan101.mika.setup.ui.OnboardingProgressDots
+import com.wangzan101.mika.setup.ui.OnboardingSkin
 import com.wangzan101.mika.setup.ui.OnboardingStep
+import com.wangzan101.mika.setup.ui.onboardingEnter
 import com.wangzan101.mika.ui.DiagnosticsSheet
 
 /** 用户确认做好的几步,转屏、进后台后还在。 */
@@ -387,13 +390,14 @@ fun PhoneSetupContent(
     fun revisitable(step: SetupStep) = canRevisit && step != view.current && step in PhoneSetupFlow.REVISITABLE &&
         view.marks.getValue(step) in setOf(StepMark.Done, StepMark.Skipped, StepMark.Failed)
     var moreOpen by remember { mutableStateOf(false) }
-    PlainListTheme {
+    val content: @Composable () -> Unit = {
         val c = MikaTheme.colors
-        PageBackground {
+        val page: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
                 val moreLabel = stringResource(R.string.more)
                 TopBar(
                     PhoneSetupCopy.BAR_TITLE, MikaIcons.Back, onClose, stringResource(R.string.back),
+                    background = if (onboarding) androidx.compose.ui.graphics.Color.Transparent else MikaTheme.colors.bg,
                     right = onDiagnostics?.let {
                         { Box(Modifier.testTag("setup-more")) { BarIconButton(MikaIcons.More, moreLabel, { moreOpen = true }) } }
                     },
@@ -447,8 +451,11 @@ fun PhoneSetupContent(
                         FooterNote(if (view.phase == SetupPhase.Success) PhoneSetupCopy.successNote(view.restart) else PhoneSetupCopy.INTRO_SHORT)
                     }
                 }
-                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
-                    if (onboarding) ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Phone), Modifier.padding(bottom = 8.dp))
+                Column(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                        .then(if (onboarding) Modifier.onboardingEnter(1) else Modifier),
+                ) {
+                    if (onboarding) OnboardingProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Phone), Modifier.padding(bottom = 8.dp))
                     when (view.phase) {
                         SetupPhase.Success -> MikaButton(
                             if (onboarding) PhoneSetupCopy.START_USING else PhoneSetupCopy.SUCCESS_DONE, onClose,
@@ -464,10 +471,13 @@ fun PhoneSetupContent(
                 }
             }
         }
+        if (onboarding) OnboardingBackground(content = page) else PageBackground(content = page)
         if (moreOpen && onDiagnostics != null) {
             ActionSheet(null, listOf(SheetAction(PhoneSetupCopy.DIAGNOSTICS, MikaIcons.Copy, onClick = onDiagnostics)), onDismiss = { moreOpen = false })
         }
     }
+    // 向导最后一步走深空星云皮肤;设置里重新配对保持简约列表
+    if (onboarding) OnboardingSkin(content = content) else PlainListTheme(content = content)
 }
 
 /**

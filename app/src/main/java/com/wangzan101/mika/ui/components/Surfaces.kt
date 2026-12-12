@@ -145,7 +145,7 @@ fun Modifier.floatShadow(colors: MikaColors, shape: Shape): Modifier =
 /** 一张卡片,内容裁在圆角里(行的按压效果不出角)。 */
 @Composable
 fun MikaCard(modifier: Modifier = Modifier, shape: Shape = if (LocalPlainList.current) PlainCardShape else MikaShapes.Card, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().cardSurface(MikaTheme.colors, shape).clip(shape), content = content)
+    Column(modifier.fillMaxWidth().cardSurfaceSkin(MikaTheme.colors, shape).clip(shape), content = content)
 }
 
 /**
@@ -448,6 +448,42 @@ fun GlassSurface(
 
 /** 简约列表风格开着:分组是大圆角纯白卡片,图标不垫底块,状态胶囊写成灰字。 */
 val LocalPlainList = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/**
+ * 首次上手向导的「深空星云」皮肤开着:卡片走玻璃质感、页面底是星云渐变。
+ * 只在向导三屏里由 OnboardingSkin 提供,其余页面读到的都是 false,样式照旧。
+ */
+val LocalOnboardingSkin = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/**
+ * 卡片底:向导皮肤里用玻璃,其余页面照旧金属质感。
+ * 供卡片、按钮、胶囊在两种观感间切换;[glassCardSurface] 在本文件下面。
+ */
+fun Modifier.cardSurfaceSkin(colors: MikaColors, shape: Shape = MikaShapes.Card): Modifier = composed {
+    if (LocalOnboardingSkin.current) glassCardSurface(colors, shape) else cardSurface(colors, shape)
+}
+
+/**
+ * 玻璃卡片底:半透明浅白 + 细描边 + 顶部一条往下的高光(裁在形状里不越圆角)。
+ * 和金属质感 [cardSurface] 同一套画法,只是没有投影——深空底上玻璃靠描边和高光定形。
+ */
+fun Modifier.glassCardSurface(colors: MikaColors, shape: Shape): Modifier =
+    background(colors.cardTop, shape)
+        .border(1.dp, colors.cardBorder, shape)
+        .drawBehind {
+            val path = when (val o = shape.createOutline(size, layoutDirection, this)) {
+                is Outline.Generic -> o.path
+                is Outline.Rounded -> Path().apply { addRoundRect(o.roundRect) }
+                is Outline.Rectangle -> Path().apply { addRect(o.rect) }
+            }
+            clipPath(path) {
+                val h = 2.dp.toPx()
+                drawLine(
+                    Brush.verticalGradient(0f to colors.cardHighlight, h to Color.Transparent, startY = 0f, endY = h),
+                    Offset(0f, h / 2f), Offset(size.width, h / 2f), h,
+                )
+            }
+        }
 
 /** 简约列表里分组卡片的圆角:对齐 iOS inset grouped(约 12)。 */
 val PlainCardShape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)

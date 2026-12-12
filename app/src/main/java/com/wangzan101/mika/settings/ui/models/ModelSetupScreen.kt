@@ -55,7 +55,6 @@ import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.PageIntro
-import com.wangzan101.mika.ui.components.ProgressDots
 import com.wangzan101.mika.ui.components.TopBar
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -64,7 +63,11 @@ import com.wangzan101.mika.settings.ui.JevSettingsScreen
 import com.wangzan101.mika.settings.ui.UsageAllowanceCard
 import com.wangzan101.mika.settings.ui.UsageCopy
 import com.wangzan101.mika.setup.ui.Onboarding
+import com.wangzan101.mika.setup.ui.OnboardingBackground
+import com.wangzan101.mika.setup.ui.OnboardingProgressDots
+import com.wangzan101.mika.setup.ui.OnboardingSkin
 import com.wangzan101.mika.setup.ui.OnboardingStep
+import com.wangzan101.mika.setup.ui.onboardingEnter
 import com.wangzan101.mika.ui.NavSlide
 import com.wangzan101.mika.ui.rememberPageStates
 import com.wangzan101.mika.ui.Route
@@ -463,21 +466,22 @@ fun ModelSetupContent(
     val scrollState = rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) {
         androidx.compose.foundation.ScrollState(initial = 0)
     }
-    PageBackground {
+    val body: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
             // 设置里的模型类目页用 iOS Large Title:顶栏只留返回键,标题写在内容顶部;上手流程保持紧凑顶栏
             TopBar(
                 if (onboarding) ModelSetupCopy.TITLE else "",
                 MikaIcons.Back, onBack, stringResource(R.string.back),
+                background = if (onboarding) androidx.compose.ui.graphics.Color.Transparent else MikaTheme.colors.bg,
             )
             Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = 16.dp)) {
                 if (!onboarding) LargeTitle(ModelsCopy.TITLE)
                 if (onboarding) {
-                    PageIntro(ModelSetupCopy.LEAD)
+                    PageIntro(ModelSetupCopy.LEAD, Modifier.onboardingEnter(0))
                 }
                 // 上手时先连服务商再选模型;设置里先看用途
                 if (onboarding) {
-                    ProvidersSection(ui, actions)
+                    ProvidersSection(ui, actions, presetPager = true)
                     // 上手时不放「上下文与压缩」,设置里再调
                     RolesSection(ui, onPick, actions.setReasoningEffort)
                     FooterNote(ModelSetupCopy.ONBOARDING_NOTE)
@@ -539,13 +543,15 @@ fun ModelSetupContent(
             }
             // 看键盘实际占的高度;isImeVisible 在系统第一次报告前默认是 true,会把按钮误藏
             if (onboarding && WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
-                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
-                    ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Model), Modifier.padding(bottom = 14.dp))
+                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp).onboardingEnter(1)) {
+                    OnboardingProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Model), Modifier.padding(bottom = 14.dp))
                     MikaButton(ModelSetupCopy.NEXT, actions.next, Modifier.fillMaxWidth().testTag("setup-next"), enabled = ui.canNext)
                 }
             }
         }
     }
+    // 向导三步走深空星云皮肤;设置里进来保持原来的页面底
+    if (onboarding) OnboardingSkin { OnboardingBackground(content = body) } else PageBackground(content = body)
 }
 
 /** 配置模型页(上手时)和添加服务商表单的文字(纯函数,便于测试)。用途的说法在 [ModelsCopy]。 */

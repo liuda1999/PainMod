@@ -5,35 +5,51 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import com.wangzan101.mika.ui.components.MikaDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.core.model.ApiKeyText
@@ -49,15 +65,19 @@ import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.InputRow
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.SelectChip
+import com.wangzan101.mika.ui.components.glassCardSurface
+import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.ui.openInBrowser
+import kotlin.math.abs
 
-/** 添加服务商:先是「用账号登录」一组(不用填 Key),再是填 Key 的:预设胶囊 → (自定义时)接口类型和地址 → API Key →「测试并保存」。 */
+/** 添加服务商:先是「用账号登录」一组(不用填 Key),再是填 Key 的:预设 → (自定义时)接口类型和地址 → API Key →「测试并保存」。
+ *  [presetPager] 为真(首次上手)时预设是横向流动翻页卡片,设置页里仍是原来的胶囊。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AddProviderForm(ui: ModelSetupUi, actions: ModelSetupActions, standalone: Boolean = false) {
+internal fun AddProviderForm(ui: ModelSetupUi, actions: ModelSetupActions, standalone: Boolean = false, presetPager: Boolean = false) {
     val c = MikaTheme.colors
     val f = ui.form
     var showKey by remember { mutableStateOf(false) }
@@ -70,14 +90,18 @@ internal fun AddProviderForm(ui: ModelSetupUi, actions: ModelSetupActions, stand
     }
     // Sign-in options (ChatGPT, xAI, OpenRouter)
     AccountSignInGroup(ui, actions.openSignIn, actions.openProvider)
-    // 填 Key 的一组:预设胶囊
+    // 填 Key 的一组:预设(向导里是流动翻页卡片,设置里是胶囊)
     GroupLabel(ModelsCopy.KEY_GROUP)
-    FlowRow(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        ProviderPresets.all.forEach { p ->
-            SelectChip(if (p == ProviderPresets.custom) stringResource(R.string.preset_custom) else p.label, f.preset == p.label, { actions.selectPreset(p.label) }, Modifier.testTag("preset-${p.label}"))
+    if (presetPager) {
+        PresetPager(f.preset, actions.selectPreset)
+    } else {
+        FlowRow(
+            Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ProviderPresets.all.forEach { p ->
+                SelectChip(if (p == ProviderPresets.custom) stringResource(R.string.preset_custom) else p.label, f.preset == p.label, { actions.selectPreset(p.label) }, Modifier.testTag("preset-${p.label}"))
+            }
         }
     }
     GroupCard {
@@ -333,4 +357,93 @@ private fun PresetSuggestion(f: AddForm, label: String, onUse: () -> Unit) {
         Modifier.padding(start = 16.dp, bottom = 12.dp).clickable(onClick = onUse).testTag("setup-use-preset").padding(vertical = 4.dp),
         style = MikaType.Label, color = c.accent,
     )
+}
+
+// ---------- 向导的预设流动翻页 ----------
+
+/** 翻页卡片的圆角。 */
+private val PresetCardShape = RoundedCornerShape(18.dp)
+
+/**
+ * 预设的横向流动翻页卡片:中间大卡、两侧露边,滑动浏览(松手对齐一页),点卡片选中;
+ * 选中变化时自动滚到那一页。交互和设置页的胶囊一样:点一下选中([onSelect]),滑动只翻页浏览。
+ */
+@Composable
+private fun PresetPager(current: String, onSelect: (String) -> Unit) {
+    val items = ProviderPresets.all
+    val list = rememberLazyListState()
+    LaunchedEffect(current, items.size) {
+        val idx = items.indexOfFirst { it.label == current }
+        if (idx >= 0) list.animateScrollToItem(idx)
+    }
+    // 容器的位置:用来算每张卡片离屏幕中心多近,近的大、远的淡,做出「流动翻页」的纵深感
+    var containerOrigin by remember { mutableFloatStateOf(0f) }
+    var containerWidth by remember { mutableFloatStateOf(0f) }
+    // 两侧留白 = (页宽 - 卡宽) / 2:无论滚到哪一张,选中的那页都能停在屏幕正中
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val edge = ((maxWidth - 132.dp) / 2).coerceAtLeast(16.dp)
+        LazyRow(
+            state = list,
+            modifier = Modifier.fillMaxWidth().onGloballyPositioned {
+                containerOrigin = it.positionInRoot().x
+                containerWidth = it.size.width.toFloat()
+            }.testTag("preset-pager"),
+            contentPadding = PaddingValues(horizontal = edge, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            flingBehavior = rememberSnapFlingBehavior(lazyListState = list),
+        ) {
+            items(items, key = { it.label }) { p ->
+                PresetPageCard(
+                    p.label, selected = p.label == current, onSelect = { onSelect(p.label) },
+                    containerOrigin = containerOrigin, containerWidth = containerWidth,
+                )
+            }
+        }
+    }
+}
+
+/** 一张预设卡:离屏幕中心越近越大越亮;选中的有强调色描边和勾,其余是玻璃卡。 */
+@Composable
+private fun PresetPageCard(label: String, selected: Boolean, onSelect: () -> Unit, containerOrigin: Float, containerWidth: Float) {
+    val c = MikaTheme.colors
+    var closeness by remember { mutableFloatStateOf(1f) }
+    Box(
+        Modifier
+            .width(132.dp).height(92.dp)
+            .onGloballyPositioned {
+                if (containerWidth > 0f) {
+                    val center = it.positionInRoot().x + it.size.width / 2f
+                    val d = abs(center - (containerOrigin + containerWidth / 2f)) / (containerWidth / 2f)
+                    closeness = 1f - d.coerceIn(0f, 1f)
+                }
+            }
+            .graphicsLayer {
+                val s = 0.86f + 0.14f * closeness
+                scaleX = s
+                scaleY = s
+                alpha = 0.5f + 0.5f * closeness
+            }
+            .then(
+                if (selected) Modifier.background(c.accentSoft, PresetCardShape).border(1.5.dp, c.accent, PresetCardShape)
+                else Modifier.glassCardSurface(c, PresetCardShape),
+            )
+            .clip(PresetCardShape)
+            .clickable(onClick = onSelect)
+            .testTag("preset-$label"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label, Modifier.padding(horizontal = 12.dp),
+            style = MikaType.Body.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+            color = c.ink, textAlign = TextAlign.Center,
+            maxLines = 3,
+        )
+        if (selected) {
+            Icon(
+                MikaIcons.Check, null,
+                Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(16.dp),
+                tint = c.accent,
+            )
+        }
+    }
 }

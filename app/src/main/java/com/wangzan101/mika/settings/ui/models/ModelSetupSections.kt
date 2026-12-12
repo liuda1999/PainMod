@@ -35,9 +35,10 @@ import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 
-/** 服务商:每家一行(写明在给哪些用途干活),加「添加服务商」;没有服务商或点了添加时,表单就摊在这里。 */
+/** 服务商:每家一行(写明在给哪些用途干活),加「添加服务商」;没有服务商或点了添加时,表单就摊在这里。
+ *  [presetPager] 透传给表单:首次上手时预设是横向流动翻页卡片。 */
 @Composable
-internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
+internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions, presetPager: Boolean = false) {
     val c = MikaTheme.colors
     if (ui.providers.isNotEmpty()) {
         GroupCard {
@@ -58,7 +59,7 @@ internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
         }
     }
     ProbeNote(ui, actions)
-    if (ui.providers.isEmpty()) AddProviderForm(ui, actions)
+    if (ui.providers.isEmpty()) AddProviderForm(ui, actions, presetPager = presetPager)
     FooterNote(ModelsCopy.KEY_NOTE)
 }
 

@@ -219,7 +219,7 @@ fun MikaButton(
     Box(
         modifier
             .pressScale(enabled = enabled, interactionSource = interactionSource)
-            .then(if (kind == ButtonKind.Secondary) Modifier.cardSurface(c, shape) else Modifier.background(bg, shape))
+            .then(if (kind == ButtonKind.Secondary) Modifier.cardSurfaceSkin(c, shape) else Modifier.background(bg, shape))
             .clip(shape)
             .clickable(interactionSource = interactionSource, indication = LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.45f)
@@ -401,7 +401,7 @@ fun SelectChip(
                     selected && !enabled -> Modifier.background(bg, shape)
                     selected -> Modifier.background(bg, shape)
                     small -> Modifier.background(bg, shape)
-                    else -> Modifier.cardSurface(c, shape)
+                    else -> Modifier.cardSurfaceSkin(c, shape)
                 },
             )
             .clip(shape)
