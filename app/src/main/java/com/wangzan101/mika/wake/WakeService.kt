@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * 唤醒词前台服务:常驻监听麦克风,说出唤醒词(如「你好小M」)就自动进入语音通话。
+ * 唤醒词前台服务:常驻监听麦克风,说出唤醒词(默认「爱丽丝」)就自动进入语音通话。
  * 模型经 [WakeStore.resolveEngine] 解析:语音包体系优先,开发目录兜底。
  *
  * 生命周期:MainActivity onResume 时经 [ensureStarted] 拉起(Android 14+ 麦克风型前台服务
@@ -310,7 +310,7 @@ class WakeService : Service() {
         val stop = PendingIntent.getService(this, 12, Intent(this, WakeService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(if (speechReady) "小M在听" else "语音唤醒待就绪")
+            .setContentTitle(if (speechReady) "${WakeStore.keyword(this)}在听" else "语音唤醒待就绪")
             .setContentText(if (speechReady) "说出唤醒词即可对话" else "下载离线语音包后会自动开始")
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, "停止监听", stop).build())

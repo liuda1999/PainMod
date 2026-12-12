@@ -169,7 +169,7 @@
       "version": 1,
       "backend": "sherpa-onnx",
       "family": "kws",
-      "displayName": "唤醒词模型（你好小M）",
+      "displayName": "唤醒词模型（爱丽丝）",
       "languages": ["zh", "en"],
       "recommendedFor": [],
       "upstream": "https://huggingface.co/mwalikokelvo/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/resolve/c2bcb01bdac46ff111a9302205e5a2f8f337c9f5/kevo-wake-model/",

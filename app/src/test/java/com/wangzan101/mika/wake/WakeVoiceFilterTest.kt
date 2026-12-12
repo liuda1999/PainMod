@@ -12,7 +12,7 @@ class WakeVoiceFilterTest {
     @Test
     fun meaningfulShortVoiceIsRescued() {
         assertTrue(rescueShortVoice("没事了。"))
-        assertTrue(rescueShortVoice("小M没有什么事，提出吧。"))
+        assertTrue(rescueShortVoice("爱丽丝没有什么事，提出吧。"))
         assertTrue(rescueShortVoice("现在没事了"))
     }
 

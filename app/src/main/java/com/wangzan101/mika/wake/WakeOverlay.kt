@@ -84,7 +84,7 @@ class WakeOverlay(private val context: Context) {
     /** 麦克风电平 0..1,驱动波形振幅。 */
     fun level(value: Float) = main.post { wave?.level(value.coerceIn(0f, 1f)) }
 
-    /** 小M 在等你说:波形快呼吸 + 涟漪。 */
+    /** 助理在等你说:波形快呼吸 + 涟漪。 */
     fun listening() = main.post { wave?.mode = WaveView.Mode.Listening }
 
     /** 正在识别/思考:细脉冲。 */
@@ -93,7 +93,7 @@ class WakeOverlay(private val context: Context) {
         userBubble?.alpha = 1f
     }
 
-    /** 小M 在说:大摆幅。 */
+    /** 助理在说:大摆幅。 */
     fun speaking() = main.post { wave?.mode = WaveView.Mode.Speaking }
 
     /** 你说的话:[final=false] 时还在变(半透明),final 落定。 */
@@ -106,7 +106,7 @@ class WakeOverlay(private val context: Context) {
         }
     }
 
-    /** 小M的回答:[final=false] 时流式追加中,final 落定。 */
+    /** 助理的回答:[final=false] 时流式追加中,final 落定。 */
     fun assistant(text: String, final: Boolean) = main.post {
         if (text.isBlank()) return@post
         assistantBubble?.apply {

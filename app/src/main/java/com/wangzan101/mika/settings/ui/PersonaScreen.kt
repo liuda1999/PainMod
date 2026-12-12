@@ -116,7 +116,7 @@ private fun PersonaPage(store: PersonaStore, onBack: () -> Unit, onManage: () ->
         ) {
             InputRow(
                 stringResource(R.string.persona_nickname), nickname, { nickname = it.replace('\n', ' ') },
-                placeholder = PersonaPrompt.DEFAULT_NICKNAME, first = true, modifier = Modifier.testTag("persona-nickname"),
+                placeholder = com.wangzan101.mika.wake.WakeStore.keyword(context), first = true, modifier = Modifier.testTag("persona-nickname"),
             )
         }
 

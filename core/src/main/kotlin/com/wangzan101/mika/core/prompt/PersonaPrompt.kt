@@ -54,9 +54,17 @@ object PersonaPrompt {
     /**
      * 称呼:助理的自称,进固定的身份句(在人格块的围栏之外),所以只留名字里该有的字符:
      * 各种文字的字母、数字、组合记号、空格,以及连字符、间隔号和波斯语要用的零宽不连字符;别的一律去掉。
-     * 连续空白并成一个空格,最多 [MAX_NICKNAME] 个字;清洗后是空的就用 [DEFAULT_NICKNAME]。
+     * 连续空白并成一个空格,最多 [MAX_NICKNAME] 个字;清洗后是空的就用 [fallback](默认 PainMod)。
+     * [fallback] 让宿主把「默认名」交给调用方定:安卓端传当前唤醒词(改唤醒词后自称跟着变)。
      */
-    fun nickname(raw: String?): String {
+    fun nickname(raw: String?, fallback: String = DEFAULT_NICKNAME): String {
+        val cleaned = cleanNickname(raw)
+        if (cleaned.isNotEmpty()) return cleaned
+        val fallbackName = cleanNickname(fallback)
+        return fallbackName.ifEmpty { DEFAULT_NICKNAME }
+    }
+
+    private fun cleanNickname(raw: String?): String {
         val kept = StringBuilder()
         var i = 0
         val text = raw.orEmpty()
@@ -70,9 +78,8 @@ object PersonaPrompt {
             }
         }
         val collapsed = kept.toString().replace(Regex(" +"), " ").trim()
-        val clipped = if (collapsed.codePointCount(0, collapsed.length) <= MAX_NICKNAME) collapsed
+        return if (collapsed.codePointCount(0, collapsed.length) <= MAX_NICKNAME) collapsed
         else collapsed.substring(0, collapsed.offsetByCodePoints(0, MAX_NICKNAME)).trim()
-        return clipped.ifEmpty { DEFAULT_NICKNAME }
     }
 
     /** 用户输入的称呼能不能原样用:留空可以(就是默认),否则清洗前后必须一样(没有被去掉或截掉的字)。界面据此提示。 */

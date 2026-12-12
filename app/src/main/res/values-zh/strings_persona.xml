@@ -54,6 +54,6 @@
     <string name="persona_discard_body">刚才的改动还没有保存。</string>
     <string name="persona_keep_editing">继续编辑</string>
     <string name="persona_nickname">称呼</string>
-    <string name="persona_nickname_about">痛苦模组 提到自己时用的名字，留空就是 痛苦模组。App 的名字不变。</string>
+    <string name="persona_nickname_about">痛苦模组 提到自己时用的名字，留空就跟着唤醒词。App 的名字不变。</string>
     <string name="persona_nickname_invalid">最多 %1$d 个字，只能用文字、数字和空格。</string>
 </resources>

@@ -188,8 +188,8 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     val persona = if (conditionCheck || !FeatureFlags.get(service).persona() ||
         env.modelFactory !== TaskEnvironment.defaultModelFactory) null
     else (service.application as MikaApp).personas.active()
-    // 称呼是助理的自称(默认 PainMod):身份句和人格层的固定头都用它。
-    val assistant = PersonaPrompt.nickname(persona?.nickname)
+    // 称呼是助理的自称:人格里填了就用填的,没填跟着唤醒词(默认爱丽丝),不再回落到旧项目昵称
+    val assistant = PersonaPrompt.nickname(persona?.nickname, com.wangzan101.mika.wake.WakeStore.keyword(service))
     // 人格拼在身份、准则、通用规则之后;子任务和主任务用同一份。
     // 选项全默认、正文也为空时没有可拼的层。
     val personaLayer = persona?.let { PersonaPrompt.layer(it.name, it.prompt, it.style, assistant) }

@@ -278,7 +278,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                 brain = LlmBrain(
                     model = model,
                     // 前台全量提示词(人格+派单工具索引):与聊天页/语音通话同一套,模型知道自己能派单办什么事
-                    system = DeskPrompt.user(spoken = true, persona = DeskPersona(assistant = "小M"), toolIndex = DeskToolIndex.text),
+                    system = DeskPrompt.user(spoken = true, persona = com.wangzan101.mika.frontdesk.deskPersona(app), toolIndex = DeskToolIndex.text),
                     tools = DeskTools.specs(DeskToolSet.User).map(LlmBrain::toolSpec),
                     background = { _ ->
                         val now = "[设备上下文,每轮刷新] 当前时间:" +

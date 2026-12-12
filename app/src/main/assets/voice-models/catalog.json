@@ -163,7 +163,7 @@
       "version": 1,
       "backend": "sherpa-onnx",
       "family": "kws",
-      "displayName": "唤醒词模型（你好小M）",
+      "displayName": "唤醒词模型（爱丽丝）",
       "languages": ["zh", "en"],
       "recommendedFor": [],
       "files": [
