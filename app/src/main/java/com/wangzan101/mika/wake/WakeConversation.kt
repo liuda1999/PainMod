@@ -375,13 +375,18 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                          * 用户解锁后说"继续"即由模型重新派单接续)。
                          */
                         override suspend fun callTool(name: String, arguments: JsonObject): JsonObject? {
-                            // 语音休眠(2026-12-10 D7/D12):用户明确说退下/隐藏 → 播告别语后本轮回完即结束对话态
+                            // 语音休眠(2026-12-10 D7/D12):用户明确说退下/隐藏 → 本轮回完即结束对话态。
+                            // 告别只此一条(2026-12-12 用户实测「睡下吧」后连听两条告别):模型常先说一句
+                            // 「好的,我也睡下了」再调工具——它说过话就以那句为告别,这里只在模型什么都没说、
+                            // 直接调了工具时才补一条;sleepAfterReply 会把模型后续的话静默(不重复 TTS)。
                             if (name == DeskTools.SLEEP) {
-                                val bye = "好的,我先退下了。定时的和要监测的事我会自己出来,叫我小M就能找到我。"
-                                overlay.assistant(bye, final = true)
-                                pending.incrementAndGet()
-                                ttsQueue.trySend(bye)
                                 sleepAfterReply = true
+                                if (reply.isBlank()) {
+                                    val bye = "好的,我先退下了。定时的和要监测的事我会自己出来,叫我爱丽丝就能找到我。"
+                                    overlay.assistant(bye, final = true)
+                                    pending.incrementAndGet()
+                                    ttsQueue.trySend(bye)
+                                }
                                 return buildJsonObject { put("ok", true); put("status", "sleeping"); put("spoken", true) }
                             }
                             val words = (arguments["words"] as? JsonPrimitive)?.content.orEmpty()

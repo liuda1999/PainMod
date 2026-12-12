@@ -68,11 +68,13 @@ class WakeOverlay(private val context: Context) {
         resetBubbles()
     }
 
-    /** 对话结束:淡出后收起浮层。 */
+    /** 对话结束:渐出并收起浮层(2026-12-12 用户实测:220ms 太急,对话结束观感是「突然消失」)。 */
     fun hide() = main.post {
         if (!attached) return@post
         val view = root ?: return@post
-        view.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f).setDuration(220).withEndAction {
+        view.animate().alpha(0f).scaleX(0.94f).scaleY(0.94f).setDuration(420)
+            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .withEndAction {
             val wm = currentWindowManager() ?: return@withEndAction
             runCatching { wm.removeView(view) }
             attached = false
@@ -144,7 +146,10 @@ class WakeOverlay(private val context: Context) {
             else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                // 对话激活期间屏幕保持常亮(2026-12-12 用户实测):锁屏上对话也常亮,
+                // 直到浮层隐藏(hide 里移除窗口时该标志随窗口一起失效),对话状态结束才允许灭屏
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
             PixelFormat.TRANSLUCENT,
         )
         if (locked) {
