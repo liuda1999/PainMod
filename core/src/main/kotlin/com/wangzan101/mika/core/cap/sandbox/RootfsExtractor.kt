@@ -140,9 +140,12 @@ object RootfsExtractor {
         // 不传 FOLLOW_LINKS:符号链接(包括 root 本身是链接时)按普通文件交给 visitFile
         Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {
             override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult {
-                val perms = Files.getPosixFilePermissions(dir, LinkOption.NOFOLLOW_LINKS).toMutableSet()
-                perms += listOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE)
-                Files.setPosixFilePermissions(dir, perms)
+                // Windows 没有 POSIX 权限位(读写都抛 UnsupportedOperationException),目录本身总是可删的;真机走 POSIX。
+                try {
+                    val perms = Files.getPosixFilePermissions(dir, LinkOption.NOFOLLOW_LINKS).toMutableSet()
+                    perms += listOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE)
+                    Files.setPosixFilePermissions(dir, perms)
+                } catch (_: UnsupportedOperationException) { }
                 return FileVisitResult.CONTINUE
             }
 
@@ -209,7 +212,8 @@ object RootfsExtractor {
     private fun setMode(target: Path, tarMode: Int, isDir: Boolean) {
         var m = (tarMode and 0x1ff) or 0x180
         if (isDir) m = m or 0x40
-        Files.setPosixFilePermissions(target, toPerms(m))
+        // Windows 没有 POSIX 权限位,NIO 直接抛 UnsupportedOperationException;JVM 测试里跳过(真机一律走 POSIX)。
+        try { Files.setPosixFilePermissions(target, toPerms(m)) } catch (_: UnsupportedOperationException) { }
     }
 
     private val permBits = listOf(

@@ -63,7 +63,8 @@ interface FdSys {
  */
 object NioFdSys : FdSys {
     private class Fd(val path: Path, private val ch: FileChannel?) : OpenFd {
-        private val real = path.toRealPath().toString()
+        // gate 的路径比较统一用「/」拼接(WorkspaceFileGate),Windows 的 toRealPath 给「\」,归一后再比。
+        private val real = path.toRealPath().toString().replace('\\', '/')
         override fun realPath() = real
         override fun stat(): FdStat = statOf(path) ?: throw FdSysException(FdSysException.Kind.NOT_FOUND)
         override fun channel(): FileChannel = ch ?: throw FdSysException(FdSysException.Kind.NOT_FILE)
@@ -77,10 +78,22 @@ object NioFdSys : FdSys {
         try { Files.readAttributes(p, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS) } catch (e: IOException) { null }
 
     private fun statOf(p: Path): FdStat? {
-        val a = try { Files.readAttributes(p, "unix:mode,nlink,size,dev,ino", LinkOption.NOFOLLOW_LINKS) } catch (e: IOException) { return null }
+        val a = try { Files.readAttributes(p, "unix:mode,nlink,size,dev,ino", LinkOption.NOFOLLOW_LINKS) } catch (e: Exception) { return nioStat(p) }
         val mode = (a["mode"] as Int) and 0xF000
         val kind = when (mode) { 0x8000 -> FdStat.Kind.FILE; 0x4000 -> FdStat.Kind.DIR; 0xA000 -> FdStat.Kind.LINK; else -> FdStat.Kind.OTHER }
         return FdStat(kind, (a["nlink"] as Number).toLong(), (a["size"] as Number).toLong(), (a["dev"] as Number).toLong(), (a["ino"] as Number).toLong())
+    }
+
+    /** Windows 没有 unix: 视图,NIO 也读不到硬链接数;按基本属性近似,nlink 记 1(手机实现不受影响)。 */
+    private fun nioStat(p: Path): FdStat? {
+        val a = attrs(p) ?: return null
+        val kind = when {
+            a.isSymbolicLink -> FdStat.Kind.LINK
+            a.isDirectory -> FdStat.Kind.DIR
+            a.isRegularFile -> FdStat.Kind.FILE
+            else -> FdStat.Kind.OTHER
+        }
+        return FdStat(kind, 1L, a.size(), 0L, 0L)
     }
 
     private fun dirAt(p: Path): Fd {
@@ -141,11 +154,12 @@ object NioFdSys : FdSys {
     }
 
     override fun chmod(fd: OpenFd, mode: Int) {
-        Files.setPosixFilePermissions(fd(fd).path, perms(mode))
+        // Windows 没有 POSIX 权限位,NIO 直接抛 UnsupportedOperationException;JVM 测试里跳过(真机走安卓实现)。
+        try { Files.setPosixFilePermissions(fd(fd).path, perms(mode)) } catch (_: UnsupportedOperationException) { }
     }
 
     override fun chmodAt(dir: OpenFd, name: String, mode: Int) {
-        Files.setPosixFilePermissions(fd(dir).path.resolve(name), perms(mode))
+        try { Files.setPosixFilePermissions(fd(dir).path.resolve(name), perms(mode)) } catch (_: UnsupportedOperationException) { }
     }
 
     private fun perms(mode: Int) = java.nio.file.attribute.PosixFilePermissions.fromString(
