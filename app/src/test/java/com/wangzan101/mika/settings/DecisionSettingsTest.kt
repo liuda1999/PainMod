@@ -132,7 +132,7 @@ class DecisionSettingsTest {
             val s = DecisionSettings(tmp.root, cipher, geminiKeyProvider = { "AIza-mock-key" })
             val cfg = DecisionConfig(
                 enabled = true,
-                endpoint = server.url("/v1beta/decisions").toString(),
+                endpoint = server.url("/v1beta/decisions").newBuilder().host("127.0.0.1").build().toString(),
                 model = DecisionConfig.GOOGLE_MODEL,
                 protocol = DecisionProtocol.Google,
             )
@@ -231,7 +231,7 @@ class DecisionSettingsTest {
             )
             val cfg = DecisionConfig(
                 enabled = true,
-                endpoint = server.url("/v1beta/decisions").toString(),
+                endpoint = server.url("/v1beta/decisions").newBuilder().host("127.0.0.1").build().toString(),
                 model = DecisionConfig.GOOGLE_MODEL,
                 protocol = DecisionProtocol.Google,
             )

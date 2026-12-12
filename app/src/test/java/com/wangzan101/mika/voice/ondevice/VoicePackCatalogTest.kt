@@ -41,7 +41,7 @@ class VoicePackCatalogTest {
     @Test
     fun bundledCatalogIsConsistent() {
         val c = VoicePackCatalog.parse(bundled) { _, _ -> true }
-        assertEquals(4, c.packs.size)
+        assertEquals(5, c.packs.size)
         assertEquals(c.packs.size, c.packs.map { it.id }.toSet().size)
         val sha = Regex("^[0-9a-f]{64}$")
         c.packs.forEach { p ->

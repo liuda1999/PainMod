@@ -21,6 +21,8 @@ class SherpaOnnxBackendTest {
         val backend = SherpaOnnxBackend()
         catalog.packs.forEach {
             assertEquals(it.id, SherpaOnnxBackend.ID, it.backend)
+            // kws 家族由 OnDeviceKws 唤醒词引擎负责,不在离线识别后端的 FAMILIES 里。
+            if (it.family == OnDeviceKws.FAMILY) return@forEach
             assertTrue(it.id, backend.supports(it.family))
         }
         assertFalse(backend.supports("paraformer"))
@@ -29,9 +31,10 @@ class SherpaOnnxBackendTest {
     @Test
     fun senseVoiceMapsModelAndTokensByRole() {
         val m = SherpaOnnxBackend.modelConfig(installed("sensevoice-small-int8"), EngineOptions(3))
-        assertEquals("/packs/sensevoice-small-int8/1/model.int8.onnx", m.senseVoice.model)
+        // pack.file 用 File.path 拼路径,Windows 分隔符是「\」;按 File 语义比较,与平台无关。
+        assertEquals(File("/packs/sensevoice-small-int8/1/model.int8.onnx").path, m.senseVoice.model)
         assertEquals("", m.senseVoice.language)
-        assertEquals("/packs/sensevoice-small-int8/1/tokens.txt", m.tokens)
+        assertEquals(File("/packs/sensevoice-small-int8/1/tokens.txt").path, m.tokens)
         assertEquals(3, m.numThreads)
         assertEquals("", m.whisper.encoder)
     }
@@ -39,18 +42,18 @@ class SherpaOnnxBackendTest {
     @Test
     fun whisperMapsEncoderDecoderAndAutoLanguage() {
         val m = SherpaOnnxBackend.modelConfig(installed("whisper-base-int8"), EngineOptions(2))
-        assertEquals("/packs/whisper-base-int8/1/base-encoder.int8.onnx", m.whisper.encoder)
-        assertEquals("/packs/whisper-base-int8/1/base-decoder.int8.onnx", m.whisper.decoder)
+        assertEquals(File("/packs/whisper-base-int8/1/base-encoder.int8.onnx").path, m.whisper.encoder)
+        assertEquals(File("/packs/whisper-base-int8/1/base-decoder.int8.onnx").path, m.whisper.decoder)
         assertEquals("", m.whisper.language)
         assertEquals("transcribe", m.whisper.task)
-        assertEquals("/packs/whisper-base-int8/1/base-tokens.txt", m.tokens)
+        assertEquals(File("/packs/whisper-base-int8/1/base-tokens.txt").path, m.tokens)
     }
 
     @Test
     fun dolphinMapsModel() {
         val m = SherpaOnnxBackend.modelConfig(installed("dolphin-base-ctc-int8"), EngineOptions(4))
-        assertEquals("/packs/dolphin-base-ctc-int8/1/model.int8.onnx", m.dolphin.model)
-        assertEquals("/packs/dolphin-base-ctc-int8/1/tokens.txt", m.tokens)
+        assertEquals(File("/packs/dolphin-base-ctc-int8/1/model.int8.onnx").path, m.dolphin.model)
+        assertEquals(File("/packs/dolphin-base-ctc-int8/1/tokens.txt").path, m.tokens)
         assertEquals("", m.senseVoice.model)
     }
 

@@ -208,6 +208,17 @@ class RootfsInstallerTest {
 
     @Test
     fun resetDeletesReadOnlyTree() = runBlocking {
+        // 用 POSIX 权限位构造只读树、用符号链接指到树外:Windows 无特权建不出来,只在 POSIX(真机/CI Linux)上验证。
+        org.junit.Assume.assumeTrue(
+            "POSIX permission bits and symlinks are not available here",
+            runCatching {
+                val probe = File(tmp, "ro-probe").apply { writeText("x") }
+                Files.setPosixFilePermissions(probe.toPath(), PosixFilePermissions.fromString("r--r--r--"))
+                Files.createSymbolicLink(File(tmp, "ro-probe-link").toPath(), probe.toPath())
+                probe.delete(); File(tmp, "ro-probe-link").delete()
+                true
+            }.isSuccess,
+        )
         val outside = File(tmp, "outside").apply { mkdirs() }
         val keep = File(outside, "keep.txt").apply { writeText("keep") }
         val ro = File(dirs.rootfs, "usr/lib/ro").apply { mkdirs() }

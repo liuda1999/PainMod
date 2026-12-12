@@ -102,7 +102,7 @@ class JevSettingsTest {
             val start = JevKeyInput.atStart(s)
             val cfg = DecisionConfig(
                 enabled = true,
-                endpoint = server.url("/v1beta/decisions").toString(),
+                endpoint = server.url("/v1beta/decisions").newBuilder().host("127.0.0.1").build().toString(),
                 model = DecisionConfig.GOOGLE_MODEL,
             )
             assertTrue(JevKeyInput.atStart(s).borrowed)

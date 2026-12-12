@@ -53,8 +53,14 @@ class RootfsExtractorTest {
         return ByteArrayInputStream(bytes.toByteArray())
     }
 
-    private fun perms(f: File): Set<PosixFilePermission> =
-        Files.getPosixFilePermissions(f.toPath(), LinkOption.NOFOLLOW_LINKS)
+    private fun perms(f: File): Set<PosixFilePermission> {
+        // Windows 没有 POSIX 权限位可读;模式位只在 POSIX 系统(真机、CI Linux)上验证,这里跳过。
+        org.junit.Assume.assumeTrue(
+            "POSIX permission bits are not available here",
+            runCatching { Files.getPosixFilePermissions(f.toPath(), LinkOption.NOFOLLOW_LINKS) }.isSuccess,
+        )
+        return Files.getPosixFilePermissions(f.toPath(), LinkOption.NOFOLLOW_LINKS)
+    }
 
     private fun dest(): File = tmp.newFolder("root")
 

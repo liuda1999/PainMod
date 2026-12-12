@@ -43,7 +43,8 @@ class OtlpSenderTest {
         val archive = store.archive("short")!!
         val expected = ByteArrayOutputStream().also { archive.save(it, false) }.toByteArray()
         MockWebServer().use { receiver ->
-            val url = receiver.url("/v1/traces").toString()
+            // 本机 hosts 把 127.0.0.1 反解成机器名(Docker Desktop),OtlpSender 只认本机/局域网地址,固定用字面量。
+            val url = receiver.url("/v1/traces").newBuilder().host("127.0.0.1").build().toString()
             suspend fun send() = OtlpSender.send(archive, url, "X-Api-Key", "test-only")
             receiver.enqueue(MockResponse().setHeader("Content-Type", "application/x-protobuf"))
             assertEquals(OtlpReceipt.Accepted, send())

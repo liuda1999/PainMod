@@ -170,7 +170,7 @@ class KeyPoolSingleKeyTest {
             val s = DecisionSettings(tmp.newFolder(), AesGcmKeyCipher { aes })
             val cfg = DecisionConfig(
                 enabled = true,
-                endpoint = server.url("/v1beta/decisions").toString(),
+                endpoint = server.url("/v1beta/decisions").newBuilder().host("127.0.0.1").build().toString(),
                 model = DecisionConfig.GOOGLE_MODEL,
                 protocol = DecisionProtocol.Google,
             )
