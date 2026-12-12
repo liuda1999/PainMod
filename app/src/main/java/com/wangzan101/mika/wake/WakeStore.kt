@@ -74,8 +74,14 @@ object WakeStore {
             }
         }
         val dict = WakeKeywordCodec.loadDict(context)
-        val (content, problem) = WakeKeywordCodec.build(keyword(context), dict, tokens)
-        if (problem != null || content.isEmpty()) return null
+        val kw = keyword(context)
+        val (content, problem) = WakeKeywordCodec.build(kw, dict, tokens)
+        if (problem != null || content.isEmpty()) {
+            // 少见但必须留痕:用户存了词、模型却读不出来时,运行时只能回退内置词表——
+            // 不写日志的话表现就是「新词怎么喊都不应」,又回到盲查
+            android.util.Log.w("WakeEval", "custom keyword \"$kw\" unsupported by model tokens: $problem")
+            return null
+        }
         val dir = File(context.cacheDir, "wake").apply { mkdirs() }
         val out = File(dir, "keywords.txt")
         out.writeText(content)

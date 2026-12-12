@@ -40,13 +40,25 @@ class WakeService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val conversation = WakeConversation(this, CoroutineScope(SupervisorJob() + Dispatchers.Default))
     private var recorder: PcmRecorder? = null
-    private var engine: OnDeviceKws? = null
+    /** 监听循环的引擎槽(引擎与配置版本绑定);服务收场时从这里关。 */
+    private var slots: WakeEngineSlot<OnDeviceKws>? = null
     private var chunksJob: kotlinx.coroutines.Job? = null
     private var lastTrigger = 0L
     /** 录音连续失败计数(自愈重试);恢复成功清零。 */
     private var micFails = 0
     /** 「麦克风被限制」通知只发一次,恢复后重置。 */
     private var micFailNotified = false
+
+    /** 引擎是否已就位;前台通知按它说「在听」还是「待就绪」,不谎报。 */
+    @Volatile private var speechReady = false
+
+    private fun setSpeechReady(value: Boolean) {
+        if (speechReady == value) return
+        speechReady = value
+        runCatching {
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification())
+        }
+    }
 
     /** 唤醒预缓冲(T2.1,问题 6):喂 KWS 的 chunk 环形副本,命中时交对话,消灭首字丢失。 */
     private val preBuffer = ArrayDeque<ShortArray>()
@@ -126,31 +138,46 @@ class WakeService : Service() {
     }
 
     private suspend fun CoroutineScope.listenLoop() {
-        var configVersion = WakeStore.configVersion(this@WakeService)
-        val eng = WakeStore.resolveEngine(this@WakeService) ?: run {
-            Log.w("WakeEval", "engine resolve failed; model missing")
-            notifyModelMissing()
-            stopSelf()
-            return
-        }
-        engine = eng
-        Log.i("WakeEval", "listening started; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$configVersion")
+        // 引擎和配置版本绑在一起,每轮按当前版本取:改唤醒词时旧引擎会被关掉,
+        // 关闭后 feed 永远返回 null——把实例存进局部变量继续喂,就是「改词后新旧词都不响」的根因
+        val slot = WakeEngineSlot<OnDeviceKws>(
+            open = { WakeStore.resolveEngine(this@WakeService) },
+            close = { runCatching { it.close() } },
+        )
+        slots = slot
+        var seenVersion = Int.MIN_VALUE
+        var ready = false
+        var lastMissingNotice = 0L
+        var lastSwapped = Int.MIN_VALUE
         while (isActive && running.get()) {
             val version = WakeStore.configVersion(this@WakeService)
-            if (version != configVersion) {
-                configVersion = version
-                Log.i("WakeEval", "keyword config changed -> rebuild engine; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$version")
-                engine?.close()
-                recorder?.cancel()
-                recorder = null
-                val rebuilt = WakeStore.resolveEngine(this@WakeService) ?: run {
-                    Log.w("WakeEval", "engine rebuild failed; model missing")
+            if (version != seenVersion) {
+                seenVersion = version
+                Log.i("WakeEval", "engine sync; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$version")
+            }
+            val eng = slot.forVersion(version)
+            if (eng != null && slot.version != lastSwapped) {
+                lastSwapped = slot.version
+                Log.i("WakeEval", "engine swapped -> v=${slot.version}")
+            }
+            if (eng == null) {
+                // 模型没就位(语音包没下、开发目录没文件):提示一次,歇一会儿再来。
+                // 以前这里直接停服务,装上包之后用户也等不到唤醒;现在会自己好
+                ready = false
+                setSpeechReady(false)
+                Log.w("WakeEval", "engine resolve failed; model missing, retry in 15s")
+                val now = System.currentTimeMillis()
+                if (now - lastMissingNotice > 60_000) {
+                    lastMissingNotice = now
                     notifyModelMissing()
-                    stopSelf()
-                    return
                 }
-                engine = rebuilt
+                delay(15_000)
                 continue
+            }
+            if (!ready) {
+                ready = true
+                setSpeechReady(true)
+                Log.i("WakeEval", "listening started; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$version")
             }
             if (conversation.active) {
                 // 对话进行中:让出麦克风(免提识别用),浮层收起后这里自动重开录音
@@ -187,27 +214,27 @@ class WakeService : Service() {
             if (rec.silenced.value) {
                 // 通话接管了麦克风:退位让麦,等通话结束
                 rec.cancel()
-                    recorder = null
-                    delay(3_000)
-                    continue
-                }
-                // 唤醒预缓冲(T2.1,问题 6):每次喂 KWS 前留一份环形副本(最近 ~600ms),
-                // 命中时交给对话——消灭「唤醒词刚落用户立刻说话,开头几个字已丢」的根因
-                preBuffer.addLast(chunk)
-                preBufferSamples += chunk.size
-                while (preBufferSamples > preBufferMaxSamples && preBuffer.isNotEmpty()) {
-                    preBufferSamples -= preBuffer.removeFirst().size
-                }
-                val hit = eng.feed(chunk)
-                if (hit != null && System.currentTimeMillis() - lastTrigger > 20_000) {
-                    lastTrigger = System.currentTimeMillis()
-                    // 唤醒评估数据点(语音增强方案 §2.3):挂机统计命中率/误触,logcat 过滤 WakeEval
-                    Log.i("WakeEval", "hit keyword=\"$hit\" at=${System.currentTimeMillis()}")
-                    triggerCall(hit)
-                }
-                // D6(2026-12-10):对话态把麦克风电平持续报给会话——播报打断判据的数据源
-                if (conversation.active) conversation.reportMicLevel(chunk)
+                recorder = null
+                delay(3_000)
+                continue
             }
+            // 唤醒预缓冲(T2.1,问题 6):每次喂 KWS 前留一份环形副本(最近 ~600ms),
+            // 命中时交给对话——消灭「唤醒词刚落用户立刻说话,开头几个字已丢」的根因
+            preBuffer.addLast(chunk)
+            preBufferSamples += chunk.size
+            while (preBufferSamples > preBufferMaxSamples && preBuffer.isNotEmpty()) {
+                preBufferSamples -= preBuffer.removeFirst().size
+            }
+            val hit = eng.feed(chunk)
+            if (hit != null && System.currentTimeMillis() - lastTrigger > 20_000) {
+                lastTrigger = System.currentTimeMillis()
+                // 唤醒评估数据点(语音增强方案 §2.3):挂机统计命中率/误触,logcat 过滤 WakeEval
+                Log.i("WakeEval", "hit keyword=\"$hit\" at=${System.currentTimeMillis()}")
+                triggerCall(hit)
+            }
+            // D6(2026-12-10):对话态把麦克风电平持续报给会话——播报打断判据的数据源
+            if (conversation.active) conversation.reportMicLevel(chunk)
+        }
     }
 
     /** 唤醒命中:亮屏 + 顶部/中央弹对话浮层,开始免提语音对话;不跳转应用 */
@@ -235,8 +262,8 @@ class WakeService : Service() {
         val stop = PendingIntent.getService(this, 12, Intent(this, WakeService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("小M在听")
-            .setContentText("说出唤醒词即可对话")
+            .setContentTitle(if (speechReady) "小M在听" else "语音唤醒待就绪")
+            .setContentText(if (speechReady) "说出唤醒词即可对话" else "下载离线语音包后会自动开始")
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, "停止监听", stop).build())
             .setOngoing(true)
@@ -261,8 +288,8 @@ class WakeService : Service() {
         chunksJob = null
         recorder?.cancel()
         recorder = null
-        engine?.close()
-        engine = null
+        slots?.closeCurrent()
+        slots = null
         running.set(false)
         scope.cancel()
         super.onDestroy()
