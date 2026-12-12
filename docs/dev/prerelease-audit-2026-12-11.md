@@ -113,3 +113,45 @@
 - 硬链接数（nlink）Java NIO 在 Windows 读不到：「多硬链接拒绝」只在 POSIX 上可验证。
 - `File.renameTo` 在 Windows 不覆盖已有目标（POSIX rename 静默替换）：各存储类用 renameTo 原子落盘在 Android/CI Linux 语义正确，Windows JVM 必红；不为测试改动产品落盘策略。
 - 路径分隔符 `\`（ProcRunnerArgsTest、BundledRuntime 部分断言）：真机为 `/`。
+
+## 第三轮（2026-12-12 下午）：Windows 环境族归零（提权 daemon + 产品语义修复）
+
+用户授权启用 Windows 开发者模式并以管理员运行 gradle daemon（测试 JVM 继承提权令牌，`SeCreateSymbolicLinkPrivilege` 生效），环境族 34+25 例得以在 Windows 本机真实执行。解锁后暴露出第二层问题，逐类定位修复：
+
+### 产品侧修复（Windows 下语义对齐 Android/POSIX，真机不受影响）
+
+| # | 发现 | 影响 | 修复 |
+|---|------|------|------|
+| W7 | `SandboxPaths.resolveHost` 用 `File.canonicalFile` 做 workspace 逃逸检测，但 Windows 的 canonicalFile 不解析 symlink → 符号链接指向 workspace 内部时被误判为逃逸（提权后 symlink 真实建出来了才暴露） | symlink 场景误拒 | 显式 `Files.isSymbolicLink` 分支：`readSymbolicLink`（相对目标按父目录解析）+ canonical 化 + inside 检查；悬空链接拒绝 |
+| W8 | `AtomicFiles.replace` 的 `Move.Rename` 分支只依赖 `File.renameTo`，Windows 不覆盖已有目标 → 目标已存在时永远失败 | Windows 原子替换必败 | `renameTo` 失败后兜底 `Files.move`：优先 `ATOMIC_MOVE+REPLACE_EXISTING` 单调用（避免 JDK REPLACE_EXISTING「先删后移」与并发读者竞争丢目标），失败降级普通 move，4 次退避重试（10ms*attempt）；目标为目录时直接返回 false（文件不得替换目录，且防「先删后移」穿过空目录）。`quarantine` 的两个 Rename 分支同样加 Files.move 兜底 |
+| W9 | `NioFdSys.readlink` 返回解析后的 Windows 绝对路径（含 `\`） | readlink 断言/拼接误判 | 归一为 `/`（与 realPath 同策略） |
+| W10 | `RootfsExtractor.deleteTree` 的 `preVisitDirectory` 尝试设目录位，Windows 抛 UnsupportedOperationException 中断整树删除 | 提权环境下 rootfs 删除不净 | 与 setMode 同款 try-catch 跳过（POSIX 位操作 Windows 无对应物） |
+
+### 测试侧修复（平台无关化 + Assume 门控）
+
+| # | 发现 | 修复 |
+|---|------|------|
+| W11 | ProcRunnerArgsTest 大量 `/data/...` 字符串断言在 Windows 分隔符失配 | 全部改 `File(p).path` 语义（argv、PROOT_* env、mount 对） |
+| W12 | WebDownloadsTest `pageFallbackOnlyForTlsFailures` 依赖 MockWebServer SocketPolicy 断连（Windows 时序变 SocketException 路径） | 重写为真实 TLS：okhttp-tls `HeldCertificate` 服务端 + 客户端不信任 → 确定性的 TLS 握手失败，触发 viaPage 回退路径（新增 `okhttp-tls` testImplementation 依赖） |
+| W13 | 依赖 POSIX 独有能力的用例在 Windows 无法构造前提 | Assume 门控（探针失败即跳过，CI Linux 全跑）：ProcLaunchTest/RootCommandSessionTest（`/bin/sh`）、SandboxEditAndJobsTest/ToolDispatcherSandboxTest（mkfifo/POSIX 位）、WorkspaceFileGateContract `assumePosixFileIdentity`（nlink/fileKey）、RootfsExtractorTest perms/deleteTree/symlink 系列、RootfsInstallerTest（setPosixFilePermissions+createSymbolicLink 探针）、AndroidSandboxRunTest 硬链接段、symlinkReplacesTheEntryAndMkdirsAnchored 的 readlink 断言条件化、UploadStagingTest linked_file 段 |
+| W14 | RunStoreTest/RecommendedTaskStoreTest 验证过程中暴露 Files.move(REPLACE_EXISTING) 竞争（W8 已修产品侧） | 产品修复后两族用例全绿；删除临时诊断输出 |
+
+### 第三轮重跑结果（提权 daemon，本机 Windows）
+
+- **app:testDebugUnitTest 全量**：4628 例 / **1 失败** / 20 skipped。唯一失败 `VerifiedDownloadTest.cancelStopsConnectionAndDeletesPart` 为 TCP 节流时序 flaky（单跑绿，全量偶发），非环境族。
+- **core:test 全量强制重跑（--rerun）**：**5224 例 / 0 失败 / 18 skipped（全绿）**。
+- :core:repoTest / cliContractTest / relayTest 维持通过。
+
+## 真机多类型任务实测（2026-12-12，a2c031ea / Redmi Note 12 / Android 15）
+
+重装含全部修复的 debug APK（172.1 MB）后，按用户授权对五类任务做端到端真机实测。全部对话驱动、用户零屏幕操作；经官方 companion CLI（`mika task run/wait/answer`，ADB 传输）+ 局域网 LLM（192.168.1.208:23456，Qwen3.8-27B）；每类任务均做系统级独立验证；设置类测完恢复，未发真实消息、未花钱、未删用户数据。
+
+| # | 类型 | 对话任务 | 结果 | 系统级验证 |
+|---|------|----------|------|------------|
+| 1 | 应用控制 | 「打开小米计算器」→ 锁屏时 Mika 安全停住等机主解锁；解锁指令后完成 | PASS | topResumedActivity 变为 `com.miui.calculator/.cal.CalculatorActivity`；Mika 还自检「界面正常可见，键盘和显示屏都在」 |
+| 2 | 提醒闹钟 | 设 5 分钟后提醒 → 删除该闹钟 | PASS | 设置后 AlarmManager 出现 deskclock `ALARM_ALERT` RTC_WAKEUP 精确闹钟 16:13:00（且为设备下一个唤醒闹钟）；对话驱动删除后 grep 复核 16:13 闹钟消失，机主原有 7 个闹钟（05:30 每天等）未受影响 |
+| 3 | 信息查询 | 「你是什么应用？靠什么把事办成？」 | PASS | LLM 真实回答，自我认知准确（PainMod/操作 App、网页与系统功能） |
+| 4 | 设备设置 | 媒体音量调 30% → 调回三分之二 | PASS | STREAM_MUSIC streamVolume 45/150（30%）→ 恢复后 100/150，settings volume_music 回到 10/15，完整闭环 |
+| 5 | 截图分享 | 「截取当前屏幕并告诉我保存到哪」 | PASS | `/sdcard/Pictures/Screenshots/screenshot_20261212_162129.png` 374,347 字节 PNG 落地，与 Mika 回报一致（Mika 自校验 PNG 文件头） |
+
+过程发现（不影响交付）：①`adb shell uiautomator dump` 会断开 PainMod 无障碍服务（SKILL.md 明示禁用，实测复现 unbound→connected 重连），后续观察一律改用 `mika screen`/dumpsys；②本机存在一个协议版本 39 的 adb 客户端竞争者（来源非常规目录，host 全盘仅见 41 版 adb.exe）周期性杀 5037 server，通过 kill-server→start-server 窗口与 CLI 重连自愈，与产品无关；③Compose 发送按钮的 adb `input tap` 偶发吞点（MIUI 触控注入时序），非产品缺陷。
