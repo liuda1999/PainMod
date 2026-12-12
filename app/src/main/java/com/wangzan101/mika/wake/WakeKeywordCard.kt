@@ -36,14 +36,13 @@ fun WakeKeywordCard(withSwitch: Boolean, modifier: Modifier = Modifier, tag: Str
     var keyword by rememberSaveable { mutableStateOf(WakeStore.keyword(context)) }
     var switchOn by rememberSaveable { mutableStateOf(WakeStore.enabled(context)) }
     var editing by rememberSaveable { mutableStateOf(false) }
-    GroupCard(
-        modifier = modifier.testTag(tag),
-        note = stringResource(R.string.wake_card_note, keyword),
-    ) {
+    // 说明文字一律走 ListRow 的 subtitle(行内 Caption 13sp),不用 note:简约列表里 note 会被收进
+    // 卡底脚注,换成更小的 12sp、多条还会拼成「标题:说明」,和本页其它卡的说明字号对不上。
+    GroupCard(modifier = modifier.testTag(tag)) {
         if (withSwitch) {
             ListRow(
                 MikaIcons.Spark, stringResource(R.string.wake_card_title),
-                note = stringResource(R.string.wake_switch_note),
+                subtitle = stringResource(R.string.wake_switch_note),
                 first = true,
             ) {
                 MikaSwitch(switchOn, { on ->
@@ -54,6 +53,7 @@ fun WakeKeywordCard(withSwitch: Boolean, modifier: Modifier = Modifier, tag: Str
             }
             ListRow(
                 MikaIcons.Mic, stringResource(R.string.wake_keyword_label),
+                subtitle = stringResource(R.string.wake_card_note, keyword),
                 onClick = { editing = true },
             ) {
                 RowValue(keyword, modifier = Modifier.testTag("$tag-keyword"))
@@ -62,7 +62,7 @@ fun WakeKeywordCard(withSwitch: Boolean, modifier: Modifier = Modifier, tag: Str
         } else {
             ListRow(
                 MikaIcons.Mic, stringResource(R.string.wake_keyword_label),
-                stringResource(R.string.wake_keyword_hint),
+                subtitle = stringResource(R.string.wake_keyword_hint),
                 first = true,
                 onClick = { editing = true },
             ) {

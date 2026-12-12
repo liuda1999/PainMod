@@ -110,12 +110,13 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
         )
         // 语音唤醒:开关和唤醒词在这页管理(和唤醒词模型同页,先有模型才听得见)
         com.wangzan101.mika.wake.WakeKeywordCard(withSwitch = true)
-        // 和关于页「使用镜像下载」是同一个开关:国内连 GitHub 常常很慢,放在下载的地方让人看得到
+        // 和关于页「使用镜像下载」是同一个开关:国内连 GitHub 常常很慢,放在下载的地方让人看得到。
+        // 说明走 subtitle(行内 13sp):note 在简约列表里会落成 12sp 卡底脚注,和上面语音唤醒卡的字号对不上
         GroupCard {
             ListRow(
                 MikaIcons.Link,
                 stringResource(R.string.voice_pack_mirror),
-                note = stringResource(R.string.voice_pack_mirror_note),
+                subtitle = stringResource(R.string.voice_pack_mirror_note),
                 first = true,
             ) {
                 MikaSwitch(mirrorEnabled, viewModel::setMirrorEnabled, Modifier.testTag("voice-pack-mirror-switch"))
@@ -202,10 +203,10 @@ private fun VoicePackCardView(
                 stringResource(R.string.voice_pack_meta, languagesText(entry), size(context, entry.totalBytes), entry.license.name),
                 Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3,
             )
-            // 状态这一行读屏读得出来:下载中时连百分比一起读
+            // 状态这一行读屏读得出来:下载中时连百分比一起读。字号跟本页说明文字一致(Caption)
             Text(
                 status, Modifier.padding(top = 8.dp).testTag("voice-pack-status-$id"),
-                style = MikaType.Hint, color = if (card.status == VoicePackStatus.Corrupt) c.warn else c.ink2,
+                style = MikaType.Caption, color = if (card.status == VoicePackStatus.Corrupt) c.warn else c.ink2,
             )
             if (downloading) {
                 val fraction = progress!!.fraction()
@@ -223,7 +224,7 @@ private fun VoicePackCardView(
                 val failed = if (mirrorEnabled) R.string.voice_pack_download_failed else R.string.voice_pack_download_failed_mirror_off
                 Text(
                     stringResource(failed), Modifier.padding(top = 6.dp).testTag("voice-pack-failed-$id"),
-                    style = MikaType.Hint, color = c.bad,
+                    style = MikaType.Caption, color = c.bad,
                 )
             }
             FlowRow(
