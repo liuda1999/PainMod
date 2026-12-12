@@ -12,12 +12,12 @@ class WakeKeywordCodecTest {
     /** 真机 tokens.txt 的子集:声母、无调韵母、带调韵母(ü 系按实际覆盖:üe 有、üan 无)。 */
     private val tokens = setOf(
         "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "j", "q", "x", "r", "z", "c", "s",
-        "zh", "ch", "sh",
+        "zh", "ch", "sh", "y", "w",
         "a", "ai", "an", "ang", "ao", "e", "ei", "en", "eng", "i", "ia", "ian", "iang", "iao",
         "ie", "in", "ing", "iu", "o", "ong", "ou", "u", "ua", "uai", "uan", "uang", "ue", "ui", "un", "uo",
         "à", "á", "ǎ", "ài", "ǎi", "àn", "áng", "ào", "ā",
         "ē", "é", "ě", "è", "èi", "én", "éng", "èr", "ér",
-        "ì", "í", "ī", "ǐ", "iā", "iǎ", "iǎo", "iào", "iáng", "iàn", "iān", "iàng",
+        "ì", "í", "ī", "ǐ", "ià", "iā", "iǎ", "iǎo", "iào", "iáng", "iàn", "iān", "iàng",
         "ò", "ó", "ǒ", "ō", "ōng", "óng", "ǒng", "òng", "ǒu", "òu", "āng", "áng", "ǎng", "àng",
         "ing", "īng", "íng", "ǐng", "ìng", "in", "īn", "ín", "ǐn", "ìn",
         "ú", "ǔ", "ū", "ù", "ǖ", "ǘ", "ǚ", "ǜ",
@@ -34,6 +34,9 @@ class WakeKeywordCodecTest {
         '鱼' to listOf("yu2"),
         '乐' to listOf("le4", "yue4"),
         '肿' to listOf("zhong3"),
+        '琪' to listOf("qi2"),
+        '亚' to listOf("ya4"),
+        '娜' to listOf("na4"),
     )
 
     private fun build(word: String, tokenSet: Set<String> = tokens) =
@@ -46,24 +49,33 @@ class WakeKeywordCodecTest {
         // 主行:每字首选读音,boost 3.0
         assertEquals("ài l ì s ī :3.0 @爱丽丝", lines[0])
         // 无调变体
-        assertEquals("ai l i s i :2.5 @爱丽丝", lines[1])
+        assertEquals("ai l i s i :2.6 @爱丽丝", lines[1])
         // 两个字典读音只有一个,没有多音变体
         assertEquals(2, lines.size)
     }
 
-    @Test fun yWStartSyllablesMapToVowelFinals() {
+    @Test fun plainInitialsKeepTheirShape() {
         val (content, problem) = build("小痛")
         assertEquals(null, problem)
         assertTrue(content.startsWith("x iǎo t òng :3.0 @小痛"))
-        // 无调变体:x iao t ong
-        assertTrue(content.contains("x iao t ong :2.5 @小痛"))
+        assertTrue(content.contains("x iao t ong :2.6 @小痛"))
+    }
+
+    /** 回归:亚(ya)这类零声母音节要给两种切法——`y à`(主)与 `ià`(备用),不能只押一种。 */
+    @Test fun zeroInitialYOffersBothSpellings() {
+        val (content, problem) = build("琪亚娜")
+        assertEquals(null, problem)
+        val lines = content.trim().lines().toSet()
+        assertTrue("主写法 y 当声母", lines.contains("q í y à n à :3.0 @琪亚娜"))
+        assertTrue("备用写法还原韵母", lines.contains("q í ià n à :2.8 @琪亚娜"))
     }
 
     @Test fun uSeriesFallsBackWhenModelLacksTheToken() {
-        // 鱼 yu2 → 首选 ǘ 在 tokens 里
+        // 鱼 yu2:主写法 y ú,备用写法 ǘ
         val (content, problem) = build("小鱼")
         assertEquals(null, problem)
-        assertTrue(content.startsWith("x iǎo ǘ :3.0 @小鱼"))
+        assertTrue(content.startsWith("x iǎo y ú :3.0 @小鱼"))
+        assertTrue(content.contains("x iǎo ǘ :2.8 @小鱼"))
     }
 
     @Test fun multiReadingCharProducesVariantLines() {
@@ -71,9 +83,9 @@ class WakeKeywordCodecTest {
         assertEquals(null, problem)
         val lines = content.trim().lines()
         assertEquals("l è zh ǒng :3.0 @乐肿", lines[0])
-        // 无调变体 + 多音字变体:乐的次读音 yue4→üè
-        assertTrue(lines.any { it == "l e zh ong :2.5 @乐肿" })
-        assertTrue(lines.any { it == "üè zh ǒng :2.5 @乐肿" })
+        // 无调变体 + 多音字变体:乐的次读音 yue4 → y uè
+        assertTrue(lines.any { it == "l e zh ong :2.6 @乐肿" })
+        assertTrue(lines.any { it == "y uè zh ǒng :2.5 @乐肿" })
     }
 
     @Test fun primaryFailsWhenTokensLackThePhoneme() {

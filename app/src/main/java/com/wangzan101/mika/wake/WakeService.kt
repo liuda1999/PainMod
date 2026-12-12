@@ -149,6 +149,10 @@ class WakeService : Service() {
         var ready = false
         var lastMissingNotice = 0L
         var lastSwapped = Int.MIN_VALUE
+        var lastConv = false
+        var lastSilenced = false
+        var heartbeatAt = 0L
+        var testedEngine: OnDeviceKws? = null
         while (isActive && running.get()) {
             val version = WakeStore.configVersion(this@WakeService)
             if (version != seenVersion) {
@@ -178,6 +182,16 @@ class WakeService : Service() {
                 ready = true
                 setSpeechReady(true)
                 Log.i("WakeEval", "listening started; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$version")
+            }
+            // 调参/排障用:每台引擎就绪后用 /sdcard/waketest*.wav 直接喂一遍,日志里能看到
+            // 引擎到底听不听得出这个词(绕开麦克风与真人发音)。只在 debug 包里跑
+            if (testedEngine !== eng) {
+                testedEngine = eng
+                if (com.wangzan101.mika.BuildConfig.DEBUG) runVoiceSelfTest(eng)
+            }
+            if (conversation.active != lastConv) {
+                lastConv = conversation.active
+                Log.i("WakeEval", "conversation active=$lastConv")
             }
             if (conversation.active) {
                 // 对话进行中:让出麦克风(免提识别用),浮层收起后这里自动重开录音
@@ -211,12 +225,24 @@ class WakeService : Service() {
                 delay(1_000)
                 continue
             }
+            if (rec.silenced.value != lastSilenced) {
+                lastSilenced = rec.silenced.value
+                Log.w("WakeEval", "mic silenced=$lastSilenced")
+            }
             if (rec.silenced.value) {
                 // 通话接管了麦克风:退位让麦,等通话结束
                 rec.cancel()
                 recorder = null
                 delay(3_000)
                 continue
+            }
+            // 低频心跳:排查「念了没反应」时看这一条就够——peak 是这块 PCM 的最大振幅(静音≈个位数,
+            // 正常说话几千到几万);sil 是系统是否把麦克风静音了。5 秒一条,不刷屏
+            val hbNow = System.currentTimeMillis()
+            if (hbNow - heartbeatAt >= 5_000) {
+                heartbeatAt = hbNow
+                val peak = if (chunk.isEmpty()) 0 else chunk.maxOf { kotlin.math.abs(it.toInt()) }
+                Log.i("WakeEval", "hb peak=$peak conv=${conversation.active} sil=${rec.silenced.value}")
             }
             // 唤醒预缓冲(T2.1,问题 6):每次喂 KWS 前留一份环形副本(最近 ~600ms),
             // 命中时交给对话——消灭「唤醒词刚落用户立刻说话,开头几个字已丢」的根因
@@ -234,6 +260,28 @@ class WakeService : Service() {
             }
             // D6(2026-12-10):对话态把麦克风电平持续报给会话——播报打断判据的数据源
             if (conversation.active) conversation.reportMicLevel(chunk)
+        }
+    }
+
+    /**
+     * 排障自测(仅 debug 包):把 /sdcard/waketest*.wav(16k 单声道 16 位)按 100ms 分块喂给引擎,
+     * 记录每段音频引擎给出的命中词。用来区分「模型听不出这个词」和「麦克风/链路问题」。
+     */
+    private fun runVoiceSelfTest(eng: OnDeviceKws) {
+        val dir = java.io.File("/sdcard")
+        val files = dir.listFiles { f -> f.isFile && f.name.startsWith("waketest") && f.name.endsWith(".wav") }
+            ?: return
+        for (f in files.sortedBy { it.name }) {
+            val pcm = runCatching { com.wangzan101.mika.voice.Wav.decode(f.readBytes()) }.getOrNull() ?: continue
+            val peak = if (pcm.isEmpty()) 0 else pcm.maxOf { kotlin.math.abs(it.toInt()) }
+            var hit: String? = null
+            var i = 0
+            while (i < pcm.size && hit == null) {
+                val end = minOf(i + 1_600, pcm.size)
+                hit = eng.feed(pcm.copyOfRange(i, end))
+                i = end
+            }
+            Log.i("WakeEval", "selftest ${f.name} samples=${pcm.size} peak=$peak hit=$hit")
         }
     }
 

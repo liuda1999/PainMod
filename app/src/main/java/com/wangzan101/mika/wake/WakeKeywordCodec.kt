@@ -18,13 +18,14 @@ sealed interface KeywordProblem {
  *
  * 词表行的音素是「声母 + 带调韵母」(模型 tokens.txt 的音素体系),用户输入的是汉字,
  * 中间经 assets 的 pinyin-dict.txt(字→TONE3 读音列表,pypinyin 生成)和这里的手写映射:
- * - y/w 系音节还原成语音韵母(ya→ia、you→iu、wu→u…),y/w 本身不出现在音素里;
+ * - 同一个词给两种切法,谁匹配用谁:①保持拼音写法、y/w 当声母(亚 ya→`y à`、我 wo→`w ǒ`);
+ *   ②零声母还原成韵母(亚→`ià`、我→`uǒ`)。模型词表里 y/w 与 i/u 介音都存在,不能只押一种;
  * - ü 系按模型实际覆盖给候选(üe→üe/ue、üan→üan/uan、ün→ün/un、ü→ü/u),逐个对照 tokens 留能用的;
  * - 轻声(5)落无调韵母 token。
  *
  * 生成的每行都逐 token 对照模型 tokens.txt,含 OOV 的行整行丢弃——词表带不认识的 token 会让
- * 原生侧崩溃(见 [com.wangzan101.mika.voice.ondevice.OnDeviceKws] 的注释)。主行(每字首选读音、
- * boost 3.0)立不住时整词判为不支持;变体(无调、多音字次读音,boost 2.5)能立几行算几行。
+ * 原生侧崩溃(见 [com.wangzan101.mika.voice.ondevice.OnDeviceKws] 的注释)。主写法(boost 3.0)立不住时
+ * 整词判为不支持;备用写法、无调与多音字变体(2.8/2.6/2.5)能立几行算几行,总行数封顶 5。
  */
 object WakeKeywordCodec {
     /** 未自定义时的唤醒词,与 assets/voice-models/wake-keywords.txt 的内置行同词。 */
@@ -65,51 +66,66 @@ object WakeKeywordCodec {
         validate(keyword, dict)?.let { return "" to it }
         val name = keyword.trim()
         val readings = name.map { dict[it]!! }
-        val primary = tokenLine(readings.map { it.first() }, tokens)
-        if (primary == null) return "" to KeywordProblem.UnsupportedReading
-        val rows = StringBuilder(primary).append(" :3.0 @").append(name).append('\n')
-        // 变体 1:全部轻声(无调韵母)——对声调不敏感的口音
-        tokenLine(readings.map { it.first() }, tokens, forceNeutral = true)?.let {
-            rows.append(it).append(" :2.5 @").append(name).append('\n')
+        val syllables = readings.map { it.first() }
+        val rows = mutableListOf<Pair<String, String>>()
+        fun add(sylls: List<String>, boost: String, medial: Boolean, neutral: Boolean) {
+            val line = tokenLine(sylls, tokens, neutral, medial) ?: return
+            // 同一串音素只留第一次出现的那行(boost 不同也算重复,免得同一假设被喂两遍)
+            if (rows.any { it.first == line }) return
+            rows += line to boost
         }
-        // 变体 2/3:多音字的次读音(每行只换一个字,防组合爆炸)
-        var variants = 0
+        // 音量:同一个词给多种切法,谁匹配用谁(maxActivePaths 有限,行数封顶 5)
+        // 主写法:保持拼音写法、y/w 当声母(亚→y à)——模型词表里 y/w 是独立 token。
+        // 主写法立不住(模型音素表覆盖不了)就判不支持:只靠无调行也识别不出带调的口音
+        tokenLine(syllables, tokens, neutral = false, medial = false)
+            ?: return "" to KeywordProblem.UnsupportedReading
+        add(syllables, "3.0", medial = false, neutral = false)
+        // 备用写法:零声母还原成韵母(亚→ià)——有些模型按韵母切
+        add(syllables, "2.8", medial = true, neutral = false)
+        // 无调变体:对声调不敏感的口音
+        add(syllables, "2.6", medial = false, neutral = true)
+        add(syllables, "2.6", medial = true, neutral = true)
+        // 多音字:每行只换一个字,防组合爆炸
+        var extra = 0
         for (i in readings.indices) {
-            if (variants >= 2) break
+            if (rows.size >= 5 || extra >= 2) break
             val alt = readings[i].getOrNull(1) ?: continue
-            val syllables = readings.mapIndexed { j, r -> if (j == i) alt else r.first() }
-            tokenLine(syllables, tokens)?.let {
-                rows.append(it).append(" :2.5 @").append(name).append('\n')
-                variants++
-            }
+            val altSylls = readings.mapIndexed { j, r -> if (j == i) alt else r.first() }
+            add(altSylls, "2.5", medial = false, neutral = false)
+            extra++
         }
-        return rows.toString() to null
+        return rows.joinToString("") { (line, boost) -> "$line :$boost @$name\n" } to null
     }
 
     /** 一组音节 → 一行音素串(空格分隔);任一音节找不到能过 [tokens] 校验的候选时返回 null。 */
-    private fun tokenLine(syllables: List<String>, tokens: Set<String>, forceNeutral: Boolean = false): String? {
+    private fun tokenLine(syllables: List<String>, tokens: Set<String>, neutral: Boolean, medial: Boolean): String? {
         val parts = mutableListOf<String>()
         for (syl in syllables) {
-            val tone = if (forceNeutral) 5 else syl.last() - '0'
-            val candidates = syllableTokens(syl.dropLast(1), tone)
+            val tone = if (neutral) 5 else syl.last() - '0'
+            val candidates = syllableTokens(syl.dropLast(1), tone, medial)
             val chosen = candidates.firstOrNull { seq -> seq.all { it in tokens } } ?: return null
             parts += chosen
         }
-        return parts.takeIf { it.isNotEmpty() }?.joinToString(" ")
+        return parts.joinToString(" ")
     }
 
-    /** 音节的全部可行 token 序列(ü 系给多个候选,调用方逐个对照 tokens)。 */
-    private fun syllableTokens(base: String, tone: Int): List<List<String>> {
+    /** 音节的全部可行 token 序列(ü 系与 y/w 两种切法给多个候选,调用方逐个对照 tokens)。 */
+    private fun syllableTokens(base: String, tone: Int, medial: Boolean): List<List<String>> {
         var initial = ""
         var final = base
         for (ini in INITIALS) if (base.startsWith(ini)) { initial = ini; final = base.substring(ini.length); break }
-        val finals: List<String> = when (initial) {
-            "y" -> listOfNotNull(Y_FINALS[final])
-            "w" -> listOfNotNull(W_FINALS[final])
+        val zero = initial == "y" || initial == "w"
+        val finals: List<String> = when {
+            zero && medial -> {
+                val mapped = (if (initial == "y") Y_MEDIAL[final] else W_MEDIAL[final]) ?: final
+                FINAL_FALLBACKS[mapped] ?: listOf(mapped)
+            }
             else -> FINAL_FALLBACKS[final] ?: listOf(final)
         }
-        if (initial == "y" || initial == "w") initial = ""
-        return finals.mapNotNull { f -> markedFinal(f, tone)?.let { listOf(initial, it).filter(String::isNotEmpty) } }
+        val ini = if (zero && medial) "" else initial
+        return finals.mapNotNull { f ->
+            markedFinal(f, tone)?.let { listOfNotNull(ini.ifEmpty { null }, it) }
+        }
     }
 
     /** 给韵母加调号;该调在这个韵母上标不出来时返回 null。 */
@@ -136,15 +152,15 @@ object WakeKeywordCodec {
         "j", "q", "x", "r", "z", "c", "s", "y", "w",
     )
 
-    /** y 系音节剥掉 y 后的韵母 → 语音韵母。 */
-    private val Y_FINALS = mapOf(
+    /** y 系音节剥掉 y 后的韵母 → 语音韵母(零声母备用切法:亚 ya→ià)。 */
+    private val Y_MEDIAL = mapOf(
         "a" to "ia", "ao" to "iao", "an" to "ian", "ang" to "iang", "e" to "ie",
         "i" to "i", "in" to "in", "ing" to "ing", "ong" to "iong", "ou" to "iu",
-        "u" to "ü", "ue" to "üe", "uan" to "üan", "un" to "ün",
+        "u" to "ü", "ue" to "üe", "uan" to "üan", "un" to "ün", "ü" to "ü", "üe" to "üe",
     )
 
-    /** w 系音节剥掉 w 后的韵母 → 语音韵母。 */
-    private val W_FINALS = mapOf(
+    /** w 系音节剥掉 w 后的韵母 → 语音韵母(零声母备用切法:我 wo→uǒ)。 */
+    private val W_MEDIAL = mapOf(
         "a" to "ua", "ai" to "uai", "an" to "uan", "ang" to "uang", "ei" to "ui",
         "en" to "un", "o" to "uo", "u" to "u",
     )
