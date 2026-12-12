@@ -14,6 +14,11 @@ import java.io.File
 
 /** 起进程、收输出、兜底时限:用宿主的 /bin/sh 跑(不经启动器与 PRoot)。 */
 class ProcLaunchTest {
+    /** Windows 没有 /bin/sh 与 /dev/zero 等 POSIX 设备:这组进程启动契约在 POSIX(真机、CI Linux)上验证。 */
+    init {
+        org.junit.Assume.assumeTrue("needs a POSIX runtime (/bin/sh)", File("/bin/sh").canExecute())
+    }
+
     private val env = mapOf("PATH" to "/usr/bin:/bin")
 
     @Test fun exitCodeAndMergedOutput() = runBlocking {

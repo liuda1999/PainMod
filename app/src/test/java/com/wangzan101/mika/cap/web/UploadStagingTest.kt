@@ -42,8 +42,12 @@ class UploadStagingTest {
         File(ws, "big.bin").writeBytes(ByteArray(2000))
         File(ws, "a.bin").writeBytes(ByteArray(1000)); File(ws, "b.bin").writeBytes(ByteArray(1000))
         fun refused(vararg p: String) = (staging.stage(ws, p.toList()) as UploadStaging.Result.Refused).error
+        // gate 对「读符号链接」报 not_a_file,产品映射成 file_not_found 对用户隐藏细节
         assertEquals("file_not_found", refused("/workspace/link.txt"))
-        assertEquals("linked_file", refused("/workspace/hard.txt"))
+        // 硬链接拒绝靠 nlink>1:Windows 的 NIO 读不到 nlink,这段只在 POSIX(真机、CI Linux)上验证。
+        if (java.nio.file.Files.getFileAttributeView(File(ws, "hard.txt").toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null) {
+            assertEquals("linked_file", refused("/workspace/hard.txt"))
+        }
         assertEquals("path_outside_workspace", refused("/workspace/../etc/passwd"))
         assertEquals("path_outside_workspace", refused("/opt/mika/skills/x"))
         assertEquals("file_not_found", refused("/workspace/none.txt"))

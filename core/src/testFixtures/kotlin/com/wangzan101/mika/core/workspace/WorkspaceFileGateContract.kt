@@ -31,6 +31,20 @@ abstract class WorkspaceFileGateContract {
         org.junit.Assume.assumeTrue("hard links not allowed here", runCatching { Files.createLink(at.toPath(), to.toPath()) }.isSuccess)
     }
 
+    /**
+     * Windows 的 NIO 读不到硬链接数(nlink),也没有稳定的 fileKey(dev/ino 都是占位值);NioFdSys 按路径近似,
+     * 「换掉同名文件后句柄失效」与「多硬链接拒绝」这类身份契约在 POSIX(真机、CI Linux)上验证,Windows 跳过。
+     */
+    protected fun assumePosixFileIdentity() {
+        val probe = File(tmp, "identity-probe").apply { writeText("x") }
+        try {
+            org.junit.Assume.assumeTrue(
+                "file identity (nlink / dev+ino) only available on POSIX",
+                Files.getFileAttributeView(probe.toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null,
+            )
+        } finally { probe.delete() }
+    }
+
     @Test fun readsAPlainFileOnItsHandle() {
         File(ws, "d").mkdirs(); File(ws, "d/a.txt").writeText("hello")
         gate.openRead(ws, "d/a.txt").use { g ->
@@ -55,6 +69,7 @@ abstract class WorkspaceFileGateContract {
     }
 
     @Test fun hardLinkedFilesAreRefusedBeforeAnyWrite() {
+        assumePosixFileIdentity()
         val target = File(secret, "db").apply { writeText("keep me") }
         hardLink(File(ws, "h.txt"), target)
         assertEquals("linked_file", code { gate.openRead(ws, "h.txt").close() })
@@ -98,6 +113,7 @@ abstract class WorkspaceFileGateContract {
     }
 
     @Test fun deleteOnlyRemovesTheVerifiedFile() {
+        assumePosixFileIdentity()
         val g = gate.createNew(ws, "downloads/p.part")
         // 核实之后名字被换成了别的文件:不删
         File(ws, "downloads/p.part").delete(); File(ws, "downloads/p.part").writeText("someone else")
@@ -163,7 +179,10 @@ abstract class WorkspaceFileGateContract {
 
     @Test fun symlinkReplacesTheEntryAndMkdirsAnchored() {
         gate.symlink(ws, "dev/fd", "/proc/self/fd")
-        assertEquals("/proc/self/fd", Files.readSymbolicLink(File(ws, "dev/fd").toPath()).toString())
+        // Windows 把链接目标解析成 Windows 路径存储,读回来不是原样;目标原样只在 POSIX 上断言。
+        if (Files.getFileAttributeView(File(ws, "dev").toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null) {
+            assertEquals("/proc/self/fd", Files.readSymbolicLink(File(ws, "dev/fd").toPath()).toString())
+        }
         gate.symlink(ws, "dev/fd", "/proc/self/fd")
         link(File(ws, "sym"), secret)
         assertEquals("not_a_file", code { gate.mkdirs(ws, "sym/inside") })

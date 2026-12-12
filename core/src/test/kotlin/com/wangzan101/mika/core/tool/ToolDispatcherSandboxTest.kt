@@ -320,6 +320,11 @@ class ToolDispatcherSandboxTest {
     }
 
     @Test fun specialFilesAreNotAFile() = runTest {
+        // mkfifo 是 POSIX 的;Windows 即使借到 mkfifo.exe 也建不出真 FIFO,这套拒绝契约在 POSIX 上验证。
+        org.junit.Assume.assumeTrue(
+            "needs POSIX mkfifo",
+            java.nio.file.Files.getFileAttributeView(ws.toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null,
+        )
         val fifo = File(ws, "pipe")
         assertEquals(0, ProcessBuilder("mkfifo", fifo.path).start().waitFor())
         val d = dispatcher()

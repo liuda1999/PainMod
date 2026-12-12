@@ -14,6 +14,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.tls.HandshakeCertificates
+import okhttp3.tls.HeldCertificate
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -176,16 +178,20 @@ class WebDownloadsTest {
     fun pageFallbackOnlyForTlsFailures() {
         val host = "127.0.0.1"
         val local = { url: String -> if (url.toHttpUrlOrNull()?.host in setOf(host, server.url("/").host)) null else DownloadAddressPolicy.refusal(url) }
-        val d = WebDownloads(ws, JVM_GATE, SandboxTree(), OkHttpClient(), { null }, scope, addressRefusal = local, dns = Dns.SYSTEM)
+        // TLS 握手用确定性失败:服务端是真实 TLS(自签证书),客户端不信任它 → JSSE 一定抛 SSLHandshakeException,
+        // 跨平台一致(明文假服务器的断线时序在 Windows 上会变成普通 SocketException,分类就不走页面回退了)。
+        val serverCerts = HandshakeCertificates.Builder()
+            .heldCertificate(HeldCertificate.Builder().build()).build()
+        val tlsServer = MockWebServer().apply { start(java.net.InetAddress.getByName(host), 0) }
+        tlsServer.useHttps(serverCerts.sslSocketFactory(), false)
+        val clientCerts = HandshakeCertificates.Builder().build()
+        val brokenTlsClient = OkHttpClient.Builder()
+            .sslSocketFactory(clientCerts.sslSocketFactory(), clientCerts.trustManager).build()
+        val d = WebDownloads(ws, JVM_GATE, SandboxTree(), brokenTlsClient, { null }, scope, addressRefusal = local, dns = Dns.SYSTEM)
         var asked = 0
         val viaPage: suspend (Long) -> Pair<ByteArray, String?>? = { asked++; "%PDF".toByteArray() to "application/pdf" }
-        // 一个只回明文的端口:用 https 连它是握手失败
-        val plain = java.net.ServerSocket(0, 1, java.net.InetAddress.getByName(host))
-        val answering = Thread {
-            runCatching { while (true) plain.accept().use { it.getOutputStream().write("HTTP/1.1 400 Bad Request\r\n\r\n".toByteArray()) } }
-        }.apply { isDaemon = true; start() }
-        val tls = d.awaitDone(d.start("https://$host:${plain.localPort}/a.pdf", "UA", null, null, null, viaPage = viaPage))
-        plain.close(); answering.interrupt()
+        val tls = d.awaitDone(d.start("https://$host:${tlsServer.port}/a.pdf", "UA", null, null, null, viaPage = viaPage), 15_000)
+        tlsServer.shutdown()
         assertEquals(tls.error, "done", tls.status); assertEquals(1, asked)
         // 端口上没人听:普通的网络错误,带上出错类型,不换路
         val closed = MockWebServer().apply { start() }.let { s -> s.url("/b.pdf").toString().also { s.shutdown() } }

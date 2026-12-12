@@ -130,12 +130,14 @@ class AndroidSandboxRunTest {
         val f = sb.hostPath("c1", "out/a.txt", forWrite = true)!!.apply { parentFile?.mkdirs(); writeText("a") }
         assertEquals("Download/PainMod/a.txt", sb.share(f, "a.txt"))
         assertEquals("a" to "a.txt", calls.single())
-        // 工作区里的硬链接(可能链着 PainMod 的私有文件)不导出
+        // 工作区里的硬链接(可能链着 PainMod 的私有文件)不导出;拒绝靠 nlink>1,Windows 的 NIO 读不到,POSIX 上验证。
         val private = File(tmp, "s2/private.db").apply { writeText("secret") }
         val linked = File(f.parentFile, "linked.db")
         Files.createLink(linked.toPath(), private.toPath())
-        assertEquals("linked_file", runCatching { sb.share(linked, "linked.db") }.exceptionOrNull().let { (it as SandboxError).code })
-        assertEquals(1, calls.size)
+        if (java.nio.file.Files.getFileAttributeView(linked.toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null) {
+            assertEquals("linked_file", runCatching { sb.share(linked, "linked.db") }.exceptionOrNull().let { (it as SandboxError).code })
+            assertEquals(1, calls.size)
+        }
         fail = FileTooLarge(1L shl 30)
         assertEquals("file_too_large", runCatching { sb.share(f, "a.txt") }.exceptionOrNull().let { (it as SandboxError).code })
         val outside = File(tmp, "elsewhere.txt").apply { writeText("x") }

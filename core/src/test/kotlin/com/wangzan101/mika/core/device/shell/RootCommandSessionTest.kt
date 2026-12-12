@@ -65,6 +65,8 @@ class RootCommandSessionTest {
     }
 
     private fun assertFallback(kill: List<List<String>>) {
+        // Windows 没有 /bin/sh:setsetsid 回退的进程契约在 POSIX(真机、CI Linux)上验证。
+        assumeTrue(File("/bin/sh").canExecute())
         val process = ProcessBuilder(
             "/bin/sh", "-c",
             RootCommandSession.script(shell = "/bin/sh", setsid = emptyList(), kill = kill),

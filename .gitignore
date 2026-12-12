@@ -13,3 +13,5 @@ tmp-logs/
 .DS_Store
 __pycache__/
 *.egg-info/
+.venv/
+uv.lock

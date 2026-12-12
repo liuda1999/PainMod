@@ -84,6 +84,11 @@ class SandboxEditAndJobsTest {
     }
 
     @Test fun writeFileAndEditFileKeepTheFileMode() = runTest {
+        // 模式位断言要读 POSIX 权限:Windows 没有(读写都抛 UnsupportedOperationException),POSIX 上验证。
+        org.junit.Assume.assumeTrue(
+            "POSIX permission bits are not available here",
+            java.nio.file.Files.getFileAttributeView(File(ws, "run.sh").toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null,
+        )
         val f = File(ws, "run.sh").apply { writeText("#!/bin/sh\n") }
         Files.setPosixFilePermissions(f.toPath(), PosixFilePermissions.fromString("rwxr-xr-x"))
         val w = tools.run { w, _ -> writeFile(args(WriteFile.def) { put("path", "run.sh"); put("content", "#!/bin/sh\necho one\n") }, w) }.content

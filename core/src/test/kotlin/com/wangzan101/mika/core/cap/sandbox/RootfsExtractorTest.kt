@@ -115,6 +115,11 @@ class RootfsExtractorTest {
     }
 
     @Test fun keepsAbsoluteSymlinkTargetsVerbatim() {
+        // Windows 建链接时把目标解析成 Windows 路径存储(读回来不是原样),「原样保留」只能在 POSIX 上验证。
+        org.junit.Assume.assumeTrue(
+            "POSIX symlinks only",
+            Files.getFileAttributeView(tmp.root.toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null,
+        )
         val d = dest()
         val r = RootfsExtractor.extract(
             tarGz(Dir("bin/"), Sym("bin/sh", "/bin/busybox"), Sym("bin/rel", "../etc/x")),
@@ -225,6 +230,11 @@ class RootfsExtractorTest {
     }
 
     @Test fun hardlinkToSymlinkCopiesTheLink() {
+        // 同上:目标原样保留的断言只在 POSIX 上成立。
+        org.junit.Assume.assumeTrue(
+            "POSIX symlinks only",
+            Files.getFileAttributeView(tmp.root.toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null,
+        )
         val d = dest()
         val r = RootfsExtractor.extract(tarGz(Dir("bin/"), Sym("bin/sh", "/bin/busybox"), Hard("bin/sh2", "bin/sh")), d)
         assertEquals(1, r.hardlinksCopied)
@@ -284,7 +294,11 @@ class RootfsExtractorTest {
             ),
             d,
         )
-        // 解包后再把目录改成只读,模拟沙箱里留下的只读目录
+        // 解包后再把目录改成只读(POSIX 权限位),模拟沙箱里留下的只读目录;Windows 没有权限位,POSIX 上验证。
+        org.junit.Assume.assumeTrue(
+            "POSIX permission bits are not available here",
+            Files.getFileAttributeView(File(d, "ro").toPath(), java.nio.file.attribute.PosixFileAttributeView::class.java) != null,
+        )
         Files.setPosixFilePermissions(File(d, "ro").toPath(), setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_EXECUTE))
         RootfsExtractor.deleteTree(d)
         assertFalse(d.exists())
