@@ -851,7 +851,8 @@ class ConversationStore(
     internal fun allRecords(): RecordsSnapshot {
         val exists = runCatching { dir.exists() }.getOrElse { return RecordsSnapshot(emptyList(), true) }
         if (!exists) return RecordsSnapshot(emptyList(), false)
-        val files = runCatching { dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && !f.name.endsWith(SETTINGS_SUFFIX) } }.getOrNull()
+        // archive.index.json 是派生的任务链归档索引(JSON 对象),不是对话记录;读它只会把库标成「读取失败」。
+        val files = runCatching { dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && !f.name.endsWith(SETTINGS_SUFFIX) && f.name != ARCHIVE_INDEX_FILE } }.getOrNull()
             ?: return RecordsSnapshot(emptyList(), true)
         var failed = false
         val conversations = files.sortedBy { it.name }.mapNotNull { f ->
@@ -1053,7 +1054,7 @@ class ConversationStore(
      * 接线点:任务轮 append、truncateFrom、delete(2026-12-11);索引文件缺失(首次升级/被清)时自动全量重建。
      */
     private val taskIndex by lazy {
-        val f = File(dir, "archive.index.json")
+        val f = File(dir, ARCHIVE_INDEX_FILE)
         ArchiveIndex(f, this).also { if (f.isFile) it.load() else it.rebuild() }
     }
 
@@ -1159,6 +1160,8 @@ class ConversationStore(
         private const val MAX_PERSONA_HISTORY = 50
         /** 对话自己的运行设置；不是一轮对话，不进入列表、归档或导出。 */
         private const val SETTINGS_SUFFIX = ".settings.json"
+        /** 任务链归档索引文件；派生物,不是一轮对话。 */
+        private const val ARCHIVE_INDEX_FILE = "archive.index.json"
         private const val DESK_PARENT_SUFFIX = ".desk_parent"
     }
 

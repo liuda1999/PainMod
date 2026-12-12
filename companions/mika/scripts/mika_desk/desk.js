@@ -298,6 +298,7 @@ const drafts = new Map(),
 const savedChats = new Map(), savedTurns = new Map();
 let moreChats = null, recordView = null, recordBody = null, recordRequest = 0, bodyRequest = 0;
 let composerKey = "",
+  userChoseGroup = false,
   transcriptKey = "",
   transcriptSignature = "",
   navSignature = "",
@@ -320,6 +321,7 @@ function rememberGroup(key, anchor) {
 
 function chooseGroup(key) {
   const g = groups.find(i => i.key === key);
+  userChoseGroup = true;
   preferredTask = null;
   inspectId = null;
   rememberGroup(key, g ? currentTask(g)?.task_id : null);
@@ -1144,6 +1146,12 @@ function syncComposer() {
     goal = $("goal"),
     key = route.key || "";
   if (key !== composerKey) {
+    // 连接落地前后路由会从「未选中」(@new 或还没目标)切到具体会话:用户已输入、还没落位的草稿要跟过去,
+    // 不能在刷新落地的那一刻把正在打的字清掉。用户自己点过会话/新对话之后,各键草稿各自保留,不迁移。
+    const untargeted = composerKey === fresh || composerKey === "";
+    const pending = untargeted && !userChoseGroup ? drafts.get(composerKey) : undefined;
+    if (pending !== undefined && pending.trim() && !drafts.has(key)) drafts.set(key, pending);
+    if (untargeted && !userChoseGroup) drafts.delete(composerKey);
     goal.value = drafts.get(key) || "";
     composerKey = key;
   }

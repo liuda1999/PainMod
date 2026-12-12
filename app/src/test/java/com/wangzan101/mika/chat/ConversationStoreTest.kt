@@ -319,8 +319,8 @@ class ConversationStoreTest {
         gone.cancel()
         assertEquals(listOf(id), changes)
         assertEquals(listOf(id), deletions)
-        // 对话文件与旁文件都删了;代次文件留着,旧任务的补写靠它认出来已经删过
-        assertEquals(setOf("$id.epoch", "$other.json"), dir.list()!!.toSet())
+        // 对话文件与旁文件都删了;代次文件留着,旧任务的补写靠它认出来已经删过;归档索引是派生文件,删除后全量重建
+        assertEquals(setOf("$id.epoch", "$other.json", "archive.index.json"), dir.list()!!.toSet())
         assertEquals(listOf(other), store.list().map { it.id })
         assertEquals(emptyList<Turn>(), store.turns(id))
         assertEquals(null, store.title(id))
@@ -337,7 +337,8 @@ class ConversationStoreTest {
         java.io.File(dir, "$id.branch.tmp").writeText("x")
         store.append(other, Turn("订票", "好了", "succeeded"))
         store.delete(id)
-        assertEquals(setOf("$id.epoch", "$other.json"), dir.list()!!.toSet())
+        // 归档索引(archive.index.json)是派生文件,删除触发全量重建,会留在目录里
+        assertEquals(setOf("$id.epoch", "$other.json", "archive.index.json"), dir.list()!!.toSet())
     }
 
     /** 用户改的名字说了算:后台起标题晚到也不盖掉;起好了的标题用户照样能改;空的不改。 */
@@ -390,8 +391,8 @@ class ConversationStoreTest {
         store.delete(id)
         assertFalse(store.setTitle(id, "天气"))
         store.updateTurn(id, "r1") { it.copy(outcome = "补上的") }
-        // 只剩代次文件:对话文件没有写回来
-        assertEquals(listOf("$id.epoch"), dir.list()!!.toList())
+        // 只剩代次文件(和派生的归档索引):对话文件没有写回来
+        assertEquals(setOf("archive.index.json", "$id.epoch"), dir.list()!!.toSet())
         assertEquals(emptyList<Turn>(), store.turns(id))
 
         // 不带代次的写入(对话页、提醒等)照旧是「再存进一轮就是重新用这个编号」
