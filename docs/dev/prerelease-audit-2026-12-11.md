@@ -116,7 +116,7 @@
 
 ## 第三轮（2026-12-12 下午）：Windows 环境族归零（提权 daemon + 产品语义修复）
 
-用户授权启用 Windows 开发者模式并以管理员运行 gradle daemon（测试 JVM 继承提权令牌，`SeCreateSymbolicLinkPrivilege` 生效），环境族 34+25 例得以在 Windows 本机真实执行。解锁后暴露出第二层问题，逐类定位修复：
+用户授权启用 Windows 开发者模式并以管理员运行 gradle daemon（测试 JVM 继承提权令牌，创建符号链接的 Windows 特权生效），环境族 34+25 例得以在 Windows 本机真实执行。解锁后暴露出第二层问题，逐类定位修复：
 
 ### 产品侧修复（Windows 下语义对齐 Android/POSIX，真机不受影响）
 

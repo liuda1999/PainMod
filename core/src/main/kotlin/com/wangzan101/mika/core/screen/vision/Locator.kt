@@ -42,9 +42,9 @@ class ScreenUnavailable(val reason: String, message: String) : Exception(message
 private class LocateMessages(f: ScreenFamily) {
     private val describe = f.tool("describe")
     private val dump = f.tool("list_elements")
-    val notFoundNext = "Try another description or pass the exact on-screen label as text, look with $describe, or call hand_to_user."
+    val notFoundNext = "Try another description or pass the exact on-screen label as text, look with $describe, or end_not_done with subtype blocked."
     val protectedScreen = "This screen is protected and cannot be captured, so nothing on it can be located by sight. " +
-        "Use $dump and tap by ref, or call hand_to_user."
+        "Use $dump and tap by ref, or end_not_done with subtype blocked."
     val noApp = "Nothing is open on this screen yet, so there is nothing to look at. Open an app or a page first."
     val noShot = "The screen could not be captured right now. Wait a moment and try again, or use $dump."
     val unchecked = "The screen could not be read, so its picture was not sent to the vision model. " +

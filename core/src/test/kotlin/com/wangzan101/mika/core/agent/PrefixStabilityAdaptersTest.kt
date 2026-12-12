@@ -89,6 +89,7 @@ class PrefixStabilityAdaptersTest {
         override val keys = setOf("instructions", "tools", "input")
         override val replay = "ENC"
         // 工具定义算进估算的上下文,沙箱一组展开后多了几个工具,压缩各提前两次
+        // (2026-12-12 提示词精简后 anthropic/explicitCompat 各晚一步,responses 的字节估算没跨过阈值,不变)
         override val compactions = listOf(9, 18, 27)
         override fun zone0(body: JsonObject) = body["instructions"].toString() + body["tools"]
         override fun messages(body: JsonObject) = body["input"]!!.jsonArray.map { it.toString() }
@@ -116,7 +117,8 @@ class PrefixStabilityAdaptersTest {
             AnthropicModel(url, "k", "m", Capabilities(true, vision, contextTokens, true), OkHttpClient(), reasoningEffort = "medium")
         override val keys = setOf("system", "tools", "messages")
         override val replay = "SIG"
-        override val compactions = listOf(9, 18, 27)
+        // 提示词精简后常驻变短,越过的步数晚一步:9/18/27 → 10/19/27
+        override val compactions = listOf(10, 19, 27)
         override fun zone0(body: JsonObject) = strip(body["system"]!!).toString() + strip(body["tools"]!!)
         override fun messages(body: JsonObject) = body["messages"]!!.jsonArray.map { strip(it).toString() }
         override fun tools(body: JsonObject) = body["tools"]!!.jsonArray.map { strip(it).toString() to it.jsonObject.str("name")!! }
@@ -136,7 +138,7 @@ class PrefixStabilityAdaptersTest {
         override val keys = setOf("systemInstruction", "tools", "contents")
         override val replay = "TS"
         // 请求字节比另外三种略少,离触发点只差一点:提示词或工具说明长短一变,越过触发点的那一步就可能和另外三种差一步
-        // (曾经是 13、24);现在和另外三种同一步越过
+        // (曾经是 13、24;2026-12-12 提示词精简后三家晚到 10/18/27、anthropic 10/19/27,本值不变)
         override val compactions = listOf(10, 19, 28)
         override fun zone0(body: JsonObject) = body["systemInstruction"].toString() + body["tools"]
         override fun messages(body: JsonObject) = body["contents"]!!.jsonArray.map { it.toString() }
@@ -159,7 +161,8 @@ class PrefixStabilityAdaptersTest {
         )
         override val keys = setOf("messages", "tools")
         override val replay = null
-        override val compactions = listOf(9, 18, 27)
+        // 提示词精简后常驻变短,越过的步数晚一步:9/18/27 → 10/18/27
+        override val compactions = listOf(10, 18, 27)
         override fun zone0(body: JsonObject) = strip(body["messages"]!!.jsonArray.first()).toString() + body["tools"]
         override fun messages(body: JsonObject) = body["messages"]!!.jsonArray.drop(1).map { plain(strip(it).jsonObject).toString() }
         override fun tools(body: JsonObject) =

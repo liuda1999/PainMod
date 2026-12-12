@@ -82,7 +82,7 @@ internal const val RECALL_MAX_IDS = 5
 val FAILURE_SUBTYPES = listOf("blocked", "login_incomplete", "captcha_incomplete", "route_failed", "device_unavailable", "interaction_failed")
 /** request_confirmation 的 target/content 截短到这么长(模型写的,界面要原样显示)。 */
 const val CONFIRM_FIELD_MAX = 200
-/** request_confirmation 接受的动作;付款走 hand_to_user。 */
+/** request_confirmation 接受的动作;付款先经它拿 confirmation_required,不能完成时按 hand_to_user 的哨兵语义如实报 blocked。 */
 val CONFIRM_ACTIONS = IrrevAction.entries.filter { it != IrrevAction.pay }.map { it.name }
 val BARRIER_KINDS = listOf("popup", "login", "captcha", "access_blocked", "payment")
 val TAKEOVER_REASONS = listOf("captcha", "login", "access_blocked", "payment", "decision", "other")

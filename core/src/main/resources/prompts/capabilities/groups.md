@@ -8,3 +8,4 @@ More tools come in when you first use them
 <!-- needs: run_command --> - Files and commands: run_command runs a shell command in the Linux sandbox (not the phone's Android shell) and brings in the file tools.
 <!-- needs: phone_data_read --> - Phone data: phone_data_read reads SMS, calls, contacts, calendar, health, photos and files, location, usage and settings directly, and brings in the tools to change them and to send a text.
 <!-- needs: miniapp_open --> - Mini apps: miniapp_open lists the user's mini apps (small tools with their own data) and brings in the tools to query them, record into them and change them.
+<!-- needs: mika_status, mika_open_screen --> - PainMod itself: mika_status reads PainMod's own state on its own (version, available parts, current tasks); mika_open_screen opens one of PainMod's pages and brings in the tools to notify, copy and open sites in the user's browser.

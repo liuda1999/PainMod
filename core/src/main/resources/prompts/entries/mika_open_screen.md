@@ -1,0 +1,1 @@
+Open one of PainMod's own screens (chat, settings, memory, plans, browser, models, usage, screens, about) for the user; it never taps controls. Calling it brings in mika_open_file, mika_notify, mika_copy, mika_open_in_browser, mika_search_in_browser, mika_sites, mika_user_page, mika_login_site, mika_confirm_login and mika_favorites.

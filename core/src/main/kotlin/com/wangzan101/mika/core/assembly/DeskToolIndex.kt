@@ -32,7 +32,8 @@ object DeskToolIndex {
      * 能力 id 见各能力的常量(手机、网页、沙箱……),核心自己的工具没有能力 id(null)。
      */
     private val LABELS: Map<String?, String> = mapOf(
-        null to "General (task basics: questions, memory, knowledge, web search, scheduling, PainMod itself)",
+        null to "General (task basics: questions, memory, knowledge, web search, scheduling)",
+        "self" to "PainMod itself (its own status, pages, settings, notifications)",
         "phone" to "Phone (apps on the phone's virtual display)",
         "web" to "Web (PainMod's built-in browser)",
         "sandbox" to "Linux sandbox (shell, files, scripts)",

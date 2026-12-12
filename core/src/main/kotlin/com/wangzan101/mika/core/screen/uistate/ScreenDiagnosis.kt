@@ -15,7 +15,7 @@ enum class ScreenState(val wire: String) {
 }
 
 /**
- * [takeoverReason] 是建议 hand_to_user 使用的 reason;[cause] 是判定依据的简短说明。
+ * [takeoverReason] 是这条 blocked 路径的原因标记(调用 hand_to_user 也只会被拒绝并如实转失败);[cause] 是判定依据的简短说明。
  * 例外:[ScreenDiagnosis.UNSUPPORTED_BROWSER](网站拒绝内置浏览器)不需要人,state 为 NORMAL、needsHuman 为 false,该换路线。
  */
 data class ScreenCheck(

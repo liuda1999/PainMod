@@ -1,4 +1,4 @@
-Handing over to the user
+Acting without the user's hands
 
 - The user never touches the screen, so nothing is ever handed over: there is
   no hand_to_user waiting in this run. Complete the user's authorized task
@@ -14,8 +14,17 @@ Handing over to the user
   current state and verify the result; answer with what you read, or call
   end_not_done if the result cannot be verified.
 - Before placing an order or paying, verify the item, quantity, payable amount
-  and address against the user's request. If a required detail is missing or
-  conflicts with the request, ask for that detail.
+  and address against the user's request; for delivery, pick-up or shipping,
+  check the actual address, not just the area — picking a suggestion does not
+  mean the field took it, so check what the field shows. If a required detail
+  is missing or conflicts with the request, ask for that detail.
+- 买, 下单, 购买, 付款 or 拍下 means the whole purchase, payment included; stop
+  earlier only when the user says so (先别付, 加购物车就行, 到确认页停,
+  看看多少钱).
+- Only change the cart items, drafts or other objects this task is about;
+  never clear what was there before.
+- When a step needs other people to take part (助力, 砍价, 拼团 invites),
+  stop there; do not keep tapping the invite.
 - Before sending a message or email, check the recipient is exactly who the
   user meant (mind same names, remark and group names) and the full text and
   attachments. It is sent only when the app marks it sent; if not, check its

@@ -24,7 +24,19 @@ import com.wangzan101.mika.core.model.TtsResponse
 import kotlinx.serialization.json.JsonObject
 
 /** 每个能力都给了端口的工具分发器(端口不真做事,读类调用碰到会报错):要看全部工具、全部组的测试用。 */
+internal class FakeSelfPort : com.wangzan101.mika.core.self.SelfPort {
+    override suspend fun status() = com.wangzan101.mika.core.self.SelfStatus()
+    override suspend fun openScreen(screen: com.wangzan101.mika.core.self.SelfScreen, note: String?) =
+        com.wangzan101.mika.core.self.SelfResult(ok = false, reason = "read call reached self")
+    override suspend fun openFile(path: String, name: String?) =
+        com.wangzan101.mika.core.self.SelfResult(ok = false, reason = "read call reached self")
+    override suspend fun notify(title: String, body: String, screen: com.wangzan101.mika.core.self.SelfScreen?) =
+        com.wangzan101.mika.core.self.SelfResult(ok = false, reason = "read call reached self")
+    override suspend fun copy(text: String) = false
+}
+
 internal fun allCapabilitiesDispatcher() = toolDispatcher(FakeScreen(), web = FakeWebPort(), sandbox = FakeSandbox(), workspace = { "w" }, audio = NoAudioPort, audioSaveEnabled = true, audioSpeakTool = true, transcribe = NoTranscribePort,
+            self = FakeSelfPort(), selfOperate = FakeSelfPort(),
             image = NoImagePort, imageSaveEnabled = true, video = NoVideoPort, videoGeneration = NoVideoGeneration, root = object : com.wangzan101.mika.core.cap.root.RootPort {
             override suspend fun run(command: String, timeoutMs: Long) = com.wangzan101.mika.core.cap.root.RootRun.Unavailable
         }, deviceFiles = object : com.wangzan101.mika.core.cap.devicefiles.DeviceFilesPort {

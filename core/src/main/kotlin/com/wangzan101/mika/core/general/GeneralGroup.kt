@@ -9,5 +9,6 @@ internal object GeneralGroup {
         KnowledgeSearch, KnowledgeRead, SkillSearch, SkillRead, SkillSave, SkillImportTool, MemorySearch, MemorySave, MemoryEdit, ProfileEdit, HistoryRead, NoticesRead, WebSearchTool, WebFetchTool, ScheduleTask, SpawnAgent,
         TaskMemorySearch, TaskMemoryTimeline, TaskMemoryStepRead,
         com.wangzan101.mika.core.self.SettingsList, com.wangzan101.mika.core.self.SettingsSet,
-    ) + com.wangzan101.mika.core.self.SelfGroup.tools
+    )
+    // 自身工具(mika_*)已移入 SelfCapability(id="self", folds=true):低频,收着只给入口,用到才展开
 }

@@ -7,6 +7,7 @@ import com.wangzan101.mika.core.tool.AgentTool
 import com.wangzan101.mika.core.tool.ArgError
 import com.wangzan101.mika.core.tool.Args
 import com.wangzan101.mika.core.tool.Concurrency
+import com.wangzan101.mika.core.tool.Entry
 import com.wangzan101.mika.core.tool.Risk
 import com.wangzan101.mika.core.tool.ToolContext
 import com.wangzan101.mika.core.tool.ToolDef
@@ -18,6 +19,7 @@ import com.wangzan101.mika.core.tool.fail
 import com.wangzan101.mika.core.tool.ok
 import com.wangzan101.mika.core.tool.str
 import com.wangzan101.mika.core.workspace.SandboxPaths
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -30,6 +32,9 @@ import kotlinx.serialization.json.putJsonArray
  * 手机工具仍然不能碰 PainMod 自己的包(见 ConfirmDecision.ownApp),这里不是绕过它,而是另一条正门。
  */
 internal interface SelfTool : AgentTool {
+    /** 分组用;自身工具不落在任何一块屏上,aimAt 恒为 null,不要当作操作目标。 */
+    override val capability: String get() = "self"
+    override fun aimAt(o: JsonObject): String? = null
     override val offScreen: Boolean get() = true
     override fun available(ctx: ToolContext) = ctx.config.self != null
 }
@@ -48,6 +53,8 @@ internal object MikaStatus : SelfTool {
     /** 只读、不碰屏幕;走只读调用那条路,不经过写操作入口。 */
     override val offScreen = false
     override val concurrency = Concurrency.ParallelSafe
+    /** self 组收着时的单用入口:查一次状态就够,不展开整组。 */
+    override val entry = Entry.Alone
     override val def = ToolDef("mika_status", Prompts.tool("mika_status"))
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
@@ -61,6 +68,8 @@ internal object MikaOpenScreen : SelfTool {
     override val verb = Verb.SelfOpenScreen
     override val label = "打开 痛苦模组 的页面"
     override val risk = Risk.Write
+    /** self 组的展开入口:要开页面通常接着要看/改设置,第一次调用把整组带出来。 */
+    override val entry = Entry.Opens
     override val def = ToolDef(
         "mika_open_screen",
         Prompts.tool("mika_open_screen"),
