@@ -484,6 +484,8 @@ fun ModelSetupContent(
                     ProvidersSection(ui, actions, presetPager = true)
                     // 上手时不放「上下文与压缩」,设置里再调
                     RolesSection(ui, onPick, actions.setReasoningEffort)
+                    // 展示并允许自定义智能体唤醒词(与设置里同一来源,改了立即生效)
+                    com.wangzan101.mika.wake.WakeKeywordCard(withSwitch = false, Modifier.onboardingEnter(2), tag = "wake-onboarding")
                     FooterNote(ModelSetupCopy.ONBOARDING_NOTE)
                 } else {
                     // 服务商入口的副标题:写服务商数,池里有多把 Key 时再带上 Key 数

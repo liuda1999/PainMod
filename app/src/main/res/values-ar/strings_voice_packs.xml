@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">حزمة الصوت تالفة. يرجى تنزيلها مجددًا.</string>
     <string name="voice_on_device_failed">فشل التعرّف دون اتصال. حاول مرة أخرى.</string>
     <string name="voice_go_voice_packs">تنزيل حزمة صوت دون اتصال</string>
+    <string name="wake_card_title">تنشيط صوتي</string>
+    <string name="wake_switch_note">قل كلمة التنشيط لبدء الحديث دون فتح التطبيق.</string>
+    <string name="wake_card_note">قل «%1$s» لتنشيط المساعد؛ تُطبَّق التغييرات فوراً.</string>
+    <string name="wake_keyword_label">كلمة التنشيط</string>
+    <string name="wake_keyword_hint">٢–٦ حرفًا صينيًا</string>
+    <string name="wake_keyword_dialog_title">تغيير كلمة التنشيط</string>
+    <string name="wake_keyword_save">حفظ</string>
+    <string name="wake_keyword_unknown">أحرف غير مدعومة: %1$s</string>
+    <string name="wake_keyword_not_chinese">استخدم الأحرف الصينية فقط.</string>
+    <string name="wake_keyword_too_short">حرفان على الأقل.</string>
+    <string name="wake_keyword_too_long">٦ أحرف كحد أقصى.</string>
+    <string name="wake_keyword_unsupported">هذه القراءة غير مدعومة من نموذج التنشيط. جرّب كلمة أخرى.</string>
 </resources>

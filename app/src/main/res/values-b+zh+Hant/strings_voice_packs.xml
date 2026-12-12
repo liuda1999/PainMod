@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">語音包已損壞，請重新下載</string>
     <string name="voice_on_device_failed">離線辨識失敗，請重試</string>
     <string name="voice_go_voice_packs">下載離線語音包</string>
+    <string name="wake_card_title">語音喚醒</string>
+    <string name="wake_switch_note">說出喚醒詞就能喚起對話，不用打開應用。</string>
+    <string name="wake_card_note">說「%1$s」即可喚醒；改完立即生效。</string>
+    <string name="wake_keyword_label">喚醒詞</string>
+    <string name="wake_keyword_hint">2–6 個漢字</string>
+    <string name="wake_keyword_dialog_title">修改喚醒詞</string>
+    <string name="wake_keyword_save">儲存</string>
+    <string name="wake_keyword_unknown">不支援的字：%1$s</string>
+    <string name="wake_keyword_not_chinese">只能填漢字。</string>
+    <string name="wake_keyword_too_short">至少 2 個漢字。</string>
+    <string name="wake_keyword_too_long">最多 6 個漢字。</string>
+    <string name="wake_keyword_unsupported">這個詞的讀音暫不被喚醒模型支援，換一個試試。</string>
 </resources>

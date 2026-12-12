@@ -756,11 +756,12 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override fun onCreate() {
         super.onCreate()
-        // 痛苦模组:启动即预加载唤醒链路——进程一拉起,KWS 常驻监听与 SenseVoice 模型就进入
-        // 加载/常驻流程,任何时刻用户开口都是满速状态(资源全倾斜,2026-12-09)。
+        // 痛苦模组:进程拉起即预加载语音模型(SenseVoice 进常驻流程,开口就是满速)。
+        // 唤醒监听不在这里拉起:Android 14+ 的麦克风前台服务只能在应用前台启动,
+        // 进程 onCreate 时抢跑必被 SecurityException 拒掉,还会和 onResume 的补拉撞上
+        // running 标志(竞态曾让服务死透)——拉起点只留 MainActivity.onResume。
         scope.launch(Dispatchers.IO) {
             runCatching {
-                com.wangzan101.mika.wake.WakeService.ensureStarted(this@MikaApp)
                 val voice = com.wangzan101.mika.voice.model.VoiceModelEnvironment.get(this@MikaApp)
                 val packs = voice.voicePacks ?: return@launch
                 val catalog = voice.voicePackCatalog?.invoke() ?: return@launch
@@ -769,7 +770,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 val ref = com.wangzan101.mika.voice.ondevice.OnDeviceCatalog.ref(entry.id)
                 val model = com.wangzan101.mika.voice.model.SttSelectionController(voice).requireModel(ref)
                 voice.registry.stt(model).prewarm(model)
-            }.onFailure { Log.w("MikaVoice", "wake preload failed", it) }
+            }.onFailure { Log.w("MikaVoice", "voice preload failed", it) }
         }
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
         runCatching { migrateLegacyVoice() }

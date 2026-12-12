@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">Gói giọng nói bị hỏng. Vui lòng tải xuống lại.</string>
     <string name="voice_on_device_failed">Nhận dạng ngoại tuyến không thành công. Hãy thử lại.</string>
     <string name="voice_go_voice_packs">Tải gói giọng nói ngoại tuyến</string>
+    <string name="wake_card_title">Đánh thức bằng giọng nói</string>
+    <string name="wake_switch_note">Nói từ đánh thức để trò chuyện mà không cần mở ứng dụng.</string>
+    <string name="wake_card_note">Nói “%1$s” để đánh thức trợ lý; thay đổi có hiệu lực ngay.</string>
+    <string name="wake_keyword_label">Từ đánh thức</string>
+    <string name="wake_keyword_hint">2–6 chữ Hán</string>
+    <string name="wake_keyword_dialog_title">Đổi từ đánh thức</string>
+    <string name="wake_keyword_save">Lưu</string>
+    <string name="wake_keyword_unknown">Ký tự không hỗ trợ: %1$s</string>
+    <string name="wake_keyword_not_chinese">Chỉ dùng chữ Hán.</string>
+    <string name="wake_keyword_too_short">Tối thiểu 2 ký tự.</string>
+    <string name="wake_keyword_too_long">Tối đa 6 ký tự.</string>
+    <string name="wake_keyword_unsupported">Cách đọc này chưa được mô hình đánh thức hỗ trợ. Hãy thử từ khác.</string>
 </resources>

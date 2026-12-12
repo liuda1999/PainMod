@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">O pacote de voz está danificado. Baixe-o novamente.</string>
     <string name="voice_on_device_failed">O reconhecimento offline falhou. Tente de novo.</string>
     <string name="voice_go_voice_packs">Baixar um pacote de voz offline</string>
+    <string name="wake_card_title">Ativação por voz</string>
+    <string name="wake_switch_note">Diga a palavra de ativação para conversar sem abrir o app.</string>
+    <string name="wake_card_note">Diga «%1$s» para acordar o assistente; as alterações valem de imediato.</string>
+    <string name="wake_keyword_label">Palavra de ativação</string>
+    <string name="wake_keyword_hint">2–6 caracteres chineses</string>
+    <string name="wake_keyword_dialog_title">Alterar palavra de ativação</string>
+    <string name="wake_keyword_save">Guardar</string>
+    <string name="wake_keyword_unknown">Caracteres não suportados: %1$s</string>
+    <string name="wake_keyword_not_chinese">Use apenas caracteres chineses.</string>
+    <string name="wake_keyword_too_short">Pelo menos 2 caracteres.</string>
+    <string name="wake_keyword_too_long">No máximo 6 caracteres.</string>
+    <string name="wake_keyword_unsupported">Esta leitura não é compatível com o modelo de ativação. Tente outra palavra.</string>
 </resources>

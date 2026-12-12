@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">音声パックが破損しています。再ダウンロードしてください。</string>
     <string name="voice_on_device_failed">オフライン認識に失敗しました。もう一度お試しください。</string>
     <string name="voice_go_voice_packs">オフライン音声パックをダウンロード</string>
+    <string name="wake_card_title">音声ウェイク</string>
+    <string name="wake_switch_note">ウェイクワードを言えばアプリを開かずに会話を始められます。</string>
+    <string name="wake_card_note">「%1$s」と言えば応答します。変更はすぐに有効になります。</string>
+    <string name="wake_keyword_label">ウェイクワード</string>
+    <string name="wake_keyword_hint">2〜6 文字の漢字</string>
+    <string name="wake_keyword_dialog_title">ウェイクワードを変更</string>
+    <string name="wake_keyword_save">保存</string>
+    <string name="wake_keyword_unknown">対応していない文字：%1$s</string>
+    <string name="wake_keyword_not_chinese">漢字のみ入力できます。</string>
+    <string name="wake_keyword_too_short">2 文字以上にしてください。</string>
+    <string name="wake_keyword_too_long">6 文字までにしてください。</string>
+    <string name="wake_keyword_unsupported">この読み方はウェイクモデルが対応していません。別の語を試してください。</string>
 </resources>

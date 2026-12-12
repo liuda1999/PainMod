@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">The voice pack is damaged. Please download it again.</string>
     <string name="voice_on_device_failed">Offline recognition failed. Try again.</string>
     <string name="voice_go_voice_packs">Download an offline voice pack</string>
+    <string name="wake_card_title">Voice wake</string>
+    <string name="wake_switch_note">Say the wake word to start talking, without opening the app.</string>
+    <string name="wake_card_note">Say “%1$s” to wake the assistant; changes take effect immediately.</string>
+    <string name="wake_keyword_label">Wake word</string>
+    <string name="wake_keyword_hint">2–6 Chinese characters</string>
+    <string name="wake_keyword_dialog_title">Change wake word</string>
+    <string name="wake_keyword_save">Save</string>
+    <string name="wake_keyword_unknown">Unsupported characters: %1$s</string>
+    <string name="wake_keyword_not_chinese">Use Chinese characters only.</string>
+    <string name="wake_keyword_too_short">At least 2 characters.</string>
+    <string name="wake_keyword_too_long">At most 6 characters.</string>
+    <string name="wake_keyword_unsupported">This reading isn’t supported by the wake model. Try another word.</string>
 </resources>

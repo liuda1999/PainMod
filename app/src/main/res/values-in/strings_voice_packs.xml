@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">Paket suara rusak. Silakan unduh ulang.</string>
     <string name="voice_on_device_failed">Pengenalan offline gagal. Coba lagi.</string>
     <string name="voice_go_voice_packs">Unduh paket suara offline</string>
+    <string name="wake_card_title">Bangunkan suara</string>
+    <string name="wake_switch_note">Ucapkan kata bangun untuk mulai bicara tanpa membuka aplikasi.</string>
+    <string name="wake_card_note">Ucapkan “%1$s” untuk membangunkan asisten; perubahan langsung aktif.</string>
+    <string name="wake_keyword_label">Kata bangun</string>
+    <string name="wake_keyword_hint">2–6 karakter Mandarin</string>
+    <string name="wake_keyword_dialog_title">Ubah kata bangun</string>
+    <string name="wake_keyword_save">Simpan</string>
+    <string name="wake_keyword_unknown">Karakter tidak didukung: %1$s</string>
+    <string name="wake_keyword_not_chinese">Hanya karakter Mandarin.</string>
+    <string name="wake_keyword_too_short">Minimal 2 karakter.</string>
+    <string name="wake_keyword_too_long">Maksimal 6 karakter.</string>
+    <string name="wake_keyword_unsupported">Cara baca ini tidak didukung model bangun. Coba kata lain.</string>
 </resources>

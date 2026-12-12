@@ -81,61 +81,112 @@ class WakeService : Service() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        val promoted = enterForeground(NOTIFICATION_ID, type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE, typeSince = Build.VERSION_CODES.R) { notification() }
+        val promoted = enterForeground(
+            NOTIFICATION_ID,
+            type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+            typeSince = Build.VERSION_CODES.R,
+            onFailure = { Log.w("WakeEval", "enter foreground failed; service will stop", it) },
+        ) { notification() }
         if (!promoted) {
-            stopSelf(startId)
-            return START_NOT_STICKY
+            // Android 15 的麦克风前台服务要求「应用处于可访问状态」:onResume 刚拉起时 TOP 状态
+            // 可能还没传播到服务侧,第一次 startForeground 会吃 SecurityException(随机复现)。
+            // 在系统 5 秒 startForeground 窗口内等 2.5 秒重试一次;再不行才收场
+            // (running 必须复位,否则 onResume 的补拉会被 compareAndSet 挡住,服务死透且永不自愈)。
+            Log.w("WakeEval", "enter foreground deferred; retry in 2.5s (state propagation race)")
+            scope.launch {
+                delay(2_500)
+                val ok = enterForeground(
+                    NOTIFICATION_ID,
+                    type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+                    typeSince = Build.VERSION_CODES.R,
+                    onFailure = { Log.w("WakeEval", "enter foreground retry failed; service will stop", it) },
+                ) { notification() }
+                if (ok) startListening() else { running.set(false); stopSelf() }
+            }
+            return START_STICKY
         }
         startListening()
         return START_STICKY
     }
 
-    /** 单循环自愈:先解析模型(后台线程,可能要建语音环境),录音器没了就重开,被静音就退让,持续喂唤醒引擎 */
+    /** 单循环自愈:先解析模型(后台线程,可能要建语音环境),录音器没了就重开,被静音就退让,持续喂唤醒引擎;
+     *  唤醒词/开关配置变了([WakeStore.configVersion] 前进)就现场重建引擎,不用重启应用。 */
     private fun startListening() {
         if (chunksJob != null) return
         chunksJob = scope.launch {
-            val eng = WakeStore.resolveEngine(this@WakeService) ?: run {
+            // 顶层兜底:解析/重建引擎里的任何异常都不许炸掉进程(炸了就是「应用一打开就闪退」)
+            try {
+                listenLoop()
+            } catch (e: Exception) {
+                Log.w("WakeEval", "listening loop crashed; stopping service", e)
                 notifyModelMissing()
                 stopSelf()
-                return@launch
             }
-            engine = eng
-            while (isActive && running.get()) {
-                if (conversation.active) {
-                    // 对话进行中:让出麦克风(免提识别用),浮层收起后这里自动重开录音
-                    delay(500)
-                    continue
+        }
+    }
+
+    private suspend fun CoroutineScope.listenLoop() {
+        var configVersion = WakeStore.configVersion(this@WakeService)
+        val eng = WakeStore.resolveEngine(this@WakeService) ?: run {
+            Log.w("WakeEval", "engine resolve failed; model missing")
+            notifyModelMissing()
+            stopSelf()
+            return
+        }
+        engine = eng
+        Log.i("WakeEval", "listening started; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$configVersion")
+        while (isActive && running.get()) {
+            val version = WakeStore.configVersion(this@WakeService)
+            if (version != configVersion) {
+                configVersion = version
+                Log.i("WakeEval", "keyword config changed -> rebuild engine; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$version")
+                engine?.close()
+                recorder?.cancel()
+                recorder = null
+                val rebuilt = WakeStore.resolveEngine(this@WakeService) ?: run {
+                    Log.w("WakeEval", "engine rebuild failed; model missing")
+                    notifyModelMissing()
+                    stopSelf()
+                    return
                 }
-                var rec = recorder
-                if (rec == null) {
-                    rec = PcmRecorder(maxMs = 60_000, streaming = true, unbounded = true)
-                    if (!rec.start()) {
-                        // 2026-12-09:启动失败要留痕(静默重试曾让「唤醒无反应」排查了 6 分钟空窗),
-                        // 且连续失败说明 MIUI 把麦克风档位重置回「仅在使用中」——发通知引导用户点「始终允许」
-                        Log.w("WakeEval", "mic start failed; retry in 3s")
-                        micFails++
-                        if (!micFailNotified && micFails >= 10) {
-                            micFailNotified = true
-                            notifyMicRestricted()
-                        }
-                        delay(3_000)
-                        continue
+                engine = rebuilt
+                continue
+            }
+            if (conversation.active) {
+                // 对话进行中:让出麦克风(免提识别用),浮层收起后这里自动重开录音
+                delay(500)
+                continue
+            }
+            var rec = recorder
+            if (rec == null) {
+                rec = PcmRecorder(maxMs = 60_000, streaming = true, unbounded = true)
+                if (!rec.start()) {
+                    // 2026-12-09:启动失败要留痕(静默重试曾让「唤醒无反应」排查了 6 分钟空窗),
+                    // 且连续失败说明 MIUI 把麦克风档位重置回「仅在使用中」——发通知引导用户点「始终允许」
+                    Log.w("WakeEval", "mic start failed; retry in 3s")
+                    micFails++
+                    if (!micFailNotified && micFails >= 10) {
+                        micFailNotified = true
+                        notifyMicRestricted()
                     }
-                    micFails = 0
-                    micFailNotified = false
-                    recorder = rec
-                }
-                val chunk = rec.chunks.receiveCatching().getOrNull()
-                if (chunk == null) {
-                    // 流断了(读失败):丢掉这份录音器,下一圈重开
-                    rec.cancel()
-                    if (recorder === rec) recorder = null
-                    delay(1_000)
+                    delay(3_000)
                     continue
                 }
-                if (rec.silenced.value) {
-                    // 通话接管了麦克风:退位让麦,等通话结束
-                    rec.cancel()
+                micFails = 0
+                micFailNotified = false
+                recorder = rec
+            }
+            val chunk = rec.chunks.receiveCatching().getOrNull()
+            if (chunk == null) {
+                // 流断了(读失败):丢掉这份录音器,下一圈重开
+                rec.cancel()
+                if (recorder === rec) recorder = null
+                delay(1_000)
+                continue
+            }
+            if (rec.silenced.value) {
+                // 通话接管了麦克风:退位让麦,等通话结束
+                rec.cancel()
                     recorder = null
                     delay(3_000)
                     continue
@@ -157,7 +208,6 @@ class WakeService : Service() {
                 // D6(2026-12-10):对话态把麦克风电平持续报给会话——播报打断判据的数据源
                 if (conversation.active) conversation.reportMicLevel(chunk)
             }
-        }
     }
 
     /** 唤醒命中:亮屏 + 顶部/中央弹对话浮层,开始免提语音对话;不跳转应用 */
@@ -199,7 +249,7 @@ class WakeService : Service() {
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("唤醒模型未就位")
-            .setContentText("在设置 › 语音里下载唤醒词模型,或把模型文件放到 ${WakeStore.devModelDir(this).path}")
+            .setContentText("在设置 › 模型 › 语音里下载唤醒词模型,或把模型文件放到 ${WakeStore.DEV_DIR_HINT}")
             .setAutoCancel(true)
             .build()
         manager.notify(NOTIFICATION_ID + 1, n)
@@ -236,6 +286,7 @@ class WakeService : Service() {
                 context.startForegroundService(Intent(context, WakeService::class.java))
             } catch (e: Exception) {
                 running.set(false)
+                android.util.Log.w("WakeEval", "start wake service failed", e)
             }
         }
 

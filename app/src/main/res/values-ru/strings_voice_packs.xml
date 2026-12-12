@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">Голосовой пакет повреждён. Загрузите его заново.</string>
     <string name="voice_on_device_failed">Не удалось распознать речь офлайн. Повторите попытку.</string>
     <string name="voice_go_voice_packs">Загрузить офлайн-голосовой пакет</string>
+    <string name="wake_card_title">Голосовое пробуждение</string>
+    <string name="wake_switch_note">Скажите слово пробуждения, чтобы говорить, не открывая приложение.</string>
+    <string name="wake_card_note">Скажите «%1$s», чтобы разбудить ассистента; изменения вступают в силу сразу.</string>
+    <string name="wake_keyword_label">Слово пробуждения</string>
+    <string name="wake_keyword_hint">2–6 китайских иероглифов</string>
+    <string name="wake_keyword_dialog_title">Изменить слово пробуждения</string>
+    <string name="wake_keyword_save">Сохранить</string>
+    <string name="wake_keyword_unknown">Неподдерживаемые символы: %1$s</string>
+    <string name="wake_keyword_not_chinese">Только китайские иероглифы.</string>
+    <string name="wake_keyword_too_short">Минимум 2 символа.</string>
+    <string name="wake_keyword_too_long">Максимум 6 символов.</string>
+    <string name="wake_keyword_unsupported">Это прочтение не поддерживается моделью пробуждения. Попробуйте другое слово.</string>
 </resources>

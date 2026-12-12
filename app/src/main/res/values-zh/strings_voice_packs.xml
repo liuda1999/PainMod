@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">语音包已损坏，请重新下载</string>
     <string name="voice_on_device_failed">离线识别失败，请重试</string>
     <string name="voice_go_voice_packs">下载离线语音包</string>
+    <string name="wake_card_title">语音唤醒</string>
+    <string name="wake_switch_note">说出唤醒词就能唤起对话，不用打开应用。</string>
+    <string name="wake_card_note">说「%1$s」即可唤醒；改完立即生效。</string>
+    <string name="wake_keyword_label">唤醒词</string>
+    <string name="wake_keyword_hint">2–6 个汉字</string>
+    <string name="wake_keyword_dialog_title">修改唤醒词</string>
+    <string name="wake_keyword_save">保存</string>
+    <string name="wake_keyword_unknown">不支持的字：%1$s</string>
+    <string name="wake_keyword_not_chinese">只能填汉字。</string>
+    <string name="wake_keyword_too_short">至少 2 个汉字。</string>
+    <string name="wake_keyword_too_long">最多 6 个汉字。</string>
+    <string name="wake_keyword_unsupported">这个词的读音暂不被唤醒模型支持，换一个试试。</string>
 </resources>

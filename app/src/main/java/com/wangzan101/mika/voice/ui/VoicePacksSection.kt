@@ -108,6 +108,8 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
             stringResource(R.string.voice_packs_lead), Modifier.padding(top = 4.dp, bottom = 12.dp),
             style = MikaType.Body, color = MikaTheme.colors.ink2,
         )
+        // 语音唤醒:开关和唤醒词在这页管理(和唤醒词模型同页,先有模型才听得见)
+        com.wangzan101.mika.wake.WakeKeywordCard(withSwitch = true)
         // 和关于页「使用镜像下载」是同一个开关:国内连 GitHub 常常很慢,放在下载的地方让人看得到
         GroupCard {
             ListRow(

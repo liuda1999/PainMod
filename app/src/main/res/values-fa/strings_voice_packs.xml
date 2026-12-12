@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">بستهٔ صوتی خراب است. لطفاً دوباره دانلودش کنید.</string>
     <string name="voice_on_device_failed">تشخیص آفلاین ناموفق بود. دوباره امتحان کنید.</string>
     <string name="voice_go_voice_packs">دانلود بستهٔ صوتی آفلاین</string>
+    <string name="wake_card_title">فعال‌سازی صوتی</string>
+    <string name="wake_switch_note">کلمه فعال‌سازی را بگویید تا بدون باز کردن برنامه گفتگو شروع شود.</string>
+    <string name="wake_card_note">بگویید «%1$s» تا دستیار بیدار شود؛ تغییرها بلافاصله اعمال می‌شود.</string>
+    <string name="wake_keyword_label">کلمه فعال‌سازی</string>
+    <string name="wake_keyword_hint">۲–۶ نویسه چینی</string>
+    <string name="wake_keyword_dialog_title">تغییر کلمه فعال‌سازی</string>
+    <string name="wake_keyword_save">ذخیره</string>
+    <string name="wake_keyword_unknown">نویسه‌های پشتیبانی‌نشده: %1$s</string>
+    <string name="wake_keyword_not_chinese">فقط نویسه چینی وارد کنید.</string>
+    <string name="wake_keyword_too_short">حداقل ۲ نویسه.</string>
+    <string name="wake_keyword_too_long">حداکثر ۶ نویسه.</string>
+    <string name="wake_keyword_unsupported">این خوانش توسط مدل فعال‌سازی پشتیبانی نمی‌شود. کلمه دیگری را امتحان کنید.</string>
 </resources>

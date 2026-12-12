@@ -43,4 +43,16 @@
     <string name="voice_pack_corrupt_error">Ses paketi bozuk. Lütfen yeniden indirin.</string>
     <string name="voice_on_device_failed">Çevrimdışı tanıma başarısız oldu. Tekrar deneyin.</string>
     <string name="voice_go_voice_packs">Çevrimdışı ses paketi indir</string>
+    <string name="wake_card_title">Ses uyandırma</string>
+    <string name="wake_switch_note">Uyandırma sözcüğünü söyleyin, uygulamayı açmadan konuşun.</string>
+    <string name="wake_card_note">Asistanı uyandırmak için “%1$s” deyin; değişiklikler anında geçerli olur.</string>
+    <string name="wake_keyword_label">Uyandırma sözcüğü</string>
+    <string name="wake_keyword_hint">2–6 Çince karakter</string>
+    <string name="wake_keyword_dialog_title">Uyandırma sözcüğünü değiştir</string>
+    <string name="wake_keyword_save">Kaydet</string>
+    <string name="wake_keyword_unknown">Desteklenmeyen karakterler: %1$s</string>
+    <string name="wake_keyword_not_chinese">Yalnızca Çince karakter kullanın.</string>
+    <string name="wake_keyword_too_short">En az 2 karakter.</string>
+    <string name="wake_keyword_too_long">En fazla 6 karakter.</string>
+    <string name="wake_keyword_unsupported">Bu okunuş uyandırma modeli tarafından desteklenmiyor. Başka bir sözcük deneyin.</string>
 </resources>
