@@ -59,7 +59,8 @@ fun OnboardingSkin(content: @Composable () -> Unit) {
 /** 深空星云版配色:固定深色基调(不跟系统深浅色走),保留用户选的强调色。 */
 fun MikaColors.forOnboarding(): MikaColors = MikaColors(
     bg = Color(0xFF070A14),
-    surface = Color(0x14FFFFFF),
+    // 不透明:弹窗(MikaDialog 用 surface 当容器色)必须挡住下层,半透明会透出下面的表单内容
+    surface = Color(0xFF1A1D27),
     fill = Color(0x16FFFFFF),
     ink = Color(0xFFF2F4FA),
     ink2 = Color(0xFFA9B2C6),
