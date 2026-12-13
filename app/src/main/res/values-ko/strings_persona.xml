@@ -54,6 +54,6 @@
     <string name="persona_discard_body">변경 사항이 아직 저장되지 않았습니다.</string>
     <string name="persona_keep_editing">계속 편집</string>
     <string name="persona_nickname">호칭</string>
-    <string name="persona_nickname_about">PainMod가 자신을 가리킬 때 쓰는 이름입니다. 비워 두면 PainMod입니다. 앱 이름은 그대로입니다.</string>
+    <string name="persona_nickname_about">PainMod가 자신을 가리킬 때 쓰는 이름입니다. 저장하면 음성 호출어도 함께 변경됩니다. 비워 두면 현재 호출어를 계속 따릅니다. 앱 이름은 그대로입니다.</string>
     <string name="persona_nickname_invalid">최대 %1$d자, 글자·숫자·공백만 쓸 수 있습니다.</string>
 </resources>

@@ -68,11 +68,12 @@ object WakeKeywordCodec {
         val readings = name.map { dict[it]!! }
         val syllables = readings.map { it.first() }
         val rows = mutableListOf<Pair<String, String>>()
-        fun add(sylls: List<String>, boost: String, medial: Boolean, neutral: Boolean) {
-            val line = tokenLine(sylls, tokens, neutral, medial) ?: return
+        fun add(sylls: List<String>, boost: String, medial: Boolean, neutral: Boolean): Boolean {
+            val line = tokenLine(sylls, tokens, neutral, medial) ?: return false
             // 同一串音素只留第一次出现的那行(boost 不同也算重复,免得同一假设被喂两遍)
-            if (rows.any { it.first == line }) return
+            if (rows.any { it.first == line }) return false
             rows += line to boost
+            return true
         }
         // 音量:同一个词给多种切法,谁匹配用谁(maxActivePaths 有限,行数封顶 5)
         // 主写法:保持拼音写法、y/w 当声母(亚→y à)——模型词表里 y/w 是独立 token。
@@ -85,14 +86,23 @@ object WakeKeywordCodec {
         // 无调变体:对声调不敏感的口音
         add(syllables, "2.6", medial = false, neutral = true)
         add(syllables, "2.6", medial = true, neutral = true)
-        // 多音字:每行只换一个字,防组合爆炸
+        // 自然语速偏调变体(2026-12-13 用户实测「必须咬文嚼字才触发」):口语连读中非末字
+        // 常向三声偏移(qí yà nà → qí yǎ nà);每个中间字给一行,加不进去不占多音字额度。
+        for (i in 1 until readings.size - 1) {
+            if (rows.size >= 5) break
+            val base = readings.map { it.first() }.toMutableList()
+            val syl = base[i]
+            if (syl.last() - '0' == 3) continue
+            base[i] = syl.dropLast(1) + '3'
+            add(base, "2.4", medial = false, neutral = false)
+        }
+        // 多音字:每行只换一个字,防组合爆炸;行没真正加上才不耗额度
         var extra = 0
         for (i in readings.indices) {
             if (rows.size >= 5 || extra >= 2) break
             val alt = readings[i].getOrNull(1) ?: continue
             val altSylls = readings.mapIndexed { j, r -> if (j == i) alt else r.first() }
-            add(altSylls, "2.5", medial = false, neutral = false)
-            extra++
+            if (add(altSylls, "2.5", medial = false, neutral = false)) extra++
         }
         return rows.joinToString("") { (line, boost) -> "$line :$boost @$name\n" } to null
     }

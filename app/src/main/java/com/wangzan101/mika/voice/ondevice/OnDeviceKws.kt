@@ -41,11 +41,13 @@ class OnDeviceKws(
                 numThreads = threads,
             ),
             keywordsFile = keywords.path,
-            maxActivePaths = 4,
+            // 自然语速适配(2026-12-13 用户实测「必须咬文嚼字才触发」):0.18 阈值只有字正腔圆的发音
+            // 能过,日常连读得分不够;放宽到 0.12,解码路径 4→8 给多行词表变体更充分的展开空间。
+            // 误触回归风险:若环境噪声误唤醒增多,先回调 threshold(0.15),再查 hb/环境日志定位。
+            maxActivePaths = 8,
             numTrailingBlanks = 1,
-            // 口音适配:分数/阈值放宽(2026-12-08 P0 调参,配合词表变体;防误触回归见语音增强方案 §2.3)
             keywordsScore = 2.5f,
-            keywordsThreshold = 0.18f,
+            keywordsThreshold = 0.12f,
         )
         // 原生侧拿不到模型时 Kotlin 封装里 require 空指针直接抛 IllegalArgumentException
         kws = KeywordSpotter(assetManager = null, config = config)
@@ -64,6 +66,11 @@ class OnDeviceKws(
         // 2.0.3 没有 isEndpoint:命中后直接复位,原生侧的 trailing blanks 自行管理
         if (keyword != null) kws.reset(s)
         keyword
+    }
+
+    /** 清空当前解码状态:一轮对话结束、麦克风重新交回 KWS 前调用,避免旧音频/尾音补出一个迟到命中。 */
+    fun reset() = synchronized(lock) {
+        if (!closed) stream?.let { runCatching { kws.reset(it) } }
     }
 
     override fun close() = synchronized(lock) {

@@ -54,6 +54,6 @@
     <string name="persona_discard_body">تغییرها هنوز ذخیره نشده‌اند.</string>
     <string name="persona_keep_editing">ادامهٔ ویرایش</string>
     <string name="persona_nickname">لقب</string>
-    <string name="persona_nickname_about">نامی که PainMod برای اشاره به خودش به کار می‌برد. اگر خالی بماند همان PainMod است. نام برنامه تغییر نمی‌کند.</string>
+    <string name="persona_nickname_about">نامی که PainMod برای اشاره به خودش به کار می‌برد. ذخیره آن کلمه بیدارکردن صوتی را نیز به‌روز می‌کند؛ برای پیروی از کلمه فعلی آن را خالی بگذارید. نام برنامه تغییر نمی‌کند.</string>
     <string name="persona_nickname_invalid">حداکثر %1$d نویسه: فقط حرف، رقم و فاصله.</string>
 </resources>

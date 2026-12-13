@@ -54,6 +54,6 @@
     <string name="persona_discard_body">As alterações ainda não foram salvas.</string>
     <string name="persona_keep_editing">Continuar editando</string>
     <string name="persona_nickname">Apelido</string>
-    <string name="persona_nickname_about">O nome que PainMod usa ao falar de si. Deixe vazio para PainMod. O app continua se chamando PainMod.</string>
+    <string name="persona_nickname_about">O nome que PainMod usa ao falar de si. Salvá-lo também atualiza a palavra de ativação por voz; deixe vazio para continuar usando a palavra atual. O app continua se chamando PainMod.</string>
     <string name="persona_nickname_invalid">Até %1$d caracteres: apenas letras, números e espaços.</string>
 </resources>

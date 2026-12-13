@@ -54,6 +54,6 @@
     <string name="persona_discard_body">Your changes have not been saved.</string>
     <string name="persona_keep_editing">Keep editing</string>
     <string name="persona_nickname">Nickname</string>
-    <string name="persona_nickname_about">The name the assistant uses for itself. Leave empty to follow the wake word. The app is still called PainMod.</string>
+    <string name="persona_nickname_about">The name the assistant uses for itself. Saving it also updates the voice wake word; leave empty to keep following the current wake word. The app is still called PainMod.</string>
     <string name="persona_nickname_invalid">Up to %1$d characters: letters, digits and spaces only.</string>
 </resources>

@@ -54,6 +54,6 @@
     <string name="persona_discard_body">Perubahan belum disimpan.</string>
     <string name="persona_keep_editing">Lanjutkan mengedit</string>
     <string name="persona_nickname">Panggilan</string>
-    <string name="persona_nickname_about">Nama yang dipakai PainMod untuk menyebut dirinya. Kosongkan untuk PainMod. Nama aplikasi tidak berubah.</string>
+    <string name="persona_nickname_about">Nama yang dipakai PainMod untuk menyebut dirinya. Menyimpannya juga memperbarui kata bangun suara; kosongkan untuk terus mengikuti kata bangun saat ini. Nama aplikasi tidak berubah.</string>
     <string name="persona_nickname_invalid">Maksimal %1$d karakter: hanya huruf, angka, dan spasi.</string>
 </resources>

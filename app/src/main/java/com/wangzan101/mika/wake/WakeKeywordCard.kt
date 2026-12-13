@@ -104,7 +104,15 @@ private fun WakeKeywordDialog(onDismiss: () -> Unit, onSaved: (String) -> Unit) 
                 onClick = {
                     val p = WakeStore.setKeyword(context, text)
                     if (p == null) {
-                        onSaved(WakeStore.keyword(context))
+                        val savedWord = WakeStore.keyword(context)
+                        // 唤醒词与当前人格的明确称呼保持一致;留空称呼会自动跟随，无需新建人格。
+                        (context.applicationContext as? com.wangzan101.mika.MikaApp)?.let { app ->
+                            com.wangzan101.mika.frontdesk.syncPersonaNicknameFromWakeWord(app, savedWord)
+                        }
+                        // 引导页保存时 MainActivity 可能还没走 onResume;开关开着就立刻补起服务，
+                        // 已在运行则由 configVersion 触发引擎热重建。
+                        if (WakeStore.enabled(context)) WakeService.ensureStarted(context)
+                        onSaved(savedWord)
                         onDismiss()
                     } else problem = p
                 },

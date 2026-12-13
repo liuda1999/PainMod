@@ -31,8 +31,10 @@ object WakeStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true)
 
     fun setEnabled(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, value).apply()
-        bumpVersion(context)
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // 同步落盘:开关/版本必须原子生效,避免进程马上被杀时磁盘与内存不一致
+        prefs.edit().putBoolean(KEY_ENABLED, value)
+            .putInt(KEY_VERSION, prefs.getInt(KEY_VERSION, 0) + 1).commit()
     }
 
     /** 当前唤醒词:用户改过用用户的,否则 [WakeKeywordCodec.DEFAULT_KEYWORD]。 */
@@ -41,23 +43,91 @@ object WakeStore {
             ?.takeIf { it.isNotBlank() }
             ?: WakeKeywordCodec.DEFAULT_KEYWORD
 
-    /** 改唤醒词:校验通过才落盘;失败给原因(UI 显示)。 */
+    /** 改唤醒词:校验通过才落盘;失败给原因(UI 显示)。词与版本同一次同步提交。 */
     fun setKeyword(context: Context, value: String): KeywordProblem? {
         val dict = WakeKeywordCodec.loadDict(context)
-        WakeKeywordCodec.validate(value, dict)?.let { return it }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_KEYWORD, value.trim()).apply()
-        bumpVersion(context)
+        val trimmed = value.trim()
+        WakeKeywordCodec.validate(trimmed, dict)?.let { return it }
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val unchanged = prefs.getString(KEY_KEYWORD, null) == trimmed
+        val editor = prefs.edit().putString(KEY_KEYWORD, trimmed)
+        if (!unchanged) editor.putInt(KEY_VERSION, prefs.getInt(KEY_VERSION, 0) + 1)
+        val ok = editor.commit()
+        if (!ok) android.util.Log.w("WakeStore", "setKeyword commit failed: $trimmed")
         return null
+    }
+
+    /**
+     * 深度校验:称呼能不能真正用作唤醒词——先过字典(中文/长度/生僻字),再对照已安装唤醒模型
+     * 的 tokens.txt 试生成词表;找不到模型(还没装语音包)时只按字典校验,词表兜底在解析引擎时进行。
+     * 防止把一个引擎读不出的名字写进唤醒词,造成「显示新词、实际按旧内置词表唤醒」的新不一致。
+     */
+    private fun keywordUsable(context: Context, name: String): Boolean {
+        val dict = runCatching { WakeKeywordCodec.loadDict(context) }.getOrNull() ?: return false
+        if (WakeKeywordCodec.validate(name, dict) != null) return false
+        val tokensFile = runCatching {
+            val env = VoiceModelEnvironment.get(context)
+            env.voicePackCatalog?.invoke()?.entry(PACK_ID)?.let { entry ->
+                env.voicePacks?.installedAny(entry)?.let { pack -> File(pack.dir, "tokens.txt") }
+            } ?: devModelDirs(context).firstOrNull { File(it, "tokens.txt").isFile }?.let { File(it, "tokens.txt") }
+        }.getOrNull()
+        if (tokensFile == null) return true
+        return runCatching {
+            val tokens = HashSet<String>(600)
+            tokensFile.useLines { lines ->
+                lines.forEach { line ->
+                    val token = line.substringBefore(' ').trim()
+                    if (token.isNotEmpty()) tokens += token
+                }
+            }
+            val (content, problem) = WakeKeywordCodec.build(name, dict, tokens)
+            problem == null && content.isNotEmpty()
+        }.getOrDefault(false)
+    }
+
+    /**
+     * 从当前人格的称呼同步唤醒词。人格页改的是「怎么称呼智能体」,用户期待重新喊新名字就能唤醒;
+     * 之前只改提示词,KWS 仍读另一份旧词,于是出现「改名后怎么喊都没反应」。
+     *
+     * 只同步引擎确实能生成的中文词:空称呼(表示继续跟随唤醒词)、英文名、超长或生僻字保持原样,
+     * 避免为了同步一个无法识别的名字把原本可用的唤醒词覆盖掉。返回是否已更新。
+     */
+    fun syncFromPersona(context: Context, rawName: String?): Boolean {
+        val name = rawName?.trim().orEmpty()
+        if (name.isEmpty()) return false
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString(KEY_KEYWORD, null) == name) return true
+        if (!keywordUsable(context, name)) {
+            android.util.Log.i("WakeStore", "persona nickname not usable as a wake word: $name")
+            return false
+        }
+        val ok = prefs.edit().putString(KEY_KEYWORD, name)
+            .putInt(KEY_VERSION, prefs.getInt(KEY_VERSION, 0) + 1).commit()
+        if (ok) {
+            android.util.Log.i("WakeStore", "wake word synced from persona: $name")
+        } else {
+            android.util.Log.w("WakeStore", "syncFromPersona commit failed: $name")
+        }
+        return ok
+    }
+
+    /**
+     * 启动校准(2026-12-13 用户反馈):称呼改了但唤醒词还留着旧值——不一致来自旧版本
+     * (旧版只改提示词、不碰 KWS),而新版的同步只在「保存动作」时触发,升级后不重新保存就永远对不齐。
+     * 服务启动时以当前人格称呼为准校准一次;称呼不可用作唤醒词(英文名/生僻字)时保留现有词并留日志。
+     */
+    fun reconcileWithPersona(context: Context, nickname: String?): Boolean {
+        val name = nickname?.trim().orEmpty()
+        if (name.isEmpty()) return false
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString(KEY_KEYWORD, null) == name) return false
+        android.util.Log.i("WakeStore", "reconcile: wake word follows persona nickname \"$name\"")
+        return syncFromPersona(context, name)
     }
 
     /** 配置版本:唤醒词/开关一变就 +1;监听服务用它感知变化并重建引擎。 */
     fun configVersion(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_VERSION, 0)
-
-    private fun bumpVersion(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        prefs.edit().putInt(KEY_VERSION, prefs.getInt(KEY_VERSION, 0) + 1).apply()
-    }
 
     /**
      * 生成当前唤醒词的词表文件(cacheDir/wake/keywords.txt),逐 token 对照 [modelDir] 的

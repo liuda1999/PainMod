@@ -54,6 +54,6 @@
     <string name="persona_discard_body">لم تُحفظ التغييرات بعد.</string>
     <string name="persona_keep_editing">متابعة التعديل</string>
     <string name="persona_nickname">اللقب</string>
-    <string name="persona_nickname_about">الاسم الذي يستخدمه PainMod للإشارة إلى نفسه. اتركه فارغًا ليبقى PainMod. اسم التطبيق لا يتغير.</string>
+    <string name="persona_nickname_about">الاسم الذي يستخدمه PainMod للإشارة إلى نفسه. يؤدي حفظه أيضًا إلى تحديث كلمة الاستيقاظ الصوتية؛ اتركه فارغًا لمتابعة كلمة الاستيقاظ الحالية. اسم التطبيق لا يتغير.</string>
     <string name="persona_nickname_invalid">حتى %1$d حرفًا: حروف وأرقام ومسافات فقط.</string>
 </resources>

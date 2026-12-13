@@ -54,6 +54,6 @@
     <string name="persona_discard_body">変更はまだ保存されていません。</string>
     <string name="persona_keep_editing">編集を続ける</string>
     <string name="persona_nickname">呼び名</string>
-    <string name="persona_nickname_about">PainMod が自分を指すときの名前です。空欄なら PainMod のままです。アプリ名は変わりません。</string>
+    <string name="persona_nickname_about">PainMod が自分を指すときの名前です。保存すると音声ウェイクワードも更新されます。空欄のままにすると現在のウェイクワードを引き続き使用します。アプリ名は変わりません。</string>
     <string name="persona_nickname_invalid">%1$d 文字まで。文字・数字・スペースのみ使えます。</string>
 </resources>

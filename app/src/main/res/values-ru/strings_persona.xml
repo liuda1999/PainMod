@@ -54,6 +54,6 @@
     <string name="persona_discard_body">Изменения ещё не сохранены.</string>
     <string name="persona_keep_editing">Продолжить</string>
     <string name="persona_nickname">Прозвище</string>
-    <string name="persona_nickname_about">Имя, которым PainMod называет себя. Оставьте пустым — будет PainMod. Приложение по-прежнему называется PainMod.</string>
+    <string name="persona_nickname_about">Имя, которым PainMod называет себя. После сохранения оно также обновляет голосовое слово пробуждения; оставьте поле пустым, чтобы использовать текущее слово. Приложение по-прежнему называется PainMod.</string>
     <string name="persona_nickname_invalid">До %1$d символов: только буквы, цифры и пробелы.</string>
 </resources>

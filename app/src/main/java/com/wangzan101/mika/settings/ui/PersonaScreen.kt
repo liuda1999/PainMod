@@ -174,6 +174,15 @@ private fun PersonaPage(store: PersonaStore, onBack: () -> Unit, onManage: () ->
             stringResource(R.string.save),
             {
                 val saved = store.editActive(myStyle) { it.copy(style = style, prompt = prompt.trim(), nickname = nickname.trim()) }
+                saved.onSuccess { persona ->
+                    // 称呼同时是唤醒词:只改系统提示词会让用户喊新名字没反应。
+                    // 只有本次称呼确实变化才推进唤醒词版本，改风格/正文不重建 KWS。
+                    if (persona.nickname.trim() != savedNickname.trim()) {
+                        (context.applicationContext as? com.wangzan101.mika.MikaApp)?.let { app ->
+                            com.wangzan101.mika.frontdesk.syncWakeWordFromPersona(app, persona)
+                        }
+                    }
+                }
                 if (saved.isSuccess) onBack() else Toast.makeText(context, saveFailed, Toast.LENGTH_SHORT).show()
             },
             size = ButtonSize.Medium, enabled = dirty && !tooLong && nicknameOk,
@@ -296,7 +305,13 @@ private fun ManagePersonas(store: PersonaStore, onBack: () -> Unit) {
         ActionSheet(
             p.name,
             listOfNotNull(
-                if (p.id != activeId) SheetAction(stringResource(R.string.persona_use)) { store.setActive(p.id) } else null,
+                if (p.id != activeId) SheetAction(stringResource(R.string.persona_use)) {
+                    if (store.setActive(p.id)) {
+                        (context.applicationContext as? com.wangzan101.mika.MikaApp)?.let { app ->
+                            com.wangzan101.mika.frontdesk.syncWakeWordFromPersona(app, p)
+                        }
+                    }
+                } else null,
                 SheetAction(stringResource(R.string.drawer_rename)) { naming = Naming.Rename(p) },
                 if (!full) SheetAction(stringResource(R.string.persona_copy)) {
                     done(store.duplicate(p.id) { name -> copyName.replace(NAME_SLOT, name) })
@@ -317,7 +332,15 @@ private fun ManagePersonas(store: PersonaStore, onBack: () -> Unit) {
                 when (n) {
                     // 新建的一套直接在用,回人格页去调
                     is Naming.New -> store.create(name).also(::done).onSuccess { onBack() }
-                    is Naming.Rename -> done(store.rename(n.persona.id, name))
+                    is Naming.Rename -> {
+                        val renamed = store.rename(n.persona.id, name)
+                        renamed.onSuccess {
+                            (context.applicationContext as? com.wangzan101.mika.MikaApp)?.let { app ->
+                                com.wangzan101.mika.frontdesk.syncWakeWordAfterActiveRename(app, n.persona, name)
+                            }
+                        }
+                        done(renamed)
+                    }
                 }
                 naming = null
             },

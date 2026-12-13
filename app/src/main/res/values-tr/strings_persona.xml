@@ -54,6 +54,6 @@
     <string name="persona_discard_body">Değişiklikler henüz kaydedilmedi.</string>
     <string name="persona_keep_editing">Düzenlemeye devam et</string>
     <string name="persona_nickname">Takma ad</string>
-    <string name="persona_nickname_about">PainMod’nın kendinden söz ederken kullandığı ad. Boş bırakırsanız PainMod olur. Uygulamanın adı değişmez.</string>
+    <string name="persona_nickname_about">PainMod’nın kendinden söz ederken kullandığı ad. Kaydetmek sesli uyandırma sözünü de günceller; geçerli uyandırma sözünü kullanmaya devam etmek için boş bırakın. Uygulamanın adı değişmez.</string>
     <string name="persona_nickname_invalid">En fazla %1$d karakter: yalnızca harf, rakam ve boşluk.</string>
 </resources>

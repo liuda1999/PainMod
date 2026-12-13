@@ -50,8 +50,10 @@ class WakeKeywordCodecTest {
         assertEquals("ài l ì s ī :3.0 @爱丽丝", lines[0])
         // 无调变体
         assertEquals("ai l i s i :2.6 @爱丽丝", lines[1])
+        // 自然语速偏调变体:中间字「丽 lì」向三声偏移(lǐ)
+        assertTrue(content.contains("ài l ǐ s ī :2.4 @爱丽丝"))
         // 两个字典读音只有一个,没有多音变体
-        assertEquals(2, lines.size)
+        assertEquals(3, lines.size)
     }
 
     @Test fun plainInitialsKeepTheirShape() {

@@ -54,6 +54,6 @@
     <string name="persona_discard_body">Thay đổi của bạn chưa được lưu.</string>
     <string name="persona_keep_editing">Tiếp tục sửa</string>
     <string name="persona_nickname">Biệt danh</string>
-    <string name="persona_nickname_about">Tên PainMod dùng cho chính mình. Để trống cho PainMod. Ứng dụng vẫn có tên là PainMod.</string>
+    <string name="persona_nickname_about">Tên PainMod dùng cho chính mình. Lưu tên cũng sẽ cập nhật từ đánh thức bằng giọng nói; để trống để tiếp tục theo từ đánh thức hiện tại. Ứng dụng vẫn có tên là PainMod.</string>
     <string name="persona_nickname_invalid">Tối đa %1$d ký tự: chỉ chữ cái, chữ số và khoảng trắng.</string>
 </resources>

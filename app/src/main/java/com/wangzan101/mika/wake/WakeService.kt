@@ -138,6 +138,14 @@ class WakeService : Service() {
     }
 
     private suspend fun CoroutineScope.listenLoop() {
+        // 启动校准(2026-12-13 用户反馈):称呼改了、唤醒词仍留旧值的存量不一致,在监听启动时
+        // 以称呼为准对齐一次——旧版本只改提示词不碰 KWS,新版同步又只在保存动作时触发,
+        // 升级后不重新保存就对不齐;称呼不可用作唤醒词时保留现有词并留日志。
+        runCatching {
+            (application as? com.wangzan101.mika.MikaApp)?.personas?.active()?.let { persona ->
+                WakeStore.reconcileWithPersona(this@WakeService, persona.nickname)
+            }
+        }.onFailure { Log.w("WakeEval", "persona wake-word reconcile failed", it) }
         // 引擎和配置版本绑在一起,每轮按当前版本取:改唤醒词时旧引擎会被关掉,
         // 关闭后 feed 永远返回 null——把实例存进局部变量继续喂,就是「改词后新旧词都不响」的根因
         val slot = WakeEngineSlot<OnDeviceKws>(
@@ -150,6 +158,7 @@ class WakeService : Service() {
         var lastMissingNotice = 0L
         var lastSwapped = Int.MIN_VALUE
         var lastConv = false
+        var resetEndedAt = 0L
         var lastSilenced = false
         var heartbeatAt = 0L
         var testedEngine: OnDeviceKws? = null
@@ -194,8 +203,66 @@ class WakeService : Service() {
                 Log.i("WakeEval", "conversation active=$lastConv")
             }
             if (conversation.active) {
-                // 对话进行中:让出麦克风(免提识别用),浮层收起后这里自动重开录音
-                delay(500)
+                if (conversation.wakeWordBargeInEnabled()) {
+                    // 播报中:保持麦克风并继续喂 KWS——唤醒词就是打断词(用户要求 2026-12-13)。
+                    // 命中即打断当前播报;命中只打断不重开对话,收听由会话自己的主循环接回。
+                    var rec = recorder
+                    if (rec == null) {
+                        rec = PcmRecorder(maxMs = 60_000, streaming = true, unbounded = true)
+                        if (!rec.start()) {
+                            delay(300)
+                            continue
+                        }
+                        recorder = rec
+                    }
+                    val chunk = rec.chunks.receiveCatching().getOrNull()
+                    if (chunk == null) {
+                        rec.cancel()
+                        if (recorder === rec) recorder = null
+                        delay(500)
+                        continue
+                    }
+                    if (rec.silenced.value) {
+                        rec.cancel()
+                        recorder = null
+                        delay(500)
+                        continue
+                    }
+                    val hit = eng.feed(chunk)
+                    if (hit != null) {
+                        Log.i("WakeEval", "barge-in wake word=\"$hit\"")
+                        conversation.interruptFromWakeWord(hit)
+                    }
+                    conversation.reportMicLevel(chunk)
+                    continue
+                }
+                // 非播报期(思考/收听):让出麦克风给识别会话。必须把唤醒录音器彻底关掉并排空缓冲——
+                // 否则 PcmRecorder 的 unbounded 通道会攒下整场对话的音频,浮层收起后旧音频喂给 KWS,
+                // 表现为「刚说完退下又自己触发」「要喊好几次才轮到一次」。
+                if (recorder != null) {
+                    recorder?.cancel()
+                    recorder = null
+                }
+                synchronized(preBuffer) { preBuffer.clear() }
+                preBufferSamples = 0
+                delay(300)
+                continue
+            }
+            if (conversation.endedAt != resetEndedAt) {
+                resetEndedAt = conversation.endedAt
+                eng.reset()
+            }
+            val sinceEnd = System.currentTimeMillis() - conversation.endedAt
+            if (conversation.endedAt > 0 && sinceEnd in 0..POST_CONVERSATION_GUARD_MS) {
+                // 对话刚结束:recorder 已在 active 分支关闭。这里继续丢弃保护窗内的环境声与扬声器尾音,
+                // 并保持预缓冲为空;否则告别语里的唤醒词可能立刻开启下一轮,造成无限「再叫我」。
+                if (recorder != null) {
+                    recorder?.cancel()
+                    recorder = null
+                }
+                synchronized(preBuffer) { preBuffer.clear() }
+                preBufferSamples = 0
+                delay(100)
                 continue
             }
             var rec = recorder
@@ -252,7 +319,9 @@ class WakeService : Service() {
                 preBufferSamples -= preBuffer.removeFirst().size
             }
             val hit = eng.feed(chunk)
-            if (hit != null && System.currentTimeMillis() - lastTrigger > 20_000) {
+            // 冷却只用于挡同一次呼唤的重复命中(引擎 reset 后仍可能补命中),20s 会把用户紧接着的
+            // 第二次唤醒也挡掉——这正是「要连说五次才有反应」的原因之一;1.5s 足够去重。
+            if (hit != null && System.currentTimeMillis() - lastTrigger > 1_500) {
                 lastTrigger = System.currentTimeMillis()
                 // 唤醒评估数据点(语音增强方案 §2.3):挂机统计命中率/误触,logcat 过滤 WakeEval
                 Log.i("WakeEval", "hit keyword=\"$hit\" at=${System.currentTimeMillis()}")
@@ -349,8 +418,16 @@ class WakeService : Service() {
         private const val ACTION_STOP = "com.tongkumozu.app.wake.STOP"
         private const val WAKELOCK_TAG = "mika:wake_screen"
 
-        /** 唤醒预缓冲时长(T2.1):覆盖 KWS 判定延迟,命中时交对话避免首字丢失。 */
-        const val PRE_BUFFER_MS = 600
+        /**
+         * 唤醒预缓冲时长(T2.1,2026-12-13 从 600ms 放宽到 2000ms):命中时交对话避免首字丢失。
+         * 用户实测:KWS 判定有延迟,唤醒词后紧接着说的话开头落在 pre-buffer 之外被丢;
+         * 放宽到 2s 覆盖「唤醒词+紧接语句开头」——本机识别包(SenseVoice)经 SttHooks 注入生效,
+         * 系统识别不支持 PCM 注入自然忽略,无害。
+         */
+        const val PRE_BUFFER_MS = 2000
+
+        /** 对话结束后不把扬声器尾音喂给 KWS 的保护窗;正常用户紧接着再唤醒不受长期冷却影响。 */
+        private const val POST_CONVERSATION_GUARD_MS = 1_500L
         private val running = AtomicBoolean(false)
 
         /** 前台时调用:开关开着才起;模型没就位会在服务里提示并收场 */
