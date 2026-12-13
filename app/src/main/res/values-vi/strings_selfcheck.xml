@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">Các mục kiểm tra</string>
     <string name="selfcheck_report">Báo cáo</string>
     <string name="selfcheck_copy">Sao chép báo cáo</string>
-    <string name="selfcheck_github">Báo cáo trên GitHub</string>
     <string name="selfcheck_copied">Đã sao chép báo cáo</string>
-    <string name="selfcheck_github_copied">Đã sao chép báo cáo. Dán nó vào mục “Self-check report” trên trang sắp mở.</string>
     <string name="selfcheck_report_note">Báo cáo chỉ gồm kiểu điện thoại, phiên bản hệ thống và kết quả của từng mục kiểm tra, không có tài khoản, danh sách ứng dụng hay nội dung của bạn. Bạn có thể đọc trước khi đăng.</string>
 
     <string name="selfcheck_check_device">Thiết bị</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">Không có khung hình nào đến từ màn hình ảo</string>
     <string name="selfcheck_screen_off_black_frame">Khung hình của màn hình ảo màu đen</string>
     <string name="selfcheck_screen_off_frame_readable">Khung hình của màn hình ảo có nội dung nhìn thấy được</string>
+    <string name="selfcheck_email">Gửi email</string>
+    <string name="selfcheck_email_copied">Đã sao chép báo cáo. Dán vào nội dung email và gửi.</string>
 </resources>

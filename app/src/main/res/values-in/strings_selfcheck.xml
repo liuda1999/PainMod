@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">Pemeriksaan</string>
     <string name="selfcheck_report">Laporan</string>
     <string name="selfcheck_copy">Salin laporan</string>
-    <string name="selfcheck_github">Laporkan di GitHub</string>
     <string name="selfcheck_copied">Laporan disalin</string>
-    <string name="selfcheck_github_copied">Laporan disalin. Tempelkan ke “Self-check report” di halaman yang terbuka.</string>
     <string name="selfcheck_report_note">Laporan hanya berisi model ponsel, versi sistem, dan hasil setiap pemeriksaan, tanpa akun, daftar aplikasi, atau konten Anda. Anda bisa membacanya sebelum memposting.</string>
 
     <string name="selfcheck_check_device">Perangkat</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">Tidak ada bingkai yang tiba dari layar virtual</string>
     <string name="selfcheck_screen_off_black_frame">Bingkai layar virtual hitam</string>
     <string name="selfcheck_screen_off_frame_readable">Bingkai layar virtual berisi konten yang terlihat</string>
+    <string name="selfcheck_email">Email penulis</string>
+    <string name="selfcheck_email_copied">Laporan disalin. Tempelkan ke isi email lalu kirim.</string>
 </resources>

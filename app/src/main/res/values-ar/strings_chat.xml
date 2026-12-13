@@ -8,8 +8,8 @@
     <string name="chat_greeting_evening">مساء الخير</string>
     <string name="chat_greeting_night">ما زلت مستيقظًا؟</string>
     <string name="chat_empty_prompt">ما الذي تريد من PainMod أن تفعله؟</string>
-    <string name="chat_example_github_star">افتح https://github.com/wangzan101/mika وأضف نجمة إلى المشروع.</string>
-    <string name="chat_example_follow">افتح X وابحث عن Wang Zan (@wangzan101)، ثم تابع الحساب.</string>
+    <string name="chat_example_github_star">Open GitHub and star an open-source project you like.</string>
+    <string name="chat_example_follow">Open Xiaohongshu, follow a creator you like, and join their group chat.</string>
     <string name="chat_example_group_summary">افتح WhatsApp ولخّص رسائل اليوم غير المقروءة، مع إبراز كل ما يحتاج إلى ردي.</string>
     <string name="chat_example_alarms">اضبط المنبهات للساعة 9:40 و9:50 و10:00 صباح الغد.</string>
     <string name="chat_example_replace_title">استبدال المسودة الحالية؟</string>
@@ -383,11 +383,11 @@
     <string name="chat_idea_meeting">أضف اجتماعًا غدًا الساعة 3 مساءً</string>
     <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">ادعم مشروع PainMod مفتوح المصدر</string>
-    <string name="chat_example_follow_blurb">تابع المطوّر وانضم إلى المحادثة</string>
+    <string name="chat_example_follow_blurb">Follow creators and join the chat</string>
     <string name="chat_example_group_summary_blurb">ملخّص رسائل اليوم غير المقروءة في سطر</string>
     <string name="chat_example_share_title">شارك PainMod مع صديق</string>
     <string name="chat_example_share_blurb">انصح به من سيستفيد منه</string>
-    <string name="chat_example_share">شارك رابط مشروع PainMod https://github.com/wangzan101/mika مع صديق، وأخبره أنه يستطيع تشغيل الهاتف نيابةً عنه.</string>
+    <string name="chat_example_share">Share a phone-assistant recommendation with a friend and tell them it can operate the phone for them.</string>
     <string name="chat_video">فيديو</string>
     <string name="chat_video_play">تشغيل</string>
     <string name="chat_editing_message">جارٍ تعديل الرسالة</string>

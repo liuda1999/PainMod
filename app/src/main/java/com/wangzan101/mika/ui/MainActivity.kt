@@ -495,7 +495,14 @@ internal object InAppLinks {
 /** 一定用系统浏览器打开:登录授权页要回跳 PainMod,得走系统浏览器。 */
 internal fun openInSystemBrowser(context: Context, url: String) {
     try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+        // mailto 必须用 ACTION_SENDTO:浏览器那个 ACTION_VIEW + BROWSABLE 会把邮件 App 排除在外,
+        // 反馈邮件因此发不出去(2026-12-13 关于页改邮箱反馈时修)。
+        val intent = if (url.startsWith("mailto:", ignoreCase = true)) {
+            Intent(Intent.ACTION_SENDTO, Uri.parse(url))
+        } else {
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+        }
+        context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(context, AboutCopy.NO_BROWSER, Toast.LENGTH_SHORT).show()
     }
@@ -920,8 +927,8 @@ private fun MikaRoot(
         }
         Route.About -> com.wangzan101.mika.ui.components.PlainListTheme { AboutScreen(
             versionName = BuildConfig.VERSION_NAME, build = BuildConfig.GIT_HASH, beta = BuildConfig.BETA,
-            issueUrl = remember {
-                MikaLinks.issueUrl(
+            feedbackMailto = remember {
+                MikaLinks.feedbackMailto(
                     MikaLinks.Device(
                         Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
                         BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH,

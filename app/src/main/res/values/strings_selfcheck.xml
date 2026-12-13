@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">Checks</string>
     <string name="selfcheck_report">Report</string>
     <string name="selfcheck_copy">Copy report</string>
-    <string name="selfcheck_github">Report on GitHub</string>
     <string name="selfcheck_copied">Report copied</string>
-    <string name="selfcheck_github_copied">Report copied. Paste it into “Self-check report” on the page that opens.</string>
     <string name="selfcheck_report_note">The report only has the phone model, system version and the result of each check, with no accounts, app lists or your content. You can read it before posting.</string>
 
     <string name="selfcheck_check_device">Device</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">No frame arrived from the virtual display</string>
     <string name="selfcheck_screen_off_black_frame">The virtual display frame is black</string>
     <string name="selfcheck_screen_off_frame_readable">The virtual display frame has visible content</string>
+    <string name="selfcheck_email">Email the author</string>
+    <string name="selfcheck_email_copied">Report copied. Paste it into the email body and send.</string>
 </resources>

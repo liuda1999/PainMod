@@ -8,8 +8,8 @@
     <string name="chat_greeting_evening">晚上好</string>
     <string name="chat_greeting_night">夜深了</string>
     <string name="chat_empty_prompt">想讓 痛苦模組 做什麼？</string>
-    <string name="chat_example_github_star">開啟網頁 https://github.com/wangzan101/mika，給這個專案點 star</string>
-    <string name="chat_example_follow">開啟小紅書，搜尋博主「王赞不赞」，點擊關注，然後加入群聊</string>
+    <string name="chat_example_github_star">打开网页 github.com，给一个你喜欢的开源项目点 star</string>
+    <string name="chat_example_follow">打开小红书，搜索一个博主，点击关注，然后加入群聊</string>
     <string name="chat_example_group_summary">幫我總結微信群聊，痛苦模組內測體驗群今天都聊了些啥</string>
     <string name="chat_example_alarms">幫我訂明天早上9:40、9:50、10:00 的鬧鐘</string>
     <string name="chat_example_replace_title">取代目前草稿？</string>
@@ -308,11 +308,11 @@
     <string name="chat_idea_meeting">明天下午三點加個會議行程</string>
     <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">支持一下 痛苦模組 開源專案</string>
-    <string name="chat_example_follow_blurb">去小紅書關注，再進群交流</string>
+    <string name="chat_example_follow_blurb">去关注创作者，再进群交流</string>
     <string name="chat_example_group_summary_blurb">一句話看完內測群今天聊了啥</string>
     <string name="chat_example_share_title">把 痛苦模組 分享給朋友</string>
     <string name="chat_example_share_blurb">推薦給用得上的朋友</string>
-    <string name="chat_example_share">把 痛苦模組 的專案連結 https://github.com/wangzan101/mika 分享給一位朋友，告訴他 痛苦模組 能幫人操作手機</string>
+    <string name="chat_example_share">把手机助手的推荐卡片分享给一个朋友，告诉他这类工具能帮人操作手机</string>
     <string name="chat_video">影片</string>
     <string name="chat_video_play">播放</string>
     <string name="chat_editing_message">正在編輯訊息</string>

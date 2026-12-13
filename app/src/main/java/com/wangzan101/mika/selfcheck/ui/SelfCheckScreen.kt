@@ -181,9 +181,15 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
         },
         onCancel = { job?.cancel() },
         onCopy = { copyReport(context, render(state), tr(R.string.selfcheck_copied)) },
-        onGithub = {
-            copyReport(context, render(state), tr(R.string.selfcheck_github_copied))
-            openInBrowser(context, SelfCheckReport.issueUrl(MikaLinks.NEW_ISSUE, state.facts))
+        onEmail = {
+            // 报告先进剪贴板兜底,再把整份报告预填进邮件正文发给作者;
+            // 走 openInBrowser(mailto 用 ACTION_SENDTO),没装邮件 App 时提示而不是崩溃
+            val report = render(state)
+            copyReport(context, report, tr(R.string.selfcheck_email_copied))
+            openInBrowser(
+                context,
+                MikaLinks.feedbackMailto(MikaLinks.CONTACT_EMAIL, "PainMod 自检报告", report),
+            )
         },
         onBack = onBack,
         canStart = !screenOffRunning,
@@ -246,7 +252,7 @@ fun SelfCheckContent(
     onStart: () -> Unit,
     onCancel: () -> Unit,
     onCopy: () -> Unit,
-    onGithub: () -> Unit,
+    onEmail: () -> Unit,
     onBack: () -> Unit,
     canStart: Boolean = true,
     screenOffContent: (@Composable () -> Unit)? = null,
@@ -288,7 +294,7 @@ fun SelfCheckContent(
             }
             Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MikaButton(stringResource(R.string.selfcheck_copy), onCopy, Modifier.weight(1f).testTag("selfcheck-copy"))
-                MikaButton(stringResource(R.string.selfcheck_github), onGithub, Modifier.weight(1f).testTag("selfcheck-github"), kind = ButtonKind.Tonal)
+                MikaButton(stringResource(R.string.selfcheck_email), onEmail, Modifier.weight(1f).testTag("selfcheck-email"), kind = ButtonKind.Tonal)
             }
             FooterNote(stringResource(R.string.selfcheck_report_note))
         }

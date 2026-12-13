@@ -129,7 +129,7 @@ data class DiagnosticsSnapshot(
     )
 }
 
-/** 把 [DiagnosticsSnapshot] 写成一段纯文本:分段顺序固定,英文键,发到微信或 GitHub 都好读。最后整段再过一遍脱敏。 */
+/** 把 [DiagnosticsSnapshot] 写成一段纯文本:分段顺序固定,英文键,发邮件或微信都好读。最后整段再过一遍脱敏。 */
 object Diagnostics {
     const val HEADER = "PainMod 诊断信息 / PainMod diagnostics"
 

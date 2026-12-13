@@ -8,8 +8,8 @@
     <string name="chat_greeting_evening">Buenas noches</string>
     <string name="chat_greeting_night">Despierto hasta tarde</string>
     <string name="chat_empty_prompt">¿Qué debería hacer PainMod?</string>
-    <string name="chat_example_github_star">Abre https://github.com/wangzan101/mika y dale una estrella al proyecto.</string>
-    <string name="chat_example_follow">Abre X, busca a Wang Zan (@wangzan101) y sigue la cuenta.</string>
+    <string name="chat_example_github_star">Open GitHub and star an open-source project you like.</string>
+    <string name="chat_example_follow">Open Xiaohongshu, follow a creator you like, and join their group chat.</string>
     <string name="chat_example_group_summary">Abre WhatsApp y resume los mensajes no leídos de hoy, destacando todo lo que necesite mi respuesta.</string>
     <string name="chat_example_alarms">Pon alarmas mañana por la mañana a las 9:40, 9:50 y 10:00.</string>
     <string name="chat_example_replace_title">¿Reemplazar el borrador actual?</string>
@@ -338,11 +338,11 @@
     <string name="chat_idea_meeting">Añade una reunión mañana a las 3 p. m.</string>
     <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">Apoya el proyecto de código abierto PainMod</string>
-    <string name="chat_example_follow_blurb">Sigue al autor y únete al chat</string>
+    <string name="chat_example_follow_blurb">Follow creators and join the chat</string>
     <string name="chat_example_group_summary_blurb">Ponte al día con los mensajes de hoy</string>
     <string name="chat_example_share_title">Comparte PainMod con un amigo</string>
     <string name="chat_example_share_blurb">Recomiéndalo a quien le sirva</string>
-    <string name="chat_example_share">Comparte el enlace del proyecto PainMod https://github.com/wangzan101/mika con un amigo y cuéntale que puede manejar el teléfono por él.</string>
+    <string name="chat_example_share">Share a phone-assistant recommendation with a friend and tell them it can operate the phone for them.</string>
     <string name="chat_video">Vídeo</string>
     <string name="chat_video_play">Reproducir</string>
     <string name="chat_editing_message">Editando mensaje</string>

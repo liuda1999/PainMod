@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">Проверки</string>
     <string name="selfcheck_report">Отчёт</string>
     <string name="selfcheck_copy">Копировать отчёт</string>
-    <string name="selfcheck_github">Сообщить на GitHub</string>
     <string name="selfcheck_copied">Отчёт скопирован</string>
-    <string name="selfcheck_github_copied">Отчёт скопирован. Вставьте его в поле «Self-check report» на открывшейся странице.</string>
     <string name="selfcheck_report_note">В отчёте только модель телефона, версия системы и результат каждой проверки, без аккаунтов, списков приложений и ваших данных. Перед публикацией его можно прочитать.</string>
 
     <string name="selfcheck_check_device">Устройство</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">С виртуального дисплея не поступил кадр</string>
     <string name="selfcheck_screen_off_black_frame">Кадр виртуального дисплея чёрный</string>
     <string name="selfcheck_screen_off_frame_readable">Кадр виртуального дисплея содержит видимое содержимое</string>
+    <string name="selfcheck_email">Отправить письмом</string>
+    <string name="selfcheck_email_copied">Отчёт скопирован. Вставьте его в тело письма и отправьте.</string>
 </resources>

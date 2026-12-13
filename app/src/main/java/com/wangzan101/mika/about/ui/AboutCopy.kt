@@ -27,20 +27,17 @@ object AboutCopy {
     val FEEDBACK: String get() = tr(R.string.about_feedback)
     val FEEDBACK_SUB: String get() = tr(R.string.about_feedback_sub)
     val FEEDBACK_SHEET_SUB: String get() = tr(R.string.about_feedback_sheet_sub)
-    val FEEDBACK_GITHUB: String get() = tr(R.string.about_feedback_github)
-    val FEEDBACK_GITHUB_SUB: String get() = tr(R.string.about_feedback_github_sub)
+    val FEEDBACK_EMAIL: String get() = tr(R.string.about_feedback_email)
+    val FEEDBACK_EMAIL_SUB: String get() = tr(R.string.about_feedback_email_sub)
 
-    val GROUP: String get() = tr(R.string.about_group)
-    val GROUP_SUB: String get() = tr(R.string.about_group_sub)
-    val GROUP_SHEET_TITLE: String get() = tr(R.string.about_group_sheet_title)
-    val GROUP_SHEET_SUB: String get() = tr(R.string.about_group_sheet_sub)
-    val GROUP_HINT: String get() = tr(R.string.about_group_hint)
+    val CONTACT: String get() = tr(R.string.about_group)
+    val CONTACT_SUB: String get() = tr(R.string.about_group_sub)
+    val CONTACT_SHEET_TITLE: String get() = tr(R.string.about_group_sheet_title)
+    val CONTACT_SHEET_SUB: String get() = tr(R.string.about_group_sheet_sub)
+    val CONTACT_HINT: String get() = tr(R.string.about_group_hint)
     val SAVE_QR: String get() = tr(R.string.about_save_qr)
     val QR_SAVED: String get() = tr(R.string.about_qr_saved)
     val QR_SAVE_FAILED: String get() = tr(R.string.about_qr_save_failed)
-
-    val FOLLOW: String get() = tr(R.string.about_follow)
-    val FOLLOW_SUB: String get() = tr(R.string.about_follow_sub, MikaLinks.X_HANDLE)
 
     val DIAGNOSTICS: String get() = tr(R.string.diagnostics_copy)
     val DIAGNOSTICS_SUB: String get() = tr(R.string.diagnostics_copy_sub)
@@ -60,8 +57,6 @@ object AboutCopy {
     val AUTHOR: String get() = tr(R.string.about_author)
     val LICENSE_TITLE: String get() = tr(R.string.about_license_title)
 
-    val UPDATE_DOWNLOAD: String get() = tr(R.string.about_update_download)
-    val UPDATE_LATER: String get() = tr(R.string.about_update_later)
     val NO_BROWSER: String get() = tr(R.string.about_no_browser)
 
     fun version(versionName: String): String = tr(R.string.about_version, versionName)

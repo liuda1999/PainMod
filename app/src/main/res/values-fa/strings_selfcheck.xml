@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">بررسی‌ها</string>
     <string name="selfcheck_report">گزارش</string>
     <string name="selfcheck_copy">کپی گزارش</string>
-    <string name="selfcheck_github">گزارش در GitHub</string>
     <string name="selfcheck_copied">گزارش کپی شد</string>
-    <string name="selfcheck_github_copied">گزارش کپی شد. آن را در بخش «Self-check report» صفحه‌ای که باز می‌شود جای‌گذاری کنید.</string>
     <string name="selfcheck_report_note">گزارش فقط شامل مدل گوشی، نسخهٔ سیستم و نتیجهٔ هر بررسی است و حساب‌ها، فهرست برنامه‌ها یا محتوای شما را ندارد. می‌توانید پیش از ارسال آن را بخوانید.</string>
 
     <string name="selfcheck_check_device">دستگاه</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">هیچ تصویری از نمایش مجازی نرسید</string>
     <string name="selfcheck_screen_off_black_frame">تصویر نمایش مجازی سیاه است</string>
     <string name="selfcheck_screen_off_frame_readable">تصویر نمایش مجازی محتوای قابل‌مشاهده دارد</string>
+    <string name="selfcheck_email">ارسال با ایمیل</string>
+    <string name="selfcheck_email_copied">گزارش کپی شد. آن را در متن ایمیل جای‌گذاری و ارسال کنید.</string>
 </resources>

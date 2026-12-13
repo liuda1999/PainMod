@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">Denetimler</string>
     <string name="selfcheck_report">Rapor</string>
     <string name="selfcheck_copy">Raporu kopyala</string>
-    <string name="selfcheck_github">GitHub\'da bildir</string>
     <string name="selfcheck_copied">Rapor kopyalandı</string>
-    <string name="selfcheck_github_copied">Rapor kopyalandı. Açılan sayfada \“Öz denetim raporu\”na yapıştırın.</string>
     <string name="selfcheck_report_note">Rapor yalnızca telefon modelini, sistem sürümünü ve her denetimin sonucunu içerir; hesap, uygulama listesi veya içeriğiniz yoktur. Göndermeden önce okuyabilirsiniz.</string>
 
     <string name="selfcheck_check_device">Cihaz</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">Sanal ekrandan kare gelmedi</string>
     <string name="selfcheck_screen_off_black_frame">Sanal ekran karesi siyah</string>
     <string name="selfcheck_screen_off_frame_readable">Sanal ekran karesinde görünür içerik var</string>
+    <string name="selfcheck_email">E-posta ile bildir</string>
+    <string name="selfcheck_email_copied">Rapor kopyalandı. E-posta metnine yapıştırıp gönderin.</string>
 </resources>

@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">점검 항목</string>
     <string name="selfcheck_report">보고서</string>
     <string name="selfcheck_copy">보고서 복사</string>
-    <string name="selfcheck_github">GitHub에 보고</string>
     <string name="selfcheck_copied">보고서를 복사했어요</string>
-    <string name="selfcheck_github_copied">보고서를 복사했어요. 열리는 페이지의 “Self-check report”에 붙여넣으세요.</string>
     <string name="selfcheck_report_note">보고서에는 휴대전화 모델, 시스템 버전, 항목별 점검 결과만 들어 있고 계정, 앱 목록, 사용자 내용은 없어요. 올리기 전에 읽어 볼 수 있어요.</string>
 
     <string name="selfcheck_check_device">기기</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">가상 디스플레이에서 프레임이 오지 않았습니다</string>
     <string name="selfcheck_screen_off_black_frame">가상 디스플레이 프레임이 검은색입니다</string>
     <string name="selfcheck_screen_off_frame_readable">가상 디스플레이 프레임에 보이는 내용이 있습니다</string>
+    <string name="selfcheck_email">메일로 보내기</string>
+    <string name="selfcheck_email_copied">보고서를 복사했어요. 메일 본문에 붙여넣고 보내세요.</string>
 </resources>

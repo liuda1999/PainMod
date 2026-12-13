@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">チェック項目</string>
     <string name="selfcheck_report">レポート</string>
     <string name="selfcheck_copy">レポートをコピー</string>
-    <string name="selfcheck_github">GitHub で報告</string>
     <string name="selfcheck_copied">レポートをコピーしました</string>
-    <string name="selfcheck_github_copied">レポートをコピーしました。開いたページの「Self-check report」に貼り付けてください。</string>
     <string name="selfcheck_report_note">レポートに含まれるのは、スマホの機種、システムのバージョン、各チェックの結果だけで、アカウント、アプリの一覧、あなたの内容は含まれません。投稿する前に内容を確認できます。</string>
 
     <string name="selfcheck_check_device">端末</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">仮想ディスプレイからフレームが届きませんでした</string>
     <string name="selfcheck_screen_off_black_frame">仮想ディスプレイのフレームが真っ黒です</string>
     <string name="selfcheck_screen_off_frame_readable">仮想ディスプレイのフレームに表示内容があります</string>
+    <string name="selfcheck_email">メールで報告</string>
+    <string name="selfcheck_email_copied">レポートをコピーしました。メール本文に貼り付けて送信してください。</string>
 </resources>

@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">Comprobaciones</string>
     <string name="selfcheck_report">Informe</string>
     <string name="selfcheck_copy">Copiar informe</string>
-    <string name="selfcheck_github">Informar en GitHub</string>
     <string name="selfcheck_copied">Informe copiado</string>
-    <string name="selfcheck_github_copied">Informe copiado. Pégalo en “Informe de autocomprobación” en la página que se abre.</string>
     <string name="selfcheck_report_note">El informe solo incluye el modelo del teléfono, la versión del sistema y el resultado de cada comprobación, sin cuentas, listas de apps ni tu contenido. Puedes leerlo antes de publicarlo.</string>
 
     <string name="selfcheck_check_device">Dispositivo</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">No llegó ninguna imagen de la pantalla virtual</string>
     <string name="selfcheck_screen_off_black_frame">La imagen de la pantalla virtual está en negro</string>
     <string name="selfcheck_screen_off_frame_readable">La imagen de la pantalla virtual tiene contenido visible</string>
+    <string name="selfcheck_email">Enviar por correo</string>
+    <string name="selfcheck_email_copied">Informe copiado. Pégalo en el cuerpo del correo y envíalo.</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="chat_greeting_evening">عصر بخیر</string>
     <string name="chat_greeting_night">هنوز بیدارید؟</string>
     <string name="chat_empty_prompt">PainMod چه کاری انجام دهد؟</string>
-    <string name="chat_example_follow">ایکس را باز کن، وانگ زان (@wangzan101) را جست‌وجو کن و حساب او را دنبال کن.</string>
+    <string name="chat_example_follow">Open Xiaohongshu, follow a creator you like, and join their group chat.</string>
     <string name="chat_example_group_summary">واتساپ را باز کن و پیام‌های خوانده‌نشدهٔ امروز را خلاصه کن؛ مواردی را که به پاسخ من نیاز دارند مشخص کن.</string>
     <string name="chat_example_alarms">برای فردا صبح در ساعت‌های ۹:۴۰، ۹:۵۰ و ۱۰:۰۰ زنگ هشدار تنظیم کن.</string>
     <string name="chat_example_replace_title">پیش‌نویس فعلی جایگزین شود؟</string>
@@ -233,7 +233,7 @@
     <string name="follow_up_already_started">این مورد قبلاً شروع شده است؛ در صورت نیاز مستقیماً آن را متوقف کنید</string>
     <string name="chat_placeholder_queue">کار بعدی را بنویسید…</string>
     <string name="steer_received_paused">متوجه شدم؛ هنگام ادامهٔ کار اعمال می‌شود</string>
-    <string name="chat_example_github_star">نشانی https://github.com/wangzan101/mika را باز کن و به پروژه ستاره بده.</string>
+    <string name="chat_example_github_star">Open GitHub and star an open-source project you like.</string>
     <string name="drawer_search_clear">پاک کردن جست‌وجو</string>
     <string name="drawer_search_empty">هیچ گفتگویی با «%1$s» مطابقت ندارد</string>
     <string name="drawer_search_empty_hint">در عنوان‌ها و متن گفتگوها جست‌وجو می‌کند</string>
@@ -323,11 +323,11 @@
     <string name="chat_idea_meeting">فردا ساعت ۳ بعدازظهر یک جلسه اضافه کن</string>
     <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">از پروژهٔ متن‌باز PainMod حمایت کن</string>
-    <string name="chat_example_follow_blurb">سازنده را دنبال کن و به گفت‌وگو بپیوند</string>
+    <string name="chat_example_follow_blurb">Follow creators and join the chat</string>
     <string name="chat_example_group_summary_blurb">خلاصهٔ پیام‌های خوانده‌نشدهٔ امروز در یک خط</string>
     <string name="chat_example_share_title">PainMod را با یک دوست به اشتراک بگذار</string>
     <string name="chat_example_share_blurb">به کسی که لازمش دارد معرفی کن</string>
-    <string name="chat_example_share">لینک پروژه PainMod https://github.com/wangzan101/mika را با یک دوست به اشتراک بگذار و بگو که می‌تواند گوشی را برایش کار کند.</string>
+    <string name="chat_example_share">Share a phone-assistant recommendation with a friend and tell them it can operate the phone for them.</string>
     <string name="chat_video">ویدیو</string>
     <string name="chat_video_play">پخش</string>
     <string name="chat_editing_message">در حال ویرایش پیام</string>

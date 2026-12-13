@@ -1,23 +1,25 @@
 package com.wangzan101.mika.about.ui
 
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -52,6 +55,7 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.about.QrImage
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.GroupCard
+import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.PageScaffold
@@ -63,16 +67,16 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.ui.theme.MikaRadius
 import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.memory.ui.Link
 import com.wangzan101.mika.ui.DiagnosticsSheet
 
 /** 关于页上点开的底部面板。 */
-private enum class AboutSheet { Feedback, Group, Diagnostics }
+private enum class AboutSheet { Feedback, Contact, Diagnostics }
 
 /**
- * 关于 PainMod:顶上图标、名字、一句话介绍、版本(Beta 标记、构建编号);下面是联系作者与反馈问题;
- * 一段数据说明;最底下许可证与作者。
- * 外部链接都交给 [onOpenUrl](系统浏览器)。更新渠道已摘除:检查更新、更新记录、自动更新与镜像入口不再出现。
+ * 关于 痛苦模组(2026-12-13 重排):顶部品牌卡(图标、名字、一句话介绍、版本徽章),
+ * 下面两卡分别是「交流与反馈」(联系作者的微信二维码、邮件反馈)与「诊断」;
+ * 一段数据说明横幅;最底下是开源许可与作者署名。
+ * 外部链接交给 [onOpenUrl](邮件用系统邮件 App)。更新渠道已摘除。
  * [diagnostics] 写出诊断信息(反馈面板里「复制诊断信息」点开预览时在后台线程调)。
  */
 @Composable
@@ -80,7 +84,7 @@ fun AboutScreen(
     versionName: String,
     build: String,
     beta: Boolean,
-    issueUrl: String,
+    feedbackMailto: String,
     onOpenUrl: (String) -> Unit,
     onSaveQr: () -> Boolean,
     onOpenLicense: () -> Unit,
@@ -97,13 +101,16 @@ fun AboutScreen(
         Hero(versionName, build, beta)
 
         GroupCard {
-            // 更新渠道已摘除:检查更新、自动更新、镜像入口不再出现;仓库/社交等指向已空置地址的展示行一并隐藏
-            ListRow(MikaIcons.Chats, AboutCopy.GROUP, first = true, onClick = { sheet = AboutSheet.Group }) { RowChevron() }
-            ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
+            ListRow(MikaIcons.Chats, AboutCopy.CONTACT, AboutCopy.CONTACT_SUB, first = true, onClick = { sheet = AboutSheet.Contact }) { RowChevron() }
+            ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, AboutCopy.FEEDBACK_SUB, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
+        }
+
+        GroupCard {
+            ListRow(MikaIcons.Copy, AboutCopy.DIAGNOSTICS, AboutCopy.DIAGNOSTICS_SUB, first = true, onClick = { sheet = AboutSheet.Diagnostics }) { RowChevron() }
         }
 
         Row(
-            Modifier.fillMaxWidth().padding(top = 2.dp).background(c.okSoft, MikaShapes.Button).padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(top = 14.dp).background(c.okSoft, MikaShapes.Button).padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(MikaIcons.Shield, null, Modifier.padding(top = 1.dp).size(18.dp), tint = c.ok)
@@ -123,32 +130,39 @@ fun AboutScreen(
                 style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center,
             )
             Text(AboutCopy.AUTHOR, Modifier.padding(top = 2.dp), style = MikaType.Hint, color = c.ink3)
+            Spacer(Modifier.height(6.dp))
         }
     }
 
     val close = { sheet = null }
     when (sheet) {
         AboutSheet.Feedback -> FeedbackSheet(
-            onGitHub = { close(); onOpenUrl(issueUrl) },
+            onEmail = { close(); onOpenUrl(feedbackMailto) },
             onDiagnostics = { sheet = AboutSheet.Diagnostics },
             onDismiss = close,
         )
-        AboutSheet.Group -> GroupSheet(onSave = saveQr, onDismiss = close)
+        AboutSheet.Contact -> ContactSheet(onSave = saveQr, onDismiss = close)
         AboutSheet.Diagnostics -> DiagnosticsSheet(diagnostics, onDismiss = close)
         null -> Unit
     }
 }
 
+/** 顶部品牌卡:深色渐变底上放图标、名字、一句话介绍和版本徽章,与列表页拉开层次。 */
 @Composable
 private fun Hero(versionName: String, build: String, beta: Boolean) {
     val c = MikaTheme.colors
     Column(
-        Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 18.dp),
+        Modifier.fillMaxWidth().padding(top = 14.dp)
+            .clip(MikaShapes.Card)
+            .background(
+                Brush.verticalGradient(listOf(c.accentSoft, c.surface)),
+            )
+            .padding(vertical = 22.dp, horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
             painterResource(R.drawable.mika_launcher_art), contentDescription = null,
-            Modifier.size(72.dp).clip(RoundedCornerShape(MikaRadius.Bubble)),
+            Modifier.size(76.dp).clip(RoundedCornerShape(MikaRadius.Bubble)),
         )
         Text("PainMod", Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
         Text(AboutCopy.TAGLINE, Modifier.padding(top = 4.dp), style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center)
@@ -208,10 +222,10 @@ private fun AboutSheetFrame(title: String, sub: String?, tag: String, onDismiss:
 }
 
 @Composable
-private fun FeedbackSheet(onGitHub: () -> Unit, onDiagnostics: () -> Unit, onDismiss: () -> Unit) {
+private fun FeedbackSheet(onEmail: () -> Unit, onDiagnostics: () -> Unit, onDismiss: () -> Unit) {
     AboutSheetFrame(AboutCopy.FEEDBACK, AboutCopy.FEEDBACK_SHEET_SUB, "feedback-sheet", onDismiss) {
         Column(Modifier.padding(top = 6.dp)) {
-            FeedbackOption(MikaIcons.Code, AboutCopy.FEEDBACK_GITHUB, AboutCopy.FEEDBACK_GITHUB_SUB, first = true, onGitHub)
+            FeedbackOption(MikaIcons.Chats, AboutCopy.FEEDBACK_EMAIL, AboutCopy.FEEDBACK_EMAIL_SUB, first = true, onEmail)
             FeedbackOption(MikaIcons.Copy, AboutCopy.DIAGNOSTICS, AboutCopy.DIAGNOSTICS_SUB, first = false, onDiagnostics)
         }
     }
@@ -225,23 +239,23 @@ private fun FeedbackOption(icon: ImageVector, title: String, sub: String, first:
 }
 
 /**
- * 联系作者面板:作者的微信二维码,长按或按钮存进相册。二维码最高占屏幕约三分之一,常见手机上不用滚就能看到按钮。
+ * 联系作者面板:作者的微信二维码名片,长按或按钮存进相册。二维码最高占屏幕约三分之一,常见手机上不用滚就能看到按钮。
  */
 @Composable
-internal fun GroupSheet(onSave: () -> Unit, onDismiss: () -> Unit) {
+internal fun ContactSheet(onSave: () -> Unit, onDismiss: () -> Unit) {
     val c = MikaTheme.colors
     val qrHeight = (LocalConfiguration.current.screenHeightDp * 0.34f).coerceAtMost(280f).dp
     val qr = painterResource(QrImage.RES)
-    AboutSheetFrame(AboutCopy.GROUP_SHEET_TITLE, AboutCopy.GROUP_SHEET_SUB, "group-sheet", onDismiss) {
+    AboutSheetFrame(AboutCopy.CONTACT_SHEET_TITLE, AboutCopy.CONTACT_SHEET_SUB, "contact-sheet", onDismiss) {
         Image(
-            qr, contentDescription = AboutCopy.GROUP_SHEET_TITLE,
+            qr, contentDescription = AboutCopy.CONTACT_SHEET_TITLE,
             Modifier.padding(top = 12.dp, bottom = 6.dp).align(Alignment.CenterHorizontally)
                 .height(qrHeight).aspectRatio(qr.intrinsicSize.width / qr.intrinsicSize.height)
                 .clip(MikaShapes.Chip)
                 .pointerInput(Unit) { detectTapGestures(onLongPress = { onSave() }) }
                 .testTag("wechat-qr"),
         )
-        Text(AboutCopy.GROUP_HINT, Modifier.fillMaxWidth(), style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center)
+        Text(AboutCopy.CONTACT_HINT, Modifier.fillMaxWidth(), style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center)
         MikaButton(AboutCopy.SAVE_QR, onSave, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.Tonal)
     }
 }

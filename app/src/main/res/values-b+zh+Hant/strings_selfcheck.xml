@@ -9,9 +9,7 @@
     <string name="selfcheck_checks">檢查項目</string>
     <string name="selfcheck_report">報告</string>
     <string name="selfcheck_copy">複製報告</string>
-    <string name="selfcheck_github">去 GitHub 回報</string>
     <string name="selfcheck_copied">報告已複製</string>
-    <string name="selfcheck_github_copied">報告已複製,在開啟的頁面裡貼到「Self-check report」一欄。</string>
     <string name="selfcheck_report_note">報告裡只有機型、系統版本和每一項的結果,不含帳號、App 列表和你的內容。送出前可以先看一遍。</string>
 
     <string name="selfcheck_check_device">裝置</string>
@@ -90,4 +88,6 @@
     <string name="selfcheck_screen_off_no_frame">未收到虛擬螢幕的畫面</string>
     <string name="selfcheck_screen_off_black_frame">虛擬螢幕畫面是黑的</string>
     <string name="selfcheck_screen_off_frame_readable">虛擬螢幕畫面有可見內容</string>
+    <string name="selfcheck_email">郵件回報</string>
+    <string name="selfcheck_email_copied">報告已複製,貼到郵件正文即可寄出。</string>
 </resources>

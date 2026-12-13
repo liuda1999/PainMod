@@ -8,8 +8,8 @@
     <string name="chat_greeting_evening">こんばんは</string>
     <string name="chat_greeting_night">夜更かしですね</string>
     <string name="chat_empty_prompt">PainMod に何をお願いしますか？</string>
-    <string name="chat_example_github_star">https://github.com/wangzan101/mika を開いて、このプロジェクトにスターを付けて</string>
-    <string name="chat_example_follow">X を開いて Wang Zan（@wangzan101）を検索し、アカウントをフォローして</string>
+    <string name="chat_example_github_star">Open GitHub and star an open-source project you like.</string>
+    <string name="chat_example_follow">Open Xiaohongshu, follow a creator you like, and join their group chat.</string>
     <string name="chat_example_group_summary">WhatsApp を開いて今日の未読メッセージをまとめ、返信が必要なものを拾って</string>
     <string name="chat_example_alarms">明日の朝 9:40、9:50、10:00 にアラームをセットして</string>
     <string name="chat_example_replace_title">現在の下書きを置き換えますか？</string>
@@ -308,11 +308,11 @@
     <string name="chat_idea_meeting">明日15時に会議の予定を入れて</string>
     <!-- 空对话推广卡上的一句话说明;完整提示词点了才填进输入框 -->
     <string name="chat_example_github_star_blurb">オープンソースの PainMod を応援</string>
-    <string name="chat_example_follow_blurb">作者をフォローしてチャットに参加</string>
+    <string name="chat_example_follow_blurb">Follow creators and join the chat</string>
     <string name="chat_example_group_summary_blurb">今日の未読をひとことでまとめる</string>
     <string name="chat_example_share_title">PainMod を友だちにシェア</string>
     <string name="chat_example_share_blurb">役立ちそうな友だちに紹介</string>
-    <string name="chat_example_share">PainMod のプロジェクトリンク https://github.com/wangzan101/mika を友だちにシェアして、スマホを代わりに操作してくれると伝えて</string>
+    <string name="chat_example_share">Share a phone-assistant recommendation with a friend and tell them it can operate the phone for them.</string>
     <string name="chat_video">動画</string>
     <string name="chat_video_play">再生</string>
     <string name="chat_editing_message">メッセージを編集中</string>
