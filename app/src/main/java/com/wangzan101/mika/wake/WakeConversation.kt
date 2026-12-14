@@ -206,6 +206,9 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
     /** 最近一轮收听是否因识别服务失败而空手而归:失败轮不计入「用户没说话」的空轮关闭计数。 */
     @Volatile private var lastListenFailed = false
 
+    /** 语音模型不可用的引导提示已展示过(2026-12-15):识别/TTS 失败时各提示一次,不刷屏。 */
+    @Volatile private var voiceHintShown = false
+
     /** 唤醒预缓冲(T2.1):命中点前 ~600ms PCM;ASR 注入接口接入后传给识别会话起始。 */
     @Volatile private var pendingPrePcm: ShortArray = ShortArray(0)
 
@@ -462,7 +465,10 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                         if (lastListenFailed) {
                             // 失败静默等待:环境音/识别抖动不打扰;8 次(约 30s+)才收场
                             if (++failedTurns >= 8) {
-                                android.util.Log.i("WakeConv", "conversation closed after $failedTurns failed listens")
+                                // 连续失败(2026-12-15 荣耀实测):系统识别不可用/不兼容时主动引导下载语音包,不是干等收场。
+                                // 只上屏不播报:ttsQueue/pending 是 run() 的局部,识别失败的场景 TTS 往往也不可用。
+                                overlay.assistant(tr(com.wangzan101.mika.R.string.voice_model_missing_hint), final = true)
+                                android.util.Log.i("WakeConv", "conversation closed after $failedTurns failed listens; voice-pack hint shown")
                                 break
                             }
                         } else {
@@ -1030,6 +1036,12 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             if (model == null) {
                 // 漏洞 2 修复(压测 2026-12-10):守卫必须随出口重置,否则收听期电平入库污染判别
                 speechGuardActive = false
+                // TTS 引擎不可用(2026-12-15 荣耀实测):主动引导下载语音包,只提示一次不刷屏。
+                // pending/ttsQueue 是 run() 的局部,这里只上屏——TTS 挂了播报本来也不可用。
+                if (!voiceHintShown) {
+                    voiceHintShown = true
+                    overlay.assistant(tr(com.wangzan101.mika.R.string.voice_model_missing_hint), final = true)
+                }
                 return
             }
             overlay.speaking()
@@ -1166,17 +1178,24 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
     private fun postSpeakGuardMs(): Long =
         postSpeakGuardMsForTest(sttRef().serviceId == com.wangzan101.mika.voice.ondevice.OnDeviceCatalog.SERVICE_ID)
 
-    /** 锁屏判定:门控 v1 用它拦截复杂任务(解锁后放行)。 */
-    private fun locked(): Boolean =
-        context.getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+    /** 锁屏判定(2026-12-15 荣耀实测):单看 isKeyguardLocked 在部分新系统上语义不稳(锁屏通知页/AOD
+     *  状态下可能漏判),叠加 isDeviceLocked(设备锁待验证)与息屏三个信号,任一为真即视为锁屏。 */
+    private fun locked(): Boolean {
+        val km = context.getSystemService(android.app.KeyguardManager::class.java)
+        val keyguard = km?.isKeyguardLocked == true ||
+            (android.os.Build.VERSION.SDK_INT >= 28 && km?.isDeviceLocked == true)
+        val screenOff = context.getSystemService(android.os.PowerManager::class.java)?.isInteractive == false
+        return keyguard || screenOff
+    }
 
     /**
-     * 锁屏辅助解锁的手势与等待(D9/D12 升级,2026-12-10):点亮屏幕(KEYCODE_WAKEUP)+按分辨率
-     * 从屏幕下方 80% 滑到 30% 进人脸/密码/指纹验证界面——adb/shell 注入实测可行(非安全锁屏
-     * 直接解锁,安全锁屏进 bouncer);≤60s 轮询(2s 间隔,D12 同款)。返回是否已解锁。
+     * 锁屏辅助解锁的手势与等待:点亮屏幕(KEYCODE_WAKEUP)+按分辨率从屏幕下方滑到验证界面——
+     * 有 shell(Shizuku/root)时用 input swipe;没有(荣耀等新机型未授权)用无障碍手势上滑,
+     * 两路都试(2026-12-15:此前 shell 缺失时只干等,用户看到的就是「完全没动作」)。≤60s 轮询。
      */
     private suspend fun slideUpAndAwait(): Boolean {
         val shell = runCatching { app.phone.shellManager.commandRunner }.getOrNull()
+        var swiped = false
         if (shell != null) {
             runCatching { shell.exec("input keyevent 224") }
             hold(600)
@@ -1185,6 +1204,28 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             }.getOrNull()
             val (w, h) = if (dims != null && dims.size == 2) dims[0] to dims[1] else 1080 to 2400
             runCatching { shell.exec("input swipe ${w / 2} ${(h * 0.8).toInt()} ${w / 2} ${(h * 0.3).toInt()} 250") }
+            swiped = true
+        }
+        if (!swiped) {
+            // 无 shell 授权:无障碍手势上滑(需要已开启无障碍,但不需要 Shizuku/root)。先点亮屏幕。
+            val svc = com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value
+            if (svc != null) {
+                runCatching {
+                    @Suppress("DEPRECATION")
+                    context.getSystemService(android.os.PowerManager::class.java)?.newWakeLock(
+                        android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                        "PainMod:WakeConvUnlock",
+                    )?.acquire(5_000)
+                }
+                val dm = context.resources.displayMetrics
+                val path = android.graphics.Path().apply {
+                    moveTo(dm.widthPixels / 2f, dm.heightPixels * 0.82f)
+                    lineTo(dm.widthPixels / 2f, dm.heightPixels * 0.30f)
+                }
+                val ok = runCatching { svc.gesture(0, path, 300) }.getOrDefault(false)
+                if (ok) swiped = true
+                hold(600)
+            }
         }
         var unlocked = !locked()
         val deadline = System.currentTimeMillis() + 60_000L

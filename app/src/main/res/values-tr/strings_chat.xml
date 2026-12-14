@@ -381,6 +381,8 @@
     <string name="wake_mic_restricted_body">Uygulama bilgisi → İzinler → Mikrofon → Her zaman izin ver</string>
     <string name="wake_model_missing_title">Uyanma modeli hazır değil</string>
     <string name="wake_model_missing_body">Uyanma modelini Ayarlar › Model › Sesle girişte indirin veya dosyaları %1$s içine koyun</string>
+    <string name="wake_voice_pack_banner">Uyandırma ses paketi yüklü değil — Ayarlar › Model › Sesle giriş bölümünü açıp indirmek için dokunun.</string>
+    <string name="voice_model_missing_hint">Ses modeli kullanılamıyor — Ayarlar › Model › Sesle giriş bölümünden ses paketini indirin, yeniden başlatmadan konuşmaya devam edin.</string>
     <string name="backup_passphrase_title">Yedekleme parolası</string>
     <string name="backup_passphrase_label">Parola (en az 6 karakter)</string>
     <string name="backup_passphrase_export_body">Yedekleme tüm gizli verileri içerir ve parolanızla şifrelenir. Parolayı koruyun: olmadan geri yüklenemez.</string>

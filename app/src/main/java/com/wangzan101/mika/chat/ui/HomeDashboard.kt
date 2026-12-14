@@ -139,6 +139,8 @@ private fun HomeDashboardBody(
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("home-dashboard")) {
         // 语音唤醒提示卡(2026-12-14 问题 4,新增):常驻告知「后台监听+唤醒词」,纯展示不承载交互
         VoiceHintCard()
+        // 唤醒就绪横幅(2026-12-15 荣耀实测):语音包缺失/麦克风受限时主动引导,不再只靠通知
+        WakeReadinessBanner()
         // 设备体检状态卡(2026-12-14 用户要求):首次启动「体检中,请稍候」;完成短暂提示后收起
         SurveyBanner()
         GroupLabel(tr(R.string.dash_device))
@@ -475,6 +477,34 @@ private fun VoiceHintCard() {
         ) {
             IconTile(MikaIcons.Mic)
             Text(tr(R.string.dash_voice_hint), style = MikaType.Caption, color = c.ink2)
+        }
+    }
+}
+
+/** 唤醒就绪横幅(2026-12-15 荣耀实测):唤醒服务在跑但语音包缺失/麦克风受限时,首页主动引导——
+ *  点击直达语音模型设置页(经 MainActivity 的 EXTRA_OPEN_VOICE_MODELS)。服务没跑或已就绪时不显示。 */
+@Composable
+private fun WakeReadinessBanner() {
+    val state by com.wangzan101.mika.wake.WakeService.speechReadiness.collectAsState()
+    if (!com.wangzan101.mika.wake.WakeService.isRunning || state == com.wangzan101.mika.wake.WakeService.Readiness.Ready) return
+    val c = MikaTheme.colors
+    val context = LocalContext.current
+    GroupCard(Modifier.padding(top = 8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button) {
+                context.startActivity(
+                    Intent(context, com.wangzan101.mika.ui.MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        .putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_VOICE_MODELS, true),
+                )
+            }.padding(horizontal = 16.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(MikaIcons.Mic, null, Modifier.size(18.dp), tint = c.warn)
+            Text(
+                tr(if (state == com.wangzan101.mika.wake.WakeService.Readiness.MicDenied) R.string.wake_mic_restricted_body else R.string.wake_voice_pack_banner),
+                Modifier.padding(start = 10.dp).weight(1f), style = MikaType.Caption, color = c.ink,
+            )
         }
     }
 }

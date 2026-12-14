@@ -366,6 +366,8 @@
     <string name="wake_mic_restricted_body">アプリ情報 → 権限 → マイクを「常に許可」に設定</string>
     <string name="wake_model_missing_title">ウェイクモデルが未準備</string>
     <string name="wake_model_missing_body">設定 › モデル › 音声入力でウェイクモデルをダウンロードするか、モデルファイルを %1$s に置いてください</string>
+    <string name="wake_voice_pack_banner">ウェイク音声パックが未ダウンロードです。タップして 設定 › モデル › 音声入力 からダウンロードすると、起こし言葉が使えるようになります。</string>
+    <string name="voice_model_missing_hint">音声モデルが利用できません。設定 › モデル › 音声入力 で音声パックをダウンロードすると、再起動なしでそのまま会話を続けられます。</string>
     <string name="backup_passphrase_title">バックアップのパスフレーズ</string>
     <string name="backup_passphrase_label">パスフレーズ(6 文字以上)</string>
     <string name="backup_passphrase_export_body">バックアップには全ての秘密が含まれ、パスフレーズで暗号化されます。パスフレーズをなくすと復元できません。</string>

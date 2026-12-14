@@ -366,6 +366,8 @@
     <string name="wake_mic_restricted_body">앱 정보 → 권한 → 마이크를 항상 허용으로 설정</string>
     <string name="wake_model_missing_title">웨이크 모델 미준비</string>
     <string name="wake_model_missing_body">설정 › 모델 › 음성 입력에서 웨이크 모델을 다운로드하거나 모델 파일을 %1$s에 넣으세요</string>
+    <string name="wake_voice_pack_banner">깨우기 음성 팩이 아직 다운로드되지 않았습니다. 눌러서 설정 › 모델 › 음성 입력에서 다운로드하면 깨우기 대화를 사용할 수 있습니다.</string>
+    <string name="voice_model_missing_hint">음성 모델을 사용할 수 없습니다. 설정 › 모델 › 음성 입력에서 음성 팩을 다운로드하면 재시작 없이 대화를 계속할 수 있습니다.</string>
     <string name="backup_passphrase_title">백업 암호 문구</string>
     <string name="backup_passphrase_label">암호 문구(6자 이상)</string>
     <string name="backup_passphrase_export_body">백업에는 모든 비밀이 담기며 암호 문구로 암호화됩니다. 암호 문구를 잃으면 복원할 수 없습니다.</string>

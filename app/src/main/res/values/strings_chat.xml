@@ -381,6 +381,8 @@
     <string name="wake_mic_restricted_body">Tap app info → Permissions → Microphone → set to Always allow</string>
     <string name="wake_model_missing_title">Wake model is not ready</string>
     <string name="wake_model_missing_body">Download the wake model in Settings › Model › Voice input, or put model files in %1$s</string>
+    <string name="wake_voice_pack_banner">Wake voice pack not installed — tap to open Settings › Model › Voice input and download it.</string>
+    <string name="voice_model_missing_hint">Voice model is unavailable — download a voice pack in Settings › Model › Voice input, then keep talking, no restart needed.</string>
     <string name="backup_passphrase_title">Backup passphrase</string>
     <string name="backup_passphrase_label">Passphrase (at least 6 characters)</string>
     <string name="backup_passphrase_export_body">The backup holds every secret and will be encrypted with your passphrase. Keep it safe: without it the backup cannot be restored.</string>

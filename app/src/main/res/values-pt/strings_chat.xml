@@ -396,6 +396,8 @@
     <string name="wake_mic_restricted_body">Toque em Info do app → Permissões → Microfone → Sempre permitir</string>
     <string name="wake_model_missing_title">Modelo de ativação não pronto</string>
     <string name="wake_model_missing_body">Baixe o modelo de ativação em Configurações › Modelo › Entrada por voz, ou coloque os arquivos em %1$s</string>
+    <string name="wake_voice_pack_banner">O pacote de voz de ativação não está instalado — toque para abrir Configurações › Modelo › Entrada por voz e baixá-lo.</string>
+    <string name="voice_model_missing_hint">Modelo de voz indisponível — baixe um pacote de voz em Configurações › Modelo › Entrada por voz e continue a conversa sem reiniciar.</string>
     <string name="backup_passphrase_title">Frase-senha do backup</string>
     <string name="backup_passphrase_label">Frase-senha (mín. 6 caracteres)</string>
     <string name="backup_passphrase_export_body">O backup contém todos os segredos e será cifrado com sua frase. Guarde-a: sem ela não é possível restaurar.</string>

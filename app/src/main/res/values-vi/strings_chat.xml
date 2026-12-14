@@ -364,6 +364,8 @@
     <string name="wake_mic_restricted_body">Chạm Thông tin ứng dụng → Quyền → Micrô → Luôn cho phép</string>
     <string name="wake_model_missing_title">Mô hình đánh thức chưa sẵn sàng</string>
     <string name="wake_model_missing_body">Tải mô hình đánh thức trong Cài đặt › Mô hình › Nhập bằng giọng nói, hoặc đặt tệp vào %1$s</string>
+    <string name="wake_voice_pack_banner">Gói giọng nói đánh thức chưa được tải — chạm để mở Cài đặt › Mô hình › Nhập bằng giọng nói và tải xuống.</string>
+    <string name="voice_model_missing_hint">Mô hình giọng nói không khả dụng — tải gói giọng nói trong Cài đặt › Mô hình › Nhập bằng giọng nói rồi tiếp tục trò chuyện, không cần khởi động lại.</string>
     <string name="backup_passphrase_title">Cụm mật khẩu sao lưu</string>
     <string name="backup_passphrase_label">Cụm mật khẩu (tối thiểu 6 ký tự)</string>
     <string name="backup_passphrase_export_body">Bản sao lưu chứa mọi mật khẩu và sẽ được mã hóa bằng cụm của bạn. Giữ nó an toàn: thiếu nó không thể khôi phục.</string>

@@ -22,6 +22,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -59,6 +61,10 @@ class WakeService : Service() {
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification())
         }
     }
+
+    /** 唤醒语音就绪状态(2026-12-15 荣耀实测):首页横幅据此主动提示下载语音包,不再只靠通知。
+     *  流本体在 [Companion]——首页(HUD)需要用类引用直接读,不能挂在服务实例上。 */
+    enum class Readiness { Ready, MissingModel, MicDenied }
 
     /** 唤醒预缓冲(T2.1,问题 6):喂 KWS 的 chunk 环形副本,命中时交对话,消灭首字丢失。 */
     private val preBuffer = ArrayDeque<ShortArray>()
@@ -184,6 +190,7 @@ class WakeService : Service() {
                 // 以前这里直接停服务,装上包之后用户也等不到唤醒;现在会自己好
                 ready = false
                 setSpeechReady(false)
+                _speechReadiness.value = Readiness.MissingModel
                 Log.w("WakeEval", "engine resolve failed; model missing, retry in 15s")
                 val now = System.currentTimeMillis()
                 if (now - lastMissingNotice > 60_000) {
@@ -196,6 +203,7 @@ class WakeService : Service() {
             if (!ready) {
                 ready = true
                 setSpeechReady(true)
+                _speechReadiness.value = Readiness.Ready
                 Log.i("WakeEval", "listening started; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$version")
             }
             // 调参/排障用:每台引擎就绪后用 /sdcard/waketest*.wav 直接喂一遍,日志里能看到
@@ -281,6 +289,7 @@ class WakeService : Service() {
                     micFails++
                     if (!micFailNotified && micFails >= 10) {
                         micFailNotified = true
+                        _speechReadiness.value = Readiness.MicDenied
                         notifyMicRestricted()
                     }
                     delay(3_000)
@@ -396,11 +405,13 @@ class WakeService : Service() {
     private fun notifyModelMissing() {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_channel), NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null) })
-        // 点通知直接进应用(2026-12-14 问题 2):卸载重装后唤醒模型被清,引导用户去下载
+        // 点通知直达语音模型设置页(2026-12-15 荣耀实测):不再只进应用首页,
+        // extra 驱动 MainActivity 直接推 Route.SpeechModel,用户少找三层
         val open = PendingIntent.getActivity(
             this, 17,
             Intent(this, com.wangzan101.mika.ui.MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_VOICE_MODELS, true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = Notification.Builder(this, CHANNEL)
@@ -428,6 +439,10 @@ class WakeService : Service() {
     }
 
     companion object {
+        /** 唤醒语音就绪状态流:MissingModel=语音包没装,MicDenied=麦克风受限,Ready=正在监听。 */
+        private val _speechReadiness = kotlinx.coroutines.flow.MutableStateFlow(Readiness.MissingModel)
+        val speechReadiness: kotlinx.coroutines.flow.StateFlow<Readiness> = _speechReadiness.asStateFlow()
+
         private const val CHANNEL = "wake"
         private const val NOTIFICATION_ID = 9001
         private const val ACTION_STOP = "com.tongkumozu.app.wake.STOP"

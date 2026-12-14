@@ -785,9 +785,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 .onFailure { Log.w("MikaDeviceManual", "device survey failed", it) }
             // 强制保障(2026-12-09):shell 首次就绪必再体检一次——启动早期 shell 没起的场次,
             // 媒体目录/系统属性等 shell 节在这里补全(缺失或未采到的章节才会重采)。
+            // 2026-12-15:补采静默进行(showBanner=false),手册已生成时不再显示「体检中」横幅。
             runCatching {
                 phone.hub.shell.first { it != null }
-                deviceManual.survey(this@MikaApp, phone.shellManager.commandRunner)
+                deviceManual.survey(this@MikaApp, phone.shellManager.commandRunner, showBanner = false)
             }.onFailure { Log.w("MikaDeviceManual", "shell-ready survey failed", it) }
             runCatching { com.wangzan101.mika.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this@MikaApp)) }
                 .onFailure { Log.w("MikaImport", "Could not clean device import staging", it) }

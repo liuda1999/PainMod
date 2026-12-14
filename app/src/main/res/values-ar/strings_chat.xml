@@ -441,6 +441,8 @@
     <string name="wake_mic_restricted_body">افتح معلومات التطبيق ← الأذونات ← الميكروفون ← اسمح دائمًا</string>
     <string name="wake_model_missing_title">نموذج التنبيه غير جاهز</string>
     <string name="wake_model_missing_body">نزّل نموذج التنبيه من الإعدادات › النموذج › الإدخال الصوتي، أو ضع ملفات النموذج في %1$s</string>
+    <string name="wake_voice_pack_banner">حزمة صوت التنبيه غير مثبتة — انقر لفتح الإعدادات › النموذج › الإدخال الصوتي وتنزيلها.</string>
+    <string name="voice_model_missing_hint">نموذج الصوت غير متوفر — نزّل حزمة صوت من الإعدادات › النموذج › الإدخال الصوتي وتابع الحديث دون إعادة تشغيل.</string>
     <string name="backup_passphrase_title">عبارة مرور النسخة الاحتياطية</string>
     <string name="backup_passphrase_label">عبارة المرور (6 أحرف على الأقل)</string>
     <string name="backup_passphrase_export_body">تحتوي النسخة على كل الأسرار وستُشفّر بعبارتك. احفظها جيدًا: بدونها لا يمكن الاستعادة.</string>

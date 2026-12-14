@@ -168,6 +168,7 @@ class MainActivity : ComponentActivity() {
     private var requestedConversation by mutableStateOf<String?>(null)
     private var requestedCalls by mutableStateOf(false)
     private var requestedCallHistoryId by mutableStateOf<String?>(null)
+    private var requestedVoiceModels by mutableStateOf(false)
     private var voiceCallSignal by mutableIntStateOf(0)
     private var requestedCallStandby by mutableStateOf(false)
     private var openTeach by mutableStateOf(false)
@@ -200,6 +201,7 @@ class MainActivity : ComponentActivity() {
         requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
         requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
+        requestedVoiceModels = intent.getBooleanExtra(EXTRA_OPEN_VOICE_MODELS, false)
         takeVoiceCall(intent)
         takeCallStandby(intent)
         takeTeach(intent)
@@ -253,6 +255,8 @@ class MainActivity : ComponentActivity() {
                         onTeachOpened = { openTeach = false },
                         requestedCallStandby = requestedCallStandby,
                         onCallStandbyOpened = { requestedCallStandby = false },
+                        requestedVoiceModels = requestedVoiceModels,
+                        onVoiceModelsOpened = { requestedVoiceModels = false },
                     )
                 }
             }
@@ -271,6 +275,7 @@ class MainActivity : ComponentActivity() {
         requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
         requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
+        requestedVoiceModels = requestedVoiceModels || intent.getBooleanExtra(EXTRA_OPEN_VOICE_MODELS, false)
         if (requestedConversation != null || intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) {
             app.chat.cancelPendingSharedDraft()
         }
@@ -488,6 +493,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_OPEN_CONVERSATION = "open_conversation"
+        /** 唤醒通知(语音包缺失)点进来直达语音模型设置页(2026-12-15 荣耀实测引导)。 */
+        const val EXTRA_OPEN_VOICE_MODELS = "open_voice_models"
         /** 开一个新对话，输入框里预填这段文字（不发出）。 */
         const val EXTRA_DRAFT_TEXT = "draft_text"
         const val EXTRA_OPEN_CALLS = "open_calls"
@@ -569,6 +576,8 @@ private fun MikaRoot(
     onTeachOpened: () -> Unit,
     requestedCallStandby: Boolean = false,
     onCallStandbyOpened: () -> Unit = {},
+    requestedVoiceModels: Boolean = false,
+    onVoiceModelsOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
@@ -664,6 +673,13 @@ private fun MikaRoot(
     val voiceCall = rememberVoiceCallController(voiceCallDeps)
     // 查到的新版本:侧栏、设置首页、关于页的红点都看它(更新渠道指向 liuda1999/PainMod,2026-12-14 恢复)
     val updateState by app.updates.state.collectAsState()
+    // 唤醒通知(模型缺失/语音不可用)点进来:直接推语音模型设置页(2026-12-15 荣耀实测引导直达)
+    LaunchedEffect(requestedVoiceModels) {
+        if (requestedVoiceModels) {
+            onVoiceModelsOpened()
+            nav.push(Route.SpeechModel)
+        }
+    }
     val autoUpdate by app.automaticUpdates.enabled.collectAsState()
     val readyUpdate by app.automaticUpdates.ready.collectAsState()
     val mirrorEnabled by app.updateMirrors.enabled.collectAsState()

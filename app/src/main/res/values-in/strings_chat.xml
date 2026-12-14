@@ -366,6 +366,8 @@
     <string name="wake_mic_restricted_body">Ketuk Info aplikasi → Izin → Mikrofon → Selalu izinkan</string>
     <string name="wake_model_missing_title">Model aktivasi belum siap</string>
     <string name="wake_model_missing_body">Unduh model wake di Pengaturan › Model › Input suara, atau letakkan berkas di %1$s</string>
+    <string name="wake_voice_pack_banner">Paket suara pemicu belum diunduh — ketuk untuk membuka Pengaturan › Model › Input suara dan unduh.</string>
+    <string name="voice_model_missing_hint">Model suara tidak tersedia — unduh paket suara di Pengaturan › Model › Input suara, lalu lanjutkan percakapan tanpa memulai ulang.</string>
     <string name="backup_passphrase_title">Frasa sandi cadangan</string>
     <string name="backup_passphrase_label">Frasa sandi (min. 6 karakter)</string>
     <string name="backup_passphrase_export_body">Cadangan berisi semua rahasia dan dienkripsi dengan frasa Anda. Simpan baik-baik: tanpa itu tidak dapat dipulihkan.</string>

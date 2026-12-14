@@ -411,6 +411,8 @@
     <string name="wake_mic_restricted_body">Сведения о приложении → Разрешения → Микрофон → Всегда разрешать</string>
     <string name="wake_model_missing_title">Модель активации не готова</string>
     <string name="wake_model_missing_body">Скачайте модель в Настройки › Модель › Голосовой ввод или положите файлы в %1$s</string>
+    <string name="wake_voice_pack_banner">Пакет голоса пробуждения не установлен — нажмите, чтобы открыть Настройки › Модель › Голосовой ввод и скачать его.</string>
+    <string name="voice_model_missing_hint">Голосовая модель недоступна — скачайте голосовой пакет в Настройки › Модель › Голосовой ввод и продолжайте без перезапуска.</string>
     <string name="backup_passphrase_title">Парольная фраза резервной копии</string>
     <string name="backup_passphrase_label">Парольная фраза (минимум 6 символов)</string>
     <string name="backup_passphrase_export_body">Резервная копия содержит все секреты и будет зашифрована вашей фразой. Сохраните её: без неё восстановление невозможно.</string>

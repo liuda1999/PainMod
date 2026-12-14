@@ -130,18 +130,34 @@ class DeviceManualStore(private val dir: File) {
 
     /**
      * 界面可见的体检入口:包住 [ensureFresh] 设置阶段;失败不抛(界面显示可重试)。
+     * [showBanner]=false 时静默增量。2026-12-15 用户要求:手册只在安装后首次体检时走「体检中→完成」
+     * 流程([needsFullSurvey] 为假——已生成且版本/指纹未变——时秒回 Done,首页不再出现体检横幅);
+     * 应用/媒体等变化走各节增量更新,shell 就绪后的补采由调用方静默进行。
      */
-    suspend fun survey(context: Context, runCommand: com.wangzan101.mika.core.device.shell.ShellCommandRunner? = null) {
-        _phase.value = ManualPhase.Running
+    suspend fun survey(context: Context, runCommand: com.wangzan101.mika.core.device.shell.ShellCommandRunner? = null, showBanner: Boolean = true) {
+        if (!needsFullSurvey(context)) {
+            surveyedThisProcess = true
+            _phase.value = ManualPhase.Done
+            return
+        }
+        if (showBanner) _phase.value = ManualPhase.Running
         try {
             ensureFresh(context, runCommand)
             surveyedThisProcess = true
             _phase.value = ManualPhase.Done
-            Log.i(TAG, "device survey finished: ${sectionCount()} sections")
+            if (showBanner) Log.i(TAG, "device survey finished: ${sectionCount()} sections")
         } catch (e: Exception) {
             Log.w(TAG, "device survey failed", e)
-            _phase.value = ManualPhase.Failed
+            if (showBanner) _phase.value = ManualPhase.Failed
         }
+    }
+
+    /** 已生成过手册且应用指纹/手册版本都没变:无需再走体检流程(增量刷新照常进行)。 */
+    private fun needsFullSurvey(context: Context): Boolean {
+        val state = readState()
+        if (state.sections.isEmpty() || state.version != MANUAL_VERSION) return true
+        if (state.appFingerprint != appFingerprint(context)) return true
+        return state.sections.firstOrNull { it.name == SECTION_MEDIA }?.content?.contains("未采集") == true
     }
 
     @Synchronized
@@ -208,9 +224,13 @@ class DeviceManualStore(private val dir: File) {
             has(SECTION_SETTINGS) != null && has(SECTION_SELFTUNE) != null &&
             state.appFingerprint == fingerprint && media.content.contains("未采集").not()
         // device 节在 shell 未就绪时拿不到市场名(只剩 Build.MODEL),shell 就绪后单独补采该节
-        val staleDevice = shellNow && readFacts()?.deviceLabel?.contains(Build.MODEL) == true &&
-            (device == null || !device.content.contains("Redmi") && !device.content.contains("Xiaomi") &&
-                !device.content.contains("Pixel") && !device.content.contains("HUAWEI"))
+        // 通用判定(2026-12-15):按当前 facts 重新渲染对比已存内容;品牌白名单扩到荣耀等常见厂商——
+        // 此前荣耀(HONOR)机型不在名单里,每次启动都被误判为未采到市场名,device 节反复重刷。
+        val factsNow = readFacts()
+        val deviceFresh = device != null && factsNow != null && device.content == DeviceSurveyor.renderDevice(factsNow)
+        val knownBrand = listOf("Redmi", "Xiaomi", "Pixel", "HUAWEI", "HONOR", "荣耀", "OnePlus", "OPPO", "vivo", "SAMSUNG", "Samsung", "realme", "Meizu")
+            .any { device?.content?.contains(it) == true }
+        val staleDevice = shellNow && !deviceFresh && !knownBrand
         // settings 节在 shell 未就绪时没做可写性探测,shell 就绪后需全量重采一次
         val staleSettings = shellNow && readFacts()?.settings?.settingsPutWorks != true
         if (complete && !staleDevice && !staleSettings && !versionStale) return
@@ -354,6 +374,10 @@ class DeviceManualStore(private val dir: File) {
             }
             return buildString {
                 appendLine("# 这台设备的执行手册(章节独立更新,标题即该节时间戳)")
+                appendLine()
+                // 整册生成/最近一次全量更新的时间戳(2026-12-15 用户要求):安装后首次体检生成并保存,
+                // 之后仅变化的章节单独刷新自己的时间戳,这里的时间只在全量重采时变化。
+                appendLine("_生成于 ${at(state.sections.maxOfOrNull { it.updatedAtMs } ?: 0L)};应用或媒体变化只增量更新对应章节,其余保持原样。_")
                 appendLine()
                 appendLine(QUICK_START)
                 appendLine(quick.trim())

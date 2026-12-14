@@ -366,6 +366,8 @@
     <string name="wake_mic_restricted_body">点按打开应用信息 → 权限管理 → 麦克风 → 改为「始终允许」</string>
     <string name="wake_model_missing_title">唤醒模型未就位</string>
     <string name="wake_model_missing_body">在设置 › 模型 › 语音输入里下载唤醒词模型,或把模型文件放到 %1$s</string>
+    <string name="wake_voice_pack_banner">唤醒语音包还没下载——点这里到「设置 › 模型 › 语音输入」下载，下载后即可正常唤醒对话。</string>
+    <string name="voice_model_missing_hint">语音模型不可用：到 设置 › 模型 › 语音输入 下载语音包，下载后无需重启即可继续对话。</string>
     <string name="backup_passphrase_title">备份口令</string>
     <string name="backup_passphrase_label">口令(至少 6 位)</string>
     <string name="backup_passphrase_export_body">备份包含全部密钥与数据,将以你设置的口令加密。请妥善保管口令:没有它备份无法恢复。</string>
