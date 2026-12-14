@@ -52,4 +52,24 @@ class WakeEchoGuardTest {
     fun systemGuardIsStrictlyLongerThanOnDeviceGuard() {
         assertFalse(postSpeakGuardMsForTest(false) <= postSpeakGuardMsForTest(true))
     }
+
+    @Test
+    fun shortEchoOfShortAnnouncementIsDropped() {
+        // 主收听(2026-12-14):短播报的回声在 12 字滑窗下是盲区(「现在六点」不足 12 字),
+        // recent 非空的轮次经互含检查同样丢弃,防「重复回答自己内容」循环
+        assertEquals(emptyList<String>(), filterEchoBackchannelForTest(listOf("现在六点"), "现在六点了"))
+        assertEquals(
+            emptyList<String>(),
+            filterEchoBackchannelForTest(listOf("好的,办妥了"), "好的,办妥了,你不用管了"),
+        )
+    }
+
+    @Test
+    fun wakeWordSpokenByAssistantIsTreatedAsEcho() {
+        // 播报期 KWS 命中校验(2026-12-14):模型回复念出唤醒词(如「我是痛苦模组」)时,
+        // 扬声器回声命中的唤醒词与最近播报互含,不得打断播报
+        assertTrue(isLikelyEchoForTest("痛苦模组", "我是痛苦模组,你的专属助手"))
+        // 用户真的开口说唤醒词(播报内容里没出现过)时不误伤
+        assertFalse(isLikelyEchoForTest("痛苦模组", "今天的天气是晴转多云,最高气温二十八度"))
+    }
 }

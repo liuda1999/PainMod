@@ -395,7 +395,7 @@
     <string name="wake_mic_restricted_title">A escuta de ativação foi restringida pelo sistema</string>
     <string name="wake_mic_restricted_body">Toque em Info do app → Permissões → Microfone → Sempre permitir</string>
     <string name="wake_model_missing_title">Modelo de ativação não pronto</string>
-    <string name="wake_model_missing_body">Baixe o modelo de ativação em Ajustes › Modelos › Voz, ou coloque os arquivos em %1$s</string>
+    <string name="wake_model_missing_body">Baixe o modelo de ativação em Configurações › Modelo › Entrada por voz, ou coloque os arquivos em %1$s</string>
     <string name="backup_passphrase_title">Frase-senha do backup</string>
     <string name="backup_passphrase_label">Frase-senha (mín. 6 caracteres)</string>
     <string name="backup_passphrase_export_body">O backup contém todos os segredos e será cifrado com sua frase. Guarde-a: sem ela não é possível restaurar.</string>
@@ -404,5 +404,6 @@
     <string name="provider_url_public_http">Um endereço HTTP público expõe a chave da API e as conversas; use https ou um endereço local/LAN</string>
     <string name="dash_survey_running">Verificando o dispositivo, aguarde…</string>
     <string name="dash_survey_done">Verificação concluída · %1$d seções no manual</string>
+    <string name="dash_voice_hint">O assistente ouve em segundo plano por padrão — basta dizer a palavra de ativação para conversar quando quiser.</string>
     <string name="dash_survey_failed">A verificação não terminou; tentará novamente no próximo início</string>
 </resources>

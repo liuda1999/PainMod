@@ -12,12 +12,15 @@ import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -37,9 +40,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -58,6 +64,8 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
 import com.wangzan101.mika.i18n.uiLocale
 import com.wangzan101.mika.settings.MikaPause
+import com.wangzan101.mika.setup.ui.OnboardingBackground
+import com.wangzan101.mika.setup.ui.OnboardingSkin
 import com.wangzan101.mika.settings.ui.UsageCopy
 import com.wangzan101.mika.task.QueuedFollowUp
 import com.wangzan101.mika.task.TriggerRuntime
@@ -65,6 +73,7 @@ import com.wangzan101.mika.task.ui.PlanTimeFormat
 import com.wangzan101.mika.task.ui.systemUses24Hour
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
+import com.wangzan101.mika.ui.components.IconTile
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
@@ -75,7 +84,9 @@ import com.wangzan101.mika.ui.theme.MikaType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * 首页仪表盘:空对话里原来的星云和问候换成了设备、性能、今日用量、待处理任务和定时任务,
@@ -92,9 +103,42 @@ internal fun HomeDashboard(
     onOpenMainModel: () -> Unit,
     onOpenConversation: (String) -> Unit,
     modifier: Modifier = Modifier,
+) = HomePanel(modifier) {
+    HomeDashboardBody(info, mainModel, deskTasks, queued, othersCount, onOpenUsage, onOpenMainModel, onOpenConversation, Modifier)
+}
+
+/** 主界面面板皮肤(2026-12-14 问题 4):上手引导同款的深空星云底与玻璃卡片,上面再铺一层微光粒子。
+ *  只换视觉——卡片风格(OnboardingSkin)、页面底(OnboardingBackground)、粒子层([DashParticles])
+ *  与顶部提示卡([VoiceHintCard]);面板的数据读取、各行交互与数据流保持原样。 */
+@Composable
+private fun HomePanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    OnboardingSkin {
+        Box(modifier.fillMaxSize()) {
+            OnboardingBackground {
+                DashParticles(Modifier.fillMaxSize())
+                content()
+            }
+        }
+    }
+}
+
+/** 主界面面板本体:设备、性能、今日用量、待处理任务和定时任务,一组 [GroupCard],每两秒重读一份 [HomeInfo]。 */
+@Composable
+private fun HomeDashboardBody(
+    info: HomeInfo,
+    mainModel: MainModelUi,
+    deskTasks: List<DeskTaskView>,
+    queued: List<QueuedFollowUp>,
+    othersCount: Int,
+    onOpenUsage: () -> Unit,
+    onOpenMainModel: () -> Unit,
+    onOpenConversation: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = MikaTheme.colors
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("home-dashboard")) {
+        // 语音唤醒提示卡(2026-12-14 问题 4,新增):常驻告知「后台监听+唤醒词」,纯展示不承载交互
+        VoiceHintCard()
         // 设备体检状态卡(2026-12-14 用户要求):首次启动「体检中,请稍候」;完成短暂提示后收起
         SurveyBanner()
         GroupLabel(tr(R.string.dash_device))
@@ -417,3 +461,78 @@ private fun gb(bytes: Long): String {
     val tenth = bytes % GB * 10 / GB
     return if (whole >= 10 || tenth == 0L) "$whole GB" else "$whole.$tenth GB"
 }
+
+/** 语音唤醒提示卡(问题 4):面板顶部常驻一块玻璃卡,告知「智能体默认在后台监听,
+ *  用户只需说出唤醒词,即可随时与智能体对话」。纯展示,无点击、无状态。 */
+@Composable
+private fun VoiceHintCard() {
+    val c = MikaTheme.colors
+    GroupCard(Modifier.padding(top = 8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconTile(MikaIcons.Mic)
+            Text(tr(R.string.dash_voice_hint), style = MikaType.Caption, color = c.ink2)
+        }
+    }
+}
+
+/** 面板粒子层(问题 4):缓慢上浮的微光粒子,多数是星尘白、少数带强调色,轻微横摆+明暗闪烁;
+ *  关动效(reduceMotion)时不跑帧循环,粒子停在初始相位当静态星空。纯 Canvas 绘制,不拦触摸。 */
+@Composable
+private fun DashParticles(modifier: Modifier = Modifier) {
+    val c = MikaTheme.colors
+    val reduce = MikaTheme.reduceMotion
+    val particles = remember {
+        val r = kotlin.random.Random(20261214L)
+        List(DASH_PARTICLE_COUNT) {
+            DashParticle(
+                x = r.nextFloat(),
+                y0 = r.nextFloat(),
+                drift = 0.016f + r.nextFloat() * 0.030f,
+                wobble = 0.5f + r.nextFloat() * 1.1f,
+                phase = r.nextFloat() * 2f * PI.toFloat(),
+                radius = 1.2f + r.nextFloat() * 2.1f,
+                alpha = 0.22f + r.nextFloat() * 0.42f,
+                twinkle = 0.7f + r.nextFloat() * 1.8f,
+                accent = r.nextFloat() < 0.25f,
+            )
+        }
+    }
+    // 连续时间(秒):每帧推进一次;关动效不启动循环,t 恒为 0
+    var t by remember { mutableStateOf(0f) }
+    LaunchedEffect(reduce) {
+        if (reduce) return@LaunchedEffect
+        val start = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { t = (it - start) / 1_000_000_000f }
+        }
+    }
+    Canvas(modifier) {
+        particles.forEach { p ->
+            // 上浮:相位随时间推进,模 1 循环;横向正弦轻摆,不越出画面
+            val y = ((p.y0 - t * p.drift) % 1f + 1f) % 1f
+            val x = (p.x + 0.025f * sin(t * p.wobble + p.phase)).coerceIn(0.01f, 0.99f)
+            val alpha = (p.alpha * (0.55f + 0.45f * sin(t * p.twinkle + p.phase))).coerceIn(0f, 1f)
+            val color = if (p.accent) c.accent else Color(0xFFDCE6FF)
+            drawCircle(color.copy(alpha = alpha), p.radius.dp.toPx(), Offset(x * size.width, y * size.height))
+        }
+    }
+}
+
+/** 一颗粒子的固定参数:种子固定,重组不重排;运动只由时间 [DashParticles.t] 驱动。 */
+private data class DashParticle(
+    val x: Float,
+    val y0: Float,
+    val drift: Float,
+    val wobble: Float,
+    val phase: Float,
+    val radius: Float,
+    val alpha: Float,
+    val twinkle: Float,
+    val accent: Boolean,
+)
+
+private const val DASH_PARTICLE_COUNT = 38

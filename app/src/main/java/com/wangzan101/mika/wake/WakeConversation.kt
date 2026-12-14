@@ -180,9 +180,17 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
      */
     fun wakeWordBargeInEnabled(): Boolean = speechGuardActive || replyJobField?.isActive == true
 
-    /** 服务侧 KWS 命中唤醒词:播报期打断当前播报;思考期取消正在进行的回复;立即回收听。 */
+    /** 服务侧 KWS 命中唤醒词:播报期打断当前播报;思考期取消正在进行的回复;立即回收听。
+     *  播报期命中先过回声校验(2026-12-14):模型回复念出唤醒词(如「我是痛苦模组」)时,
+     *  扬声器声音会被 KWS 再次命中——那是自播回声,不是用户开口,不得打断播报
+     *  (「播报总被莫名截断」的根因之一);用户真要打断,下一句再唤即可,日志可观测。 */
     fun interruptFromWakeWord(hit: String) {
         if (speechGuardActive) {
+            val recent = synchronized(recentSpoken) { recentSpoken.toString() }
+            if (isLikelyEchoForTest(hit, recent)) {
+                android.util.Log.i("WakeConv", "ignore echo wake-word hit during speech: $hit")
+                return
+            }
             interruptedByUser = true
             android.util.Log.i("WakeConv", "wake word barge-in during speech: $hit")
             return
@@ -428,6 +436,13 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                 overlay.assistant(openingLine, final = true)
                 pending.incrementAndGet()
                 ttsQueue.trySend(openingLine)
+                // 开场白播完+播后静默窗过完才进主循环收听(2026-12-14):原来入队后立即 listenOnce,
+                // 开场白还在播,回声/尾音被第一轮识别收进去,智能体开口念完结果又「听见自己」继续答。
+                var openingWait = 0
+                while (coroutineContext.isActive && pending.get() > 0 && openingWait < 15_000) {
+                    delay(20); openingWait += 20
+                }
+                if (recentSpoken.isNotEmpty()) delay(postSpeakGuardMs())
             }
             // 思考/播报期间用户紧接着说的话缓存于此(并行收听捕获),回复合完后立即作为下一轮,不再丢失
             val pendingInputs = ArrayDeque<String>()
@@ -904,6 +919,12 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             // 回声过滤(问题 2):识别文本含最近播报的 ≥12 字连续片段 → 播报尾音回声,丢弃
             val recent = synchronized(recentSpoken) { recentSpoken.toString() }
             if (isEchoOfSpeechForTest(text, recent)) return ""
+            // 短回声(2026-12-14):12 字滑窗对短播报(「现在六点」「好的,办妥了」)是盲区——
+            // 系统识别路径播报期间没有并行收听,播报文本的云端 Final 常在播后静默窗结束、
+            // 主循环开麦后才回传,短回声直通就被当成用户输入,模型重复回答自己内容的循环。
+            // recent 非空=本轮尚在播后链上(确认真实输入才清窗),与最近播报互含的短文本不放行;
+            // 用户正常应答不受影响:真实输入确认后滑窗即清空,后续轮次 recent 为空、不做此检查。
+            if (recent.isNotEmpty() && isLikelyEchoForTest(text, recent)) return ""
             return text
         } finally {
             session.cancel()

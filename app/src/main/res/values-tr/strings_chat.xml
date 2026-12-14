@@ -380,7 +380,7 @@
     <string name="wake_mic_restricted_title">Uyanma dinlemesi sistem tarafından kısıtlandı</string>
     <string name="wake_mic_restricted_body">Uygulama bilgisi → İzinler → Mikrofon → Her zaman izin ver</string>
     <string name="wake_model_missing_title">Uyanma modeli hazır değil</string>
-    <string name="wake_model_missing_body">Ayarlar › Modeller › Ses bölümünden uyanma modelini indirin veya dosyaları %1$s içine koyun</string>
+    <string name="wake_model_missing_body">Uyanma modelini Ayarlar › Model › Sesle girişte indirin veya dosyaları %1$s içine koyun</string>
     <string name="backup_passphrase_title">Yedekleme parolası</string>
     <string name="backup_passphrase_label">Parola (en az 6 karakter)</string>
     <string name="backup_passphrase_export_body">Yedekleme tüm gizli verileri içerir ve parolanızla şifrelenir. Parolayı koruyun: olmadan geri yüklenemez.</string>
@@ -389,5 +389,6 @@
     <string name="provider_url_public_http">Genel internetteki düz HTTP adresi API anahtarını ve sohbetleri ifşa eder; https veya yerel adres kullanın</string>
     <string name="dash_survey_running">Cihaz kontrolü sürüyor, bekleyin…</string>
     <string name="dash_survey_done">Cihaz kontrolü tamam · Kılavuza %1$d bölüm işlendi</string>
+    <string name="dash_voice_hint">Asistan varsayılan olarak arka planda dinler — ne zaman konuşmak isterseniz uyandırma sözcüğünü söylemeniz yeterli.</string>
     <string name="dash_survey_failed">Cihaz kontrolü tamamlanmadı; sonraki açılışta yeniden denenir</string>
 </resources>

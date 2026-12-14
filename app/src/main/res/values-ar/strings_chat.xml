@@ -440,7 +440,7 @@
     <string name="wake_mic_restricted_title">تم تقييد الاستماع للتنبيه من قبل النظام</string>
     <string name="wake_mic_restricted_body">افتح معلومات التطبيق ← الأذونات ← الميكروفون ← اسمح دائمًا</string>
     <string name="wake_model_missing_title">نموذج التنبيه غير جاهز</string>
-    <string name="wake_model_missing_body">نزّل نموذج التنبيه من الإعدادات › النماذج › الصوت، أو ضع ملفات النموذج في %1$s</string>
+    <string name="wake_model_missing_body">نزّل نموذج التنبيه من الإعدادات › النموذج › الإدخال الصوتي، أو ضع ملفات النموذج في %1$s</string>
     <string name="backup_passphrase_title">عبارة مرور النسخة الاحتياطية</string>
     <string name="backup_passphrase_label">عبارة المرور (6 أحرف على الأقل)</string>
     <string name="backup_passphrase_export_body">تحتوي النسخة على كل الأسرار وستُشفّر بعبارتك. احفظها جيدًا: بدونها لا يمكن الاستعادة.</string>
@@ -449,5 +449,6 @@
     <string name="provider_url_public_http">عنوان HTTP المكشوف على الإنترنت العام يكشف مفتاح API والمحادثات؛ استخدم https أو عنوانًا محليًا</string>
     <string name="dash_survey_running">جارٍ فحص الجهاز، انتظر…</string>
     <string name="dash_survey_done">اكتمل فحص الجهاز · تم إنشاء %1$d أقسام في الدليل</string>
+    <string name="dash_voice_hint">يستمع المساعد في الخلفية افتراضيًا — قُل كلمة الاستيقاظ فقط للتحدث معه في أي وقت.</string>
     <string name="dash_survey_failed">لم يكتمل فحص الجهاز؛ ستُعاد المحاولة عند التشغيل التالي</string>
 </resources>

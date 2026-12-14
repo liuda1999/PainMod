@@ -380,7 +380,7 @@
     <string name="wake_mic_restricted_title">شنود فعال‌سازی توسط سیستم محدود شده</string>
     <string name="wake_mic_restricted_body">اطلاعات برنامه ← مجوزها ← میکروفون ← همیشه مجاز</string>
     <string name="wake_model_missing_title">مدل فعال‌سازی آماده نیست</string>
-    <string name="wake_model_missing_body">مدل فعال‌سازی را از تنظیمات › مدل‌ها › صدا دانلود کنید یا فایل‌ها را در %1$s بگذارید</string>
+    <string name="wake_model_missing_body">مدل فعال‌سازی را از تنظیمات › مدل › ورودی صوتی دانلود کنید یا فایل‌ها را در %1$s بگذارید</string>
     <string name="backup_passphrase_title">عبارت عبور پشتیبان</string>
     <string name="backup_passphrase_label">عبارت عبور (حداقل ۶ نویسه)</string>
     <string name="backup_passphrase_export_body">پشتیبان شامل همه کلیدهاست و با عبارت شما رمزگذاری می‌شود. عبارت را نگه دارید: بدون آن بازیابی ممکن نیست.</string>
@@ -389,5 +389,6 @@
     <string name="provider_url_public_http">آدرس HTTP روی اینترنت عمومی کلید API و گفتگوها را افشا می‌کند؛ از https یا آدرس محلی استفاده کنید</string>
     <string name="dash_survey_running">در حال بررسی دستگاه، صبر کنید…</string>
     <string name="dash_survey_done">بررسی کامل شد · %1$d بخش در راهنما ثبت شد</string>
+    <string name="dash_voice_hint">دستیار به‌طور پیش‌فرض در پس‌زمینه گوش می‌دهد — فقط کلمهٔ بیدارسازی را بگویید تا هر لحظه بتوانید با او گفت‌وگو کنید.</string>
     <string name="dash_survey_failed">بررسی کامل نشد؛ دفعه بعد اجرا دوباره انجام می‌شود</string>
 </resources>

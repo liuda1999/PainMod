@@ -365,7 +365,7 @@
     <string name="wake_mic_restricted_title">喚醒監聽被系統限制了</string>
     <string name="wake_mic_restricted_body">點按開啟應用資訊 → 權限管理 → 麥克風 → 改為「始終允許」</string>
     <string name="wake_model_missing_title">喚醒模型未就位</string>
-    <string name="wake_model_missing_body">在設定 › 模型 › 語音裡下載喚醒詞模型,或把模型檔案放到 %1$s</string>
+    <string name="wake_model_missing_body">在設定 › 模型 › 語音輸入裡下載喚醒詞模型,或把模型檔案放到 %1$s</string>
     <string name="backup_passphrase_title">備份密語</string>
     <string name="backup_passphrase_label">密語(至少 6 字)</string>
     <string name="backup_passphrase_export_body">備份包含全部密鑰與資料,將以你設定的密語加密。請妥善保管密語:沒有它備份無法恢復。</string>
@@ -374,5 +374,6 @@
     <string name="provider_url_public_http">公網明文地址會暴露 API Key 與對話內容,請改用 https 或本機/區網地址</string>
     <string name="dash_survey_running">裝置體檢中,請稍候…</string>
     <string name="dash_survey_done">裝置體檢完成 · 已產生 %1$d 節裝置手冊</string>
+    <string name="dash_voice_hint">智能體預設在背景監聽，使用者只要說出喚醒詞，即可隨時與智能體對話。</string>
     <string name="dash_survey_failed">裝置體檢未完成,下次啟動會自動重試</string>
 </resources>

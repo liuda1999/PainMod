@@ -365,7 +365,7 @@
     <string name="wake_mic_restricted_title">ウェイクの監視がシステムに制限されています</string>
     <string name="wake_mic_restricted_body">アプリ情報 → 権限 → マイクを「常に許可」に設定</string>
     <string name="wake_model_missing_title">ウェイクモデルが未準備</string>
-    <string name="wake_model_missing_body">設定 › モデル › 音声でウェイクモデルをダウンロードするか、モデルファイルを %1$s に置いてください</string>
+    <string name="wake_model_missing_body">設定 › モデル › 音声入力でウェイクモデルをダウンロードするか、モデルファイルを %1$s に置いてください</string>
     <string name="backup_passphrase_title">バックアップのパスフレーズ</string>
     <string name="backup_passphrase_label">パスフレーズ(6 文字以上)</string>
     <string name="backup_passphrase_export_body">バックアップには全ての秘密が含まれ、パスフレーズで暗号化されます。パスフレーズをなくすと復元できません。</string>
@@ -374,5 +374,6 @@
     <string name="provider_url_public_http">公開網路上の平文アドレスは API キーと会話を漏らします。https またはローカル/LAN アドレスを使用してください</string>
     <string name="dash_survey_running">デバイス診断を実行中です…</string>
     <string name="dash_survey_done">デバイス診断完了 · 手冊に %1$d セクションを生成</string>
+    <string name="dash_voice_hint">アシスタントは常時バックグラウンドで待機しています。ウェイクワードを言うだけで、いつでも話しかけられます。</string>
     <string name="dash_survey_failed">デバイス診断が完了しませんでした。次回起動時に再試行します</string>
 </resources>

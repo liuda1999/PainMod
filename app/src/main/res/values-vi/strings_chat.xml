@@ -363,7 +363,7 @@
     <string name="wake_mic_restricted_title">Việc lắng nghe đánh thức bị hệ thống hạn chế</string>
     <string name="wake_mic_restricted_body">Chạm Thông tin ứng dụng → Quyền → Micrô → Luôn cho phép</string>
     <string name="wake_model_missing_title">Mô hình đánh thức chưa sẵn sàng</string>
-    <string name="wake_model_missing_body">Tải mô hình đánh thức trong Cài đặt › Mô hình › Giọng nói, hoặc đặt tệp vào %1$s</string>
+    <string name="wake_model_missing_body">Tải mô hình đánh thức trong Cài đặt › Mô hình › Nhập bằng giọng nói, hoặc đặt tệp vào %1$s</string>
     <string name="backup_passphrase_title">Cụm mật khẩu sao lưu</string>
     <string name="backup_passphrase_label">Cụm mật khẩu (tối thiểu 6 ký tự)</string>
     <string name="backup_passphrase_export_body">Bản sao lưu chứa mọi mật khẩu và sẽ được mã hóa bằng cụm của bạn. Giữ nó an toàn: thiếu nó không thể khôi phục.</string>
@@ -372,5 +372,6 @@
     <string name="provider_url_public_http">Địa chỉ HTTP công khai sẽ lộ khóa API và hội thoại; hãy dùng https hoặc địa chỉ cục bộ/LAN</string>
     <string name="dash_survey_running">Đang kiểm tra thiết bị, vui lòng chờ…</string>
     <string name="dash_survey_done">Kiểm tra xong · Đã tạo %1$d mục trong hướng dẫn</string>
+    <string name="dash_voice_hint">Trợ lý mặc định lắng nghe ở chế độ nền — chỉ cần nói từ đánh thức là có thể trò chuyện bất cứ lúc nào.</string>
     <string name="dash_survey_failed">Kiểm tra chưa hoàn tất; sẽ thử lại ở lần mở sau</string>
 </resources>

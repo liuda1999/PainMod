@@ -365,7 +365,7 @@
     <string name="wake_mic_restricted_title">唤醒监听被系统限制了</string>
     <string name="wake_mic_restricted_body">点按打开应用信息 → 权限管理 → 麦克风 → 改为「始终允许」</string>
     <string name="wake_model_missing_title">唤醒模型未就位</string>
-    <string name="wake_model_missing_body">在设置 › 模型 › 语音里下载唤醒词模型,或把模型文件放到 %1$s</string>
+    <string name="wake_model_missing_body">在设置 › 模型 › 语音输入里下载唤醒词模型,或把模型文件放到 %1$s</string>
     <string name="backup_passphrase_title">备份口令</string>
     <string name="backup_passphrase_label">口令(至少 6 位)</string>
     <string name="backup_passphrase_export_body">备份包含全部密钥与数据,将以你设置的口令加密。请妥善保管口令:没有它备份无法恢复。</string>
@@ -374,5 +374,6 @@
     <string name="provider_url_public_http">公网明文地址会暴露 API Key 与对话内容,请改用 https 或本机/局域网地址</string>
     <string name="dash_survey_running">设备体检中,请稍候…</string>
     <string name="dash_survey_done">设备体检完成 · 已生成 %1$d 节设备手册</string>
+    <string name="dash_voice_hint">智能体默认在后台监听，用户只需说出唤醒词，即可随时与智能体对话。</string>
     <string name="dash_survey_failed">设备体检未完成,下次启动会自动重试</string>
 </resources>

@@ -410,7 +410,7 @@
     <string name="wake_mic_restricted_title">Активация прослушивания ограничена системой</string>
     <string name="wake_mic_restricted_body">Сведения о приложении → Разрешения → Микрофон → Всегда разрешать</string>
     <string name="wake_model_missing_title">Модель активации не готова</string>
-    <string name="wake_model_missing_body">Скачайте модель в Настройки › Модели › Голос или положите файлы в %1$s</string>
+    <string name="wake_model_missing_body">Скачайте модель в Настройки › Модель › Голосовой ввод или положите файлы в %1$s</string>
     <string name="backup_passphrase_title">Парольная фраза резервной копии</string>
     <string name="backup_passphrase_label">Парольная фраза (минимум 6 символов)</string>
     <string name="backup_passphrase_export_body">Резервная копия содержит все секреты и будет зашифрована вашей фразой. Сохраните её: без неё восстановление невозможно.</string>
@@ -419,5 +419,6 @@
     <string name="provider_url_public_http">Открытый HTTP-адрес в интернете раскрывает ключ API и переписку; используйте https или локальный адрес</string>
     <string name="dash_survey_running">Идёт проверка устройства, подождите…</string>
     <string name="dash_survey_done">Проверка завершена · %1$d разделов в руководстве</string>
+    <string name="dash_voice_hint">Ассистент по умолчанию слушает в фоновом режиме — просто произнесите кодовое слово, чтобы поговорить в любой момент.</string>
     <string name="dash_survey_failed">Проверка не завершилась; повтор при следующем запуске</string>
 </resources>

@@ -365,7 +365,7 @@
     <string name="wake_mic_restricted_title">Pendengaran aktivasi dibatasi sistem</string>
     <string name="wake_mic_restricted_body">Ketuk Info aplikasi → Izin → Mikrofon → Selalu izinkan</string>
     <string name="wake_model_missing_title">Model aktivasi belum siap</string>
-    <string name="wake_model_missing_body">Unduh model wake di Pengaturan › Model › Suara, atau letakkan berkas di %1$s</string>
+    <string name="wake_model_missing_body">Unduh model wake di Pengaturan › Model › Input suara, atau letakkan berkas di %1$s</string>
     <string name="backup_passphrase_title">Frasa sandi cadangan</string>
     <string name="backup_passphrase_label">Frasa sandi (min. 6 karakter)</string>
     <string name="backup_passphrase_export_body">Cadangan berisi semua rahasia dan dienkripsi dengan frasa Anda. Simpan baik-baik: tanpa itu tidak dapat dipulihkan.</string>
@@ -374,5 +374,6 @@
     <string name="provider_url_public_http">Alamat HTTP di internet publik membocorkan kunci API dan percakapan; gunakan https atau alamat lokal/LAN</string>
     <string name="dash_survey_running">Memeriksa perangkat, mohon tunggu…</string>
     <string name="dash_survey_done">Pemeriksaan selesai · %1$d bagian dicatat di manual</string>
+    <string name="dash_voice_hint">Asisten mendengarkan di latar belakang secara bawaan — cukup ucapkan kata pemicu untuk berbicara kapan saja.</string>
     <string name="dash_survey_failed">Pemeriksaan belum selesai; diulang saat peluncuran berikutnya</string>
 </resources>
