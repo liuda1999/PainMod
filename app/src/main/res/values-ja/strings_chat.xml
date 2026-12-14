@@ -359,4 +359,6 @@
     <string name="dash_plans_none">定時タスクはありません</string>
     <string name="dash_next">次回 %1$s</string>
     <string name="dash_other_tasks">他に %1$d 件の会話が進行中</string>
+    <string name="task_finish_opening">任務「%1$s」が完了しました。%2$s</string>
+    <string name="task_finish_pending_intro">不在の間にタスクが完了しました:</string>
 </resources>

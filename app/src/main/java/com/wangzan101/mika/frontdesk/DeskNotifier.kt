@@ -41,6 +41,8 @@ data class DeskNotice(val conversationId: String, val title: String, val text: S
  */
 class DeskNotifier(
     private val conversations: ConversationStore,
+    /** 语音管道没接住的结果(对话不活跃)交给完成通知链:主动开口→通讯软件→落盘(2026-12-14)。 */
+    private val onUnspoken: (conversationId: String, title: String, outcome: String) -> Unit = { _, _, _ -> },
     private val notify: (DeskNotice) -> Unit,
 ) : DeskSink {
     /** T6.1(2026-12-10):每任务的进度语音节流时间戳(record 可能并发,用并发安全表)。 */
@@ -73,8 +75,11 @@ class DeskNotifier(
                 runId = DeskTurn.RUN_PREFIX + UUID.randomUUID(), deskTasks = listOf(event.taskId), miniapps = output.miniapps), output.files)
         }
         // 语音交付(痛苦模组 2026-12-10,问题 11/D5):对话活跃时收尾结果直接整条念出来,
-        // 不落"发给你/去查看"——对话不在时为 null 落回上面的通知兜底。
-        if (outcome != null) DeskSpeechPipe.say(outcome)
+        // 不落"发给你/去查看"——对话不在时 say() 返回 false,交给完成通知链(2026-12-14):
+        // 主动开口→机主微信→落盘记录(下次对话开场念出)。
+        if (outcome != null) {
+            if (!DeskSpeechPipe.say(outcome)) onUnspoken(conversationId, report.title, outcome)
+        }
         // 哪些发通知由 ReportPolicy 定
         if (!ReportPolicy.notifies(event)) return
         val needsYou = event is DeskEvent.NeedsAnswer || event is DeskEvent.NeedsAction

@@ -404,4 +404,6 @@
     <string name="dash_plans_none">Ничего не запланировано</string>
     <string name="dash_next">Далее %1$s</string>
     <string name="dash_other_tasks">Ещё %1$d в работе</string>
+    <string name="task_finish_opening">Задача %1$s завершена. %2$s</string>
+    <string name="task_finish_pending_intro">Пока вас не было, завершились задачи:</string>
 </resources>

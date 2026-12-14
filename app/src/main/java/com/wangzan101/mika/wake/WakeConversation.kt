@@ -42,6 +42,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import com.wangzan101.mika.i18n.tr
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -98,6 +99,31 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
     private val pendingDispatch = ArrayDeque<String>()
 
     private var pendingLoaded = false
+
+    // 任务完成主动开口(2026-12-14):耗时任务收尾时用户已走开,由 TaskCompletionFollowUp 经
+    // [WakeBridge.startSpeaking] 直接开口播报结果并收听;用户没接话(onUnheard)时回落到渠道通知。
+    /** 待开场白:主动开口的那句话,run 起来后先播它再收听。 */
+    @Volatile private var pendingOpening = ""
+    /** 主动开口等待用户接话中:空一轮(用户没回应)就收场,不等常规的三次空轮。 */
+    @Volatile private var openingAwait = false
+    /** 主动开口后用户真的说话了(本轮或 pendingInputs)。 */
+    @Volatile private var openingHeard = false
+    /** 开场后用户一直没接话的回调(回落渠道通知);仅在主动开口的会话收尾时触发一次。 */
+    @Volatile private var openingUnheard: (() -> Unit)? = null
+
+    /**
+     * 任务完成主动开口:对话没在运行时直接播报 [opening] 并进入收听;用户接话就继续正常对话,
+     * 一直没接话由 [onUnheard] 通知调用方回落。会话已在运行时返回 false(结果走正常管道)。
+     */
+    fun startSpeaking(opening: String, onUnheard: (() -> Unit)? = null): Boolean {
+        if (active) return false
+        pendingOpening = opening
+        openingUnheard = onUnheard
+        openingAwait = true
+        openingHeard = false
+        start()
+        return true
+    }
 
     /** 首次用到挂起队列时读回上次进程留下的任务(会话期调用,context 已就绪)。 */
     private fun ensurePendingLoaded() {
@@ -386,6 +412,23 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             // 识别服务失败(未听清/SystemFailed)单独计数:失败轮不算「用户没说话」,
             // 不再出现「连续说几句话遇识别抖动就被强制结束会话」;连续 5 次失败才收场。
             var failedTurns = 0
+            // 开场播报(2026-12-14):主动开口的任务结果,或上次无人收听的完成记录落盘——
+            // 对话开始时先念一遍再收听,兑现「下次对话开始时主动告知」。
+            val openingLine: String? = run {
+                val manual = pendingOpening
+                pendingOpening = ""
+                manual.takeIf { it.isNotBlank() } ?: runCatching {
+                    val stored = com.wangzan101.mika.frontdesk.TaskCompletionFollowUp.takePending(context)
+                    stored.takeIf { it.isNotEmpty() }?.joinToString(" ") { p ->
+                        tr(com.wangzan101.mika.R.string.task_finish_opening, p.title, p.text)
+                    }
+                }.getOrNull()
+            }
+            if (openingLine != null) {
+                overlay.assistant(openingLine, final = true)
+                pending.incrementAndGet()
+                ttsQueue.trySend(openingLine)
+            }
             // 思考/播报期间用户紧接着说的话缓存于此(并行收听捕获),回复合完后立即作为下一轮,不再丢失
             val pendingInputs = ArrayDeque<String>()
             while (coroutineContext.isActive) {
@@ -398,6 +441,9 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                 } else {
                     val h = listenOnce() ?: break // 总静默:会话结束
                     if (h.isEmpty()) {
+                        // 主动开口后用户没接话:一轮空轮就收场,不按常规等三次——
+                        // 收场触发 onUnheard 回落渠道通知(任务完成通知链,2026-12-14)
+                        if (openingAwait) break
                         if (lastListenFailed) {
                             // 失败静默等待:环境音/识别抖动不打扰;8 次(约 30s+)才收场
                             if (++failedTurns >= 8) {
@@ -417,6 +463,14 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                 emptyTurns = 0
                 failedTurns = 0
                 lastListenFailed = false
+                // 用户真的接话了(主动开口场景):转正常对话,不再回落渠道通知
+                if (openingAwait) {
+                    openingHeard = true
+                    openingAwait = false
+                }
+                // 确认是用户的真实输入(非回声):播报回声滑窗的使命完成,清空,
+                // 避免用户下一轮说相似内容被误判成回声(2026-12-14 播后静默修复配套)
+                synchronized(recentSpoken) { recentSpoken.setLength(0) }
                 run {
                     // 每轮开口后续期屏幕锁(上限再给 15 分钟;对话彻底结束在 finally 放开)
                     runCatching { screenLock?.acquire(15 * 60_000L) }
@@ -438,7 +492,8 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                         while (coroutineContext.isActive && pending.get() > 0 && farewellWait < 10_000) {
                             delay(20); farewellWait += 20
                         }
-                        delay(POST_SPEAK_GUARD_MS)
+                        // 告别后 WakeService 重开 KWS:同样按 STT 来源分级留尾音窗口,防告别语余音误唤醒
+                        delay(postSpeakGuardMs())
                         return
                     }
                     // 思考占位:让用户知道模型在干活(本地大模型思考/重载可长达数十秒)
@@ -615,16 +670,23 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                     // 播报结束才停后台收听:整段播报期间用户的插话已被缓存
                     listenJob.cancel()
                     // 播后静默期(问题 2,用户实测):扬声器尾音比 AudioTrack 播完判定多留的窗口,
-                    // 期间不开麦,防播报后半截被误识别为用户输入再次发给智能体;120ms——
-                    // 并行收听已覆盖整段播报,窗口越小,「发言结束后下一秒紧跟对话」丢字越少
-                    if (recentSpoken.isNotEmpty()) {
-                        delay(POST_SPEAK_GUARD_MS)
-                        synchronized(recentSpoken) { recentSpoken.clear() }
-                    }
-                    // 思考/播报期间用户说的话入队,下一轮立即处理(不经过空轮收听,不再丢失)
+                    // 期间不开麦,防播报后半截被误识别为用户输入再次发给智能体。窗口分级:
+                    // 本机识别有并行收听全程覆盖(playWav 里另留 400ms 余量),120ms 足够;
+                    // 系统识别(小米 AIVS 单会话)没有并行收听,播完直接开麦,尾音余量放宽到 500ms。
+                    // 回声滑窗此处**不再清空**:窗口刚过时新轮开麦仍可能收进余音回声,
+                    // 保留滑窗给下一轮 listenOnce 的回声判定用;确认是用户真实输入后才清(见主循环)。
+                    if (recentSpoken.isNotEmpty()) delay(postSpeakGuardMs())
+                    // 思考/播报期间用户说的话入队,下一轮立即处理(不经过空轮收听,不再丢失)。
+                    // 此刻回声滑窗还在:残留文本若与最近播报互含,是系统识别在停听前的最后
+                    // 一批 Final 或扬声器余音——丢弃,绝不生成虚假用户输入(2026-12-14 用户实测)。
                     runCatching {
+                        val recent = synchronized(recentSpoken) { recentSpoken.toString() }
                         while (true) {
                             val t = back.tryReceive().getOrNull() ?: break
+                            if (isEchoOfSpeechForTest(t, recent) || isLikelyEchoForTest(t, recent)) {
+                                android.util.Log.i("WakeConv", "drop backchannel echo: ${t.take(16)}")
+                                continue
+                            }
                             pendingInputs.addLast(t)
                         }
                     }
@@ -653,6 +715,11 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                 speechGuardActive = false
                 bargeIn = false
                 interruptedByUser = false
+                // 主动开口后用户始终没接话(打断/静默收场):回调回落到渠道通知,任务结果不丢
+                if (openingAwait && !openingHeard) openingUnheard?.invoke()
+                openingAwait = false
+                openingHeard = false
+                openingUnheard = null
                 endedAt = System.currentTimeMillis()
                 // 下一场必须是干净上下文:不能让上一轮的「退下」和告别诱导模型再次结束。
                 brain = null
@@ -1074,6 +1141,10 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
 
     private suspend fun hold(ms: Long) = delay(ms)
 
+    /** 本场对话此刻的播后静默窗:按 STT 来源分级(本机识别短窗/系统识别长窗)。 */
+    private fun postSpeakGuardMs(): Long =
+        postSpeakGuardMsForTest(sttRef().serviceId == com.wangzan101.mika.voice.ondevice.OnDeviceCatalog.SERVICE_ID)
+
     /** 锁屏判定:门控 v1 用它拦截复杂任务(解锁后放行)。 */
     private fun locked(): Boolean =
         context.getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
@@ -1207,6 +1278,20 @@ internal fun isMeaninglessForTest(text: String): Boolean {
  *  (playWav 内已有 400ms 尾音余量,此层是双保险;若真机回声复现再回调)。
  *  2026-12-13 压到 120ms:整段播报已被并行收听覆盖,窗口越小,「发言结束后下一秒紧跟对话」丢字越少。 */
 internal const val POST_SPEAK_GUARD_MS = 120L
+
+/** 系统识别(小米 AIVS 单会话)路径的播后静默窗:没有并行收听覆盖,播完直接开麦,
+ *  AudioTrack+扬声器尾音余量放宽到 500ms;配合不清空的回声滑窗(见主循环)防误收。 */
+internal const val POST_SPEAK_GUARD_SYSTEM_MS = 500L
+
+/** 播后静默窗口分级(2026-12-14 用户实测):本机识别路径有并行收听全程覆盖用短窗,
+ *  系统识别路径无并行收听用长窗。 */
+internal fun postSpeakGuardMsForTest(onDeviceListening: Boolean): Long =
+    if (onDeviceListening) POST_SPEAK_GUARD_MS else POST_SPEAK_GUARD_SYSTEM_MS
+
+/** 后台收听残留(停听一刻的 Final、扬声器余音)转用户输入前的最终过滤:
+ *  与最近播报互含的一律丢弃,绝不生成虚假用户输入。 */
+internal fun filterEchoBackchannelForTest(texts: List<String>, recentSpoken: String): List<String> =
+    texts.filter { !isEchoOfSpeechForTest(it, recentSpoken) && !isLikelyEchoForTest(it, recentSpoken) }
 
 /** 回声判定(问题 2):识别文本取 12 字滑窗与最近播报比对,任一命中即为播报回声。 */
 internal fun isEchoOfSpeechForTest(text: String, recent: String): Boolean {

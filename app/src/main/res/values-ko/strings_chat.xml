@@ -359,4 +359,6 @@
     <string name="dash_plans_none">예약된 작업이 없습니다</string>
     <string name="dash_next">다음 %1$s</string>
     <string name="dash_other_tasks">다른 대화 %1$d개 진행 중</string>
+    <string name="task_finish_opening">맡긴 작업 %1$s 완료됐어요. %2$s</string>
+    <string name="task_finish_pending_intro">자리에 없는 동안 작업이 완료됐어요:</string>
 </resources>

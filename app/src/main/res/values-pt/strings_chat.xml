@@ -389,4 +389,6 @@
     <string name="dash_plans_none">Nenhuma tarefa agendada</string>
     <string name="dash_next">Próxima %1$s</string>
     <string name="dash_other_tasks">Mais %1$d conversas em andamento</string>
+    <string name="task_finish_opening">A tarefa %1$s terminou. %2$s</string>
+    <string name="task_finish_pending_intro">Enquanto você estava fora, tarefas terminaram:</string>
 </resources>

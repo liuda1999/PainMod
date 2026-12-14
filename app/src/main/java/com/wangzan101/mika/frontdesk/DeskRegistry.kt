@@ -73,7 +73,11 @@ class DeskRegistry(
             carryFiles = { parent, child -> runBlocking { carryInboxFiles(AndroidBranchWorkspace(app), parent, child) } },
             projectOf = app.workspaceResolver::projectIdOf,
         ),
-        DeskNotifier(app.conversations) { DeskNotifier.post(app, it) },
+        DeskNotifier(app.conversations,
+            onUnspoken = { conversationId, title, outcome ->
+                com.wangzan101.mika.frontdesk.TaskCompletionFollowUp.onTaskEnded(app, conversationId, title, outcome)
+            },
+        ) { DeskNotifier.post(app, it) },
         AppDeskMemory(
             { app.memory.settings().switches.value.useMemory },
             { app.memory.store().let { it.reloadIfNeeded(); it.items.value } },

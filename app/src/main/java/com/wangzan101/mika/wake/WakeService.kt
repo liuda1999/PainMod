@@ -88,6 +88,12 @@ class WakeService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        // 任务完成主动开口的静态桥:服务活着才连得上(2026-12-14)
+        WakeBridge.attach(conversation)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             stopSelf(startId)
@@ -400,6 +406,7 @@ class WakeService : Service() {
     }
 
     override fun onDestroy() {
+        WakeBridge.detach(conversation)
         conversation.stop()
         chunksJob?.cancel()
         chunksJob = null

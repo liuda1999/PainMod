@@ -357,4 +357,6 @@
     <string name="dash_plans_none">Không có việc định giờ</string>
     <string name="dash_next">Lần tới %1$s</string>
     <string name="dash_other_tasks">%1$d cuộc trò chuyện khác đang chạy</string>
+    <string name="task_finish_opening">Việc %1$s đã xong. %2$s</string>
+    <string name="task_finish_pending_intro">Khi bạn vắng mặt, đã có việc hoàn thành:</string>
 </resources>

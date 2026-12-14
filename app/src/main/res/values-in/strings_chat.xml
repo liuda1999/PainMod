@@ -359,4 +359,6 @@
     <string name="dash_plans_none">Tidak ada tugas terjadwal</string>
     <string name="dash_next">Berikutnya %1$s</string>
     <string name="dash_other_tasks">%1$d obrolan lain sedang berjalan</string>
+    <string name="task_finish_opening">Tugas %1$s sudah selesai. %2$s</string>
+    <string name="task_finish_pending_intro">Selama kamu pergi, ada tugas yang selesai:</string>
 </resources>

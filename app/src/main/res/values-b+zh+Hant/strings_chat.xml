@@ -359,4 +359,6 @@
     <string name="dash_plans_none">沒有定時任務</string>
     <string name="dash_next">下次 %1$s</string>
     <string name="dash_other_tasks">另有 %1$d 個對話在進行</string>
+    <string name="task_finish_opening">你交給我的「%1$s」有結果了。%2$s</string>
+    <string name="task_finish_pending_intro">你不在的時候,任務完成了:</string>
 </resources>

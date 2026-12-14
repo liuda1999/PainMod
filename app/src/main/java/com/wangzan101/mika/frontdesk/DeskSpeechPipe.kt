@@ -15,16 +15,18 @@ object DeskSpeechPipe {
     private const val DEDUP_MS = 60_000L
     private val lastSaid = HashMap<String, Long>()
 
-    fun say(text: String) {
-        val t = text.trim().takeIf { it.isNotBlank() } ?: return
-        val speaker = speaker ?: return
+    /** 播一条;返回是否真的播了——对话不活跃(speaker 为 null)返回 false,调用方据此走完成通知链。 */
+    fun say(text: String): Boolean {
+        val t = text.trim().takeIf { it.isNotBlank() } ?: return false
+        val speaker = speaker ?: return false
         val now = System.currentTimeMillis()
         synchronized(lastSaid) {
             lastSaid.entries.removeAll { now - it.value > DEDUP_MS }
-            if (lastSaid.containsKey(t)) return
+            if (lastSaid.containsKey(t)) return true
             lastSaid[t] = now
         }
         if (t.length > MAX) speaker(t.take(MAX) + "……内容比较长,先念到这里,需要剩下的你说\"继续\"。")
         else speaker(t)
+        return true
     }
 }
