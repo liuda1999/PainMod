@@ -14,13 +14,14 @@
 
 <sub>开源免费 · 无自建服务器 · 无需 Root · Apache-2.0</sub>
 
+简体中文 · [English](README.en.md)
+
 </div>
 
 ---
 
-> [!IMPORTANT]
-> **本项目是 [wangzan101/Mika (PainMod)](https://github.com/wangzan101/Mika) 的中文定制版**，遵循 Apache License 2.0 再分发。
-> 在上游基础上做了大量定制与修复（唤醒链路防自录、设备体检、任务完成主动反馈、首页仪表盘等，见下方[定制改动](#-本定制版的主要改动)）。功能演示与多语言介绍见上游仓库。
+> [!NOTE]
+> 遵循 [Apache License 2.0](LICENSE) 开源；在上游基础上做了大量定制与修复（唤醒链路防自录、设备体检、任务完成主动反馈、首页仪表盘等，见下方[定制改动](#️-本定制版的主要改动)）。功能演示与多语言介绍见 [上游仓库](https://github.com/wangzan101/Mika)。
 
 ## ✨ 它能做什么
 
