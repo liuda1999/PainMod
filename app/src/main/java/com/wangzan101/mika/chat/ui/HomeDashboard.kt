@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,12 +27,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -59,6 +69,7 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.ValueTone
+import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import java.time.Instant
@@ -82,7 +93,10 @@ internal fun HomeDashboard(
     onOpenConversation: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val c = MikaTheme.colors
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("home-dashboard")) {
+        // 设备体检状态卡(2026-12-14 用户要求):首次启动「体检中,请稍候」;完成短暂提示后收起
+        SurveyBanner()
         GroupLabel(tr(R.string.dash_device))
         GroupCard {
             ListRow(null, info.deviceModel, tr(R.string.dash_model_name), first = true, titleMaxLines = 1)
@@ -115,6 +129,53 @@ internal fun HomeDashboard(
         PlansCard(info.plans, onOpenConversation)
         // 底部留出建议栏(键盘弹起时盖在最下面)的空间
         Spacer(Modifier.height(56.dp))
+    }
+}
+
+/** 设备体检横幅:体检中常驻,完成(本进程跑过)短暂提示后自动收起,失败给重试提示。 */
+@Composable
+private fun SurveyBanner() {
+    val context = LocalContext.current
+    val manual = remember(context) { (context.applicationContext as? com.wangzan101.mika.MikaApp)?.deviceManual } ?: return
+    val phase by manual.phase.collectAsState()
+    var showDone by remember { mutableStateOf(false) }
+    LaunchedEffect(phase) {
+        if (phase == com.wangzan101.mika.knowledge.DeviceManualStore.ManualPhase.Done && manual.surveyedThisProcess) {
+            showDone = true
+            kotlinx.coroutines.delay(6000)
+            showDone = false
+        }
+    }
+    val c = MikaTheme.colors
+    when (phase) {
+        com.wangzan101.mika.knowledge.DeviceManualStore.ManualPhase.Running -> GroupCard {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = c.accent)
+                Text(
+                    tr(R.string.dash_survey_running), Modifier.padding(start = 10.dp),
+                    style = MikaType.Body, color = c.ink,
+                )
+            }
+        }
+        com.wangzan101.mika.knowledge.DeviceManualStore.ManualPhase.Failed -> GroupCard {
+            Text(
+                tr(R.string.dash_survey_failed),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp),
+                style = MikaType.Hint, color = c.warn,
+            )
+        }
+        com.wangzan101.mika.knowledge.DeviceManualStore.ManualPhase.Done -> if (showDone) {
+            GroupCard {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(MikaIcons.Spark, null, Modifier.size(16.dp), tint = c.ok)
+                    Text(
+                        tr(R.string.dash_survey_done, manual.sectionCount()),
+                        Modifier.padding(start = 8.dp), style = MikaType.Hint, color = c.ink2,
+                    )
+                }
+            }
+        }
+        else -> Unit
     }
 }
 

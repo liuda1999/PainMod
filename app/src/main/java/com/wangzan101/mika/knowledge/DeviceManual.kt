@@ -11,6 +11,7 @@ import android.os.Vibrator
 import android.provider.Settings
 import android.util.Log
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -110,6 +111,38 @@ data class CapabilityChecks(
 class DeviceManualStore(private val dir: File) {
     private val stateFile = File(dir, "device-manual.json")
     private val mdFile = File(dir, "device-manual.md")
+
+    /** 体检阶段(2026-12-14 用户要求):首次启动给「体检中,请稍候/完成」提示用。 */
+    enum class ManualPhase { NotStarted, Running, Done, Failed }
+
+    private val _phase = kotlinx.coroutines.flow.MutableStateFlow(
+        if (mdFile.exists()) ManualPhase.Done else ManualPhase.NotStarted,
+    )
+    /** 界面据此显示体检等待卡;完成时带节数。 */
+    val phase: kotlinx.coroutines.flow.StateFlow<ManualPhase> = _phase.asStateFlow()
+
+    /** 本进程这次体检实际跑了(完成提示只在这时短暂显示)。 */
+    @Volatile var surveyedThisProcess: Boolean = false
+        private set
+
+    /** 手册章节数;还没生成时为 0。 */
+    @Synchronized fun sectionCount(): Int = runCatching { readState().sections.size }.getOrDefault(0)
+
+    /**
+     * 界面可见的体检入口:包住 [ensureFresh] 设置阶段;失败不抛(界面显示可重试)。
+     */
+    suspend fun survey(context: Context, runCommand: com.wangzan101.mika.core.device.shell.ShellCommandRunner? = null) {
+        _phase.value = ManualPhase.Running
+        try {
+            ensureFresh(context, runCommand)
+            surveyedThisProcess = true
+            _phase.value = ManualPhase.Done
+            Log.i(TAG, "device survey finished: ${sectionCount()} sections")
+        } catch (e: Exception) {
+            Log.w(TAG, "device survey failed", e)
+            _phase.value = ManualPhase.Failed
+        }
+    }
 
     @Synchronized
     private fun readState(): ManualState = runCatching {

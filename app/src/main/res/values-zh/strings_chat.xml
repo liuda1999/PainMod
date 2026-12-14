@@ -372,4 +372,7 @@
     <string name="backup_passphrase_import_body">这个备份已加密。输入导出时设置的口令以继续。</string>
     <string name="backup_passphrase_short">口令至少需要 6 位</string>
     <string name="provider_url_public_http">公网明文地址会暴露 API Key 与对话内容,请改用 https 或本机/局域网地址</string>
+    <string name="dash_survey_running">设备体检中,请稍候…</string>
+    <string name="dash_survey_done">设备体检完成 · 已生成 %1$d 节设备手册</string>
+    <string name="dash_survey_failed">设备体检未完成,下次启动会自动重试</string>
 </resources>

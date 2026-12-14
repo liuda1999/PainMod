@@ -387,4 +387,7 @@
     <string name="backup_passphrase_import_body">Bu yedekleme şifreli. Devam etmek için dışa aktarmada belirlediğiniz parolayı girin.</string>
     <string name="backup_passphrase_short">Parola en az 6 karakter olmalı</string>
     <string name="provider_url_public_http">Genel internetteki düz HTTP adresi API anahtarını ve sohbetleri ifşa eder; https veya yerel adres kullanın</string>
+    <string name="dash_survey_running">Cihaz kontrolü sürüyor, bekleyin…</string>
+    <string name="dash_survey_done">Cihaz kontrolü tamam · Kılavuza %1$d bölüm işlendi</string>
+    <string name="dash_survey_failed">Cihaz kontrolü tamamlanmadı; sonraki açılışta yeniden denenir</string>
 </resources>

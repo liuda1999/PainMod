@@ -370,4 +370,7 @@
     <string name="backup_passphrase_import_body">Bản sao lưu đã được mã hóa. Nhập cụm mật khẩu đặt lúc xuất để tiếp tục.</string>
     <string name="backup_passphrase_short">Cụm mật khẩu cần ít nhất 6 ký tự</string>
     <string name="provider_url_public_http">Địa chỉ HTTP công khai sẽ lộ khóa API và hội thoại; hãy dùng https hoặc địa chỉ cục bộ/LAN</string>
+    <string name="dash_survey_running">Đang kiểm tra thiết bị, vui lòng chờ…</string>
+    <string name="dash_survey_done">Kiểm tra xong · Đã tạo %1$d mục trong hướng dẫn</string>
+    <string name="dash_survey_failed">Kiểm tra chưa hoàn tất; sẽ thử lại ở lần mở sau</string>
 </resources>

@@ -396,10 +396,18 @@ class WakeService : Service() {
     private fun notifyModelMissing() {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL, com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_channel), NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null) })
+        // 点通知直接进应用(2026-12-14 问题 2):卸载重装后唤醒模型被清,引导用户去下载
+        val open = PendingIntent.getActivity(
+            this, 17,
+            Intent(this, com.wangzan101.mika.ui.MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle(com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_model_missing_title))
             .setContentText(com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_model_missing_body, WakeStore.DEV_DIR_HINT))
+            .setContentIntent(open)
             .setAutoCancel(true)
             .build()
         manager.notify(NOTIFICATION_ID + 1, n)

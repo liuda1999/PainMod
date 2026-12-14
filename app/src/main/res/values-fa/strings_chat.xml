@@ -387,4 +387,7 @@
     <string name="backup_passphrase_import_body">این پشتیبان رمزگذاری شده است. عبارت تعیین‌شده هنگام خروجی را وارد کنید.</string>
     <string name="backup_passphrase_short">عبارت عبور حداقل ۶ نویسه لازم دارد</string>
     <string name="provider_url_public_http">آدرس HTTP روی اینترنت عمومی کلید API و گفتگوها را افشا می‌کند؛ از https یا آدرس محلی استفاده کنید</string>
+    <string name="dash_survey_running">در حال بررسی دستگاه، صبر کنید…</string>
+    <string name="dash_survey_done">بررسی کامل شد · %1$d بخش در راهنما ثبت شد</string>
+    <string name="dash_survey_failed">بررسی کامل نشد؛ دفعه بعد اجرا دوباره انجام می‌شود</string>
 </resources>

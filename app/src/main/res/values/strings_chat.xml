@@ -387,4 +387,7 @@
     <string name="backup_passphrase_import_body">This backup is encrypted. Enter the passphrase set at export time to continue.</string>
     <string name="backup_passphrase_short">Passphrase needs at least 6 characters</string>
     <string name="provider_url_public_http">A plain HTTP address on the public internet exposes the API key and chats; use https or a local/LAN address</string>
+    <string name="dash_survey_running">Device checkup in progress, please wait…</string>
+    <string name="dash_survey_done">Device checkup done · %1$d sections recorded in the manual</string>
+    <string name="dash_survey_failed">Device checkup did not finish; it will retry on the next launch</string>
 </resources>

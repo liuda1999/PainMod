@@ -780,13 +780,14 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             runCatching { updateMirrors.ensureLoaded() }
             // 痛苦模组:启动即给自己做环境体检——手册缺失或应用清单变化时重采(纯代码,零模型成本);
             // shell 没起也能采(android API 兜底),媒体目录那几节留到下次 shell 可用时补上。
-            runCatching { deviceManual.ensureFresh(this@MikaApp, phone.shellManager.commandRunner) }
+            // 体检走 survey():阶段经 deviceManual.phase 暴露,首页给「体检中/完成」提示(2026-12-14)
+            runCatching { deviceManual.survey(this@MikaApp, phone.shellManager.commandRunner) }
                 .onFailure { Log.w("MikaDeviceManual", "device survey failed", it) }
             // 强制保障(2026-12-09):shell 首次就绪必再体检一次——启动早期 shell 没起的场次,
             // 媒体目录/系统属性等 shell 节在这里补全(缺失或未采到的章节才会重采)。
             runCatching {
                 phone.hub.shell.first { it != null }
-                deviceManual.ensureFresh(this@MikaApp, phone.shellManager.commandRunner)
+                deviceManual.survey(this@MikaApp, phone.shellManager.commandRunner)
             }.onFailure { Log.w("MikaDeviceManual", "shell-ready survey failed", it) }
             runCatching { com.wangzan101.mika.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this@MikaApp)) }
                 .onFailure { Log.w("MikaImport", "Could not clean device import staging", it) }

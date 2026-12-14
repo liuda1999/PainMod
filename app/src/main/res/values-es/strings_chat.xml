@@ -402,4 +402,7 @@
     <string name="backup_passphrase_import_body">Esta copia está cifrada. Introduce la frase fijada al exportar para continuar.</string>
     <string name="backup_passphrase_short">La frase necesita al menos 6 caracteres</string>
     <string name="provider_url_public_http">Una dirección HTTP pública expone la clave API y las conversaciones; usa https o una dirección local/LAN</string>
+    <string name="dash_survey_running">Revisando el dispositivo, espera…</string>
+    <string name="dash_survey_done">Revisión completada · %1$d secciones en el manual</string>
+    <string name="dash_survey_failed">La revisión no terminó; se reintentará al próximo inicio</string>
 </resources>

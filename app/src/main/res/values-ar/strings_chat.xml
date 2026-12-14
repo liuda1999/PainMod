@@ -447,4 +447,7 @@
     <string name="backup_passphrase_import_body">النسخة مشفّرة. أدخل عبارة المرور المحددة عند التصدير للمتابعة.</string>
     <string name="backup_passphrase_short">عبارة المرور تحتاج إلى 6 أحرف على الأقل</string>
     <string name="provider_url_public_http">عنوان HTTP المكشوف على الإنترنت العام يكشف مفتاح API والمحادثات؛ استخدم https أو عنوانًا محليًا</string>
+    <string name="dash_survey_running">جارٍ فحص الجهاز، انتظر…</string>
+    <string name="dash_survey_done">اكتمل فحص الجهاز · تم إنشاء %1$d أقسام في الدليل</string>
+    <string name="dash_survey_failed">لم يكتمل فحص الجهاز؛ ستُعاد المحاولة عند التشغيل التالي</string>
 </resources>

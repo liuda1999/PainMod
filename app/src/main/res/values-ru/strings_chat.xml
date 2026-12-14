@@ -417,4 +417,7 @@
     <string name="backup_passphrase_import_body">Резервная копия зашифрована. Введите фразу, заданную при экспорте.</string>
     <string name="backup_passphrase_short">Парольная фраза — минимум 6 символов</string>
     <string name="provider_url_public_http">Открытый HTTP-адрес в интернете раскрывает ключ API и переписку; используйте https или локальный адрес</string>
+    <string name="dash_survey_running">Идёт проверка устройства, подождите…</string>
+    <string name="dash_survey_done">Проверка завершена · %1$d разделов в руководстве</string>
+    <string name="dash_survey_failed">Проверка не завершилась; повтор при следующем запуске</string>
 </resources>

@@ -372,4 +372,7 @@
     <string name="backup_passphrase_import_body">Cadangan ini terenkripsi. Masukkan frasa yang diatur saat ekspor untuk lanjut.</string>
     <string name="backup_passphrase_short">Frasa sandi minimal 6 karakter</string>
     <string name="provider_url_public_http">Alamat HTTP di internet publik membocorkan kunci API dan percakapan; gunakan https atau alamat lokal/LAN</string>
+    <string name="dash_survey_running">Memeriksa perangkat, mohon tunggu…</string>
+    <string name="dash_survey_done">Pemeriksaan selesai · %1$d bagian dicatat di manual</string>
+    <string name="dash_survey_failed">Pemeriksaan belum selesai; diulang saat peluncuran berikutnya</string>
 </resources>

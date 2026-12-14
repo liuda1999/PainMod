@@ -210,6 +210,20 @@ class MainActivity : ComponentActivity() {
             // 外观按设置来,改了当场换;系统栏图标的深浅跟着界面
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
+            // 麦克风权限(2026-12-14 问题 2):唤醒服务是 FOREGROUND_SERVICE_TYPE_MICROPHONE,
+            // 权限没授 startForeground 会被系统拒(ActiveServices.validateForegroundServiceType),
+            // 服务起不来→说唤醒词完全无响应。进主界面就请求一次;用户拒绝后系统会自动拒绝,
+            // 不会反复弹框,唤醒服务的「麦克风受限」通知会引导去设置。
+            val micLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+            ) { }
+            LaunchedEffect(Unit) {
+                if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) {
+                    micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                }
+            }
             MikaTheme(dark = dark, reduceMotion = animationsOff(this)) {
                 // 在输入框外面点一下或拖动就收起键盘,全 App 统一
                 KeyboardDismissArea(Modifier.fillMaxSize()) {

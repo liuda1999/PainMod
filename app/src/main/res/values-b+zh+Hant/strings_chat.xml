@@ -372,4 +372,7 @@
     <string name="backup_passphrase_import_body">這個備份已加密。輸入匯出時設定的密語以繼續。</string>
     <string name="backup_passphrase_short">密語至少需要 6 字</string>
     <string name="provider_url_public_http">公網明文地址會暴露 API Key 與對話內容,請改用 https 或本機/區網地址</string>
+    <string name="dash_survey_running">裝置體檢中,請稍候…</string>
+    <string name="dash_survey_done">裝置體檢完成 · 已產生 %1$d 節裝置手冊</string>
+    <string name="dash_survey_failed">裝置體檢未完成,下次啟動會自動重試</string>
 </resources>

@@ -372,4 +372,7 @@
     <string name="backup_passphrase_import_body">このバックアップは暗号化されています。書き出し時に設定したパスフレーズを入力してください。</string>
     <string name="backup_passphrase_short">パスフレーズは 6 文字以上必要です</string>
     <string name="provider_url_public_http">公開網路上の平文アドレスは API キーと会話を漏らします。https またはローカル/LAN アドレスを使用してください</string>
+    <string name="dash_survey_running">デバイス診断を実行中です…</string>
+    <string name="dash_survey_done">デバイス診断完了 · 手冊に %1$d セクションを生成</string>
+    <string name="dash_survey_failed">デバイス診断が完了しませんでした。次回起動時に再試行します</string>
 </resources>
