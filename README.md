@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/logo.png" alt="痛苦模组 PainMod" width="96" />
+<img src="docs/media/logo.png?v=2" alt="痛苦模组 PainMod" width="96" />
 
 # 痛苦模组 · PainMod
 

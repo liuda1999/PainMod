@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/logo.png" alt="PainMod" width="96" />
+<img src="docs/media/logo.png?v=2" alt="PainMod" width="96" />
 
 # PainMod
 
