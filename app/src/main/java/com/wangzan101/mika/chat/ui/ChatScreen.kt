@@ -452,7 +452,13 @@ fun ChatScreen(
             ) {
                 if (emptyConversation) {
                     item("empty") {
-                        EmptyState(ui.conversationId, Modifier.fillParentMaxHeight(), reduceMotion = reduceMotion, inputEmpty = input.isEmpty(), fieldFocused = composerFocused, onPick = pickTask, onLogoClick = { showUsage = true })
+                        EmptyState(
+                            ui.conversationId, Modifier.fillParentMaxHeight(),
+                            inputEmpty = input.isEmpty(), fieldFocused = composerFocused, onPick = pickTask,
+                            deskTasks = ui.deskTasks, queued = ui.queued, othersCount = others.size, mainModel = ui.mainModel,
+                            onOpenUsage = { showUsage = true }, onOpenMainModel = { showMainModel = true },
+                            onOpenConversation = vm::openConversation,
+                        )
                     }
                 }
                 ui.exchanges.forEachIndexed { i, ex ->

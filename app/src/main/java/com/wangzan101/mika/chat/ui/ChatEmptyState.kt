@@ -1,19 +1,10 @@
 package com.wangzan101.mika.chat.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,170 +19,121 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.settings.RecommendedTask
 import com.wangzan101.mika.ui.components.keepsKeyboard
 import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaMotion
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.LocalTime
 
 /**
- * 空对话:上面是 App 星云,下面是问候、一句价值主张和一条跟着星云换的示例(推广按顺序最先出)。
- * 键盘弹起时星云停下变淡,输入框还空着就在它上方出一排示例。点示例或星云里的图标,把提示词填进输入框。
+ * 空对话(首页):设备与性能、今日用量、待处理任务、定时任务的一屏仪表盘。
+ * 键盘弹起、输入框还空着时,最下面出一排示例(跟着输入框,点一条填进输入框)。
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EmptyState(
     conversation: String?,
     modifier: Modifier = Modifier,
-    reduceMotion: Boolean = false,
     inputEmpty: Boolean = true,
     /** 输入框此刻有焦点:失焦的那一刻建议栏就开始退,不等收键盘的动画放完。 */
     fieldFocused: Boolean = false,
     onPick: (RecommendedTask) -> Unit,
-    /** 点星云中心 logo(原顶栏标题入口迁来):空对话里才有星云,其他入口不变。 */
-    onLogoClick: (() -> Unit)? = null,
+    /** 正在办、要你处理、排队的几件(这条会话前台派出的)。 */
+    deskTasks: List<com.wangzan101.mika.core.frontdesk.DeskTaskView> = emptyList(),
+    queued: List<com.wangzan101.mika.task.QueuedFollowUp> = emptyList(),
+    /** 另有几个对话有任务在跑或排队。 */
+    othersCount: Int = 0,
+    mainModel: MainModelUi = MainModelUi(),
+    /** 今日用量卡底的「查看明细」:打开对话用量面板。 */
+    onOpenUsage: (() -> Unit)? = null,
+    /** 当前主模型行:打开主模型选择面板。 */
+    onOpenMainModel: () -> Unit = {},
+    /** 定时任务行:打开它所属的对话。 */
+    onOpenConversation: (String) -> Unit = {},
 ) {
-    val c = MikaTheme.colors
     val context = LocalContext.current
-    val hour = remember(conversation) { LocalTime.now().hour }
     // 每次打开一个空对话换一种排法
     val seed = remember(conversation) { System.nanoTime() }
-    val ideas by produceState<EmptyIdeas?>(null, seed) {
-        value = withContext(Dispatchers.IO) { loadEmptyIdeas(context, kotlin.random.Random(seed)) }
+    val suggestions by produceState(emptyList<Idea>(), seed) {
+        value = withContext(Dispatchers.IO) { loadSuggestions(context, kotlin.random.Random(seed)) }
+    }
+    // 仪表盘数据每两秒在后台重读一份;首次读出前先空着,不闪骨架
+    val info by produceState<HomeInfo?>(null, conversation) {
+        while (true) {
+            value = withContext(Dispatchers.IO) { loadHomeInfo(context) }
+            kotlinx.coroutines.delay(HOME_REFRESH_MS)
+        }
     }
     val density = LocalDensity.current
     // 键盘动画的目标高度:开始收起时它先变 0(焦点还在),建议栏跟着这一刻退,和收键盘的动画一起放
     val keyboardStaying = WindowInsets.imeAnimationTarget.getBottom(density) > 0
-    // 正在输入:有焦点且键盘没在收。星云变暗和建议栏用同一个信号,退出聚焦时一起动,不等键盘收完
     val active = fieldFocused && keyboardStaying
-    val dim by animateFloatAsState(if (active) 0.32f else 1f, if (reduceMotion) snap() else tween(360, easing = MikaMotion.Decelerate), label = "nebula-dim")
-    var linked by remember(conversation) { mutableStateOf<Linked?>(null) }
     Column(modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer { alpha = dim }) {
-            ideas?.takeIf { it.apps.isNotEmpty() }?.let { all ->
-                // 图标读完才有星云:淡入并微微放大,不一帧蹦出来
-                val enter = remember(all) { Animatable(if (reduceMotion) 1f else 0f) }
-                LaunchedEffect(all) { enter.animateTo(1f, tween(520)) }
-                AppNebula(
-                    all.apps, all.promos, paused = active, reduceMotion = reduceMotion,
-                    onShow = { idea, promo, tint -> linked = Linked(idea, promo) },
-                    onTap = { app -> app.idea?.let { onPick(it.task) } },
-                    onLogoClick = onLogoClick,
-                    modifier = Modifier.fillMaxSize().graphicsLayer {
-                        alpha = enter.value
-                        scaleX = 0.96f + 0.04f * enter.value
-                        scaleY = scaleX
-                    },
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            info?.let {
+                HomeDashboard(
+                    it, mainModel, deskTasks, queued, othersCount,
+                    onOpenUsage = { onOpenUsage?.invoke() },
+                    onOpenMainModel = onOpenMainModel,
+                    onOpenConversation = onOpenConversation,
                 )
             }
-        }
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 24.dp).graphicsLayer { alpha = 0.35f + 0.65f * (dim - 0.32f) / 0.68f },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(ChatCopy.greeting(hour), style = EmptyGreeting, color = c.ink, textAlign = TextAlign.Center)
-            Text(ChatCopy.EMPTY_VALUE, Modifier.padding(top = 6.dp), style = EmptyLead, color = c.ink3, textAlign = TextAlign.Center)
-            Box(Modifier.padding(top = 16.dp).heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
-                LinkedIdea(linked, reduceMotion) { l ->
-                    l.promo?.let { PromoSeen.mark(context, it.id) }
-                    onPick(l.idea.task)
-                }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = active && inputEmpty && suggestions.isNotEmpty(),
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                Row(
+                    // 建议栏是输入的一部分:在上面滑动、点选都不收起键盘
+                    Modifier.fillMaxWidth().keepsKeyboard().horizontalScroll(rememberScrollState())
+                        .padding(horizontal = ComposerInset).padding(bottom = 8.dp).testTag("empty-suggestions"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) { suggestions.forEach { Pill(it, onPick) } }
             }
         }
-        Spacer(Modifier.weight(0.2f))
-        val suggestions = ideas?.suggestions.orEmpty()
-        AnimatedVisibility(fieldFocused && keyboardStaying && inputEmpty && suggestions.isNotEmpty(), enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-            Row(
-                // 建议栏是输入的一部分:在上面滑动、点选都不收起键盘
-                Modifier.fillMaxWidth().keepsKeyboard().horizontalScroll(rememberScrollState()).padding(horizontal = ComposerInset).padding(bottom = 8.dp).testTag("empty-suggestions"),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) { suggestions.forEach { Pill(it, onPick) } }
-        }
     }
 }
 
-/** 问候下面那条:哪个 App 刚被光线打开,就是它的示例。 */
-private data class Linked(val idea: Idea, val promo: Promo?)
-
-@Composable
-private fun LinkedIdea(linked: Linked?, reduceMotion: Boolean, onPick: (Linked) -> Unit) {
-    val c = MikaTheme.colors
-    AnimatedContent(
-        linked,
-        transitionSpec = {
-            if (reduceMotion) EnterTransition.None togetherWith ExitTransition.None
-            else (fadeIn(tween(320, delayMillis = 140)) + slideInVertically(tween(320, delayMillis = 140)) { it / 4 }) togetherWith fadeOut(tween(180))
-        },
-        contentAlignment = Alignment.Center,
-        label = "linked-idea",
-    ) { item ->
-        if (item == null) return@AnimatedContent
-        val shape = RoundedCornerShape(20.dp)
-        Row(
-            Modifier.widthIn(max = 340.dp).clip(shape)
-                .background(c.fill)
-                .clickable(role = Role.Button) { onPick(item) }
-                .padding(start = 7.dp, end = 10.dp, top = 7.dp, bottom = 7.dp)
-                .testTag("empty-linked-idea"),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AppMark(item.idea, 26.dp)
-            Spacer(Modifier.width(8.dp))
-            Text(item.idea.task.title, Modifier.weight(1f, fill = false), style = MikaType.Hint, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Icon(MikaIcons.Chevron, null, Modifier.padding(start = 4.dp).size(12.dp), tint = c.ink3)
-        }
-    }
-}
+private const val HOME_REFRESH_MS = 2_000L
 
 /** App 图标;手机上没有对应 App 时是浅灰底上的线性图标。 */
 @Composable
-private fun AppMark(idea: Idea, size: androidx.compose.ui.unit.Dp, tile: Color = MikaTheme.colors.fill) {
+private fun AppMark(idea: Idea, size: androidx.compose.ui.unit.Dp, tile: androidx.compose.ui.graphics.Color = MikaTheme.colors.fill) {
     val c = MikaTheme.colors
     val shape = RoundedCornerShape(size * 0.26f)
-    val app = idea.app
+    val app: ImageBitmap? = idea.app
     if (app != null) {
         Image(app, null, Modifier.size(size).clip(shape))
     } else {
-        val site = idea.site
         Box(Modifier.size(size).clip(shape).background(tile), contentAlignment = Alignment.Center) {
-            // 网站标志是单色的,跟着字色走,深色模式下自然变白
-            if (site != null) Icon(painterResource(site), null, Modifier.size(size * 0.58f), tint = c.ink)
-            else Icon(idea.fallback, null, Modifier.size(size * 0.5f), tint = c.ink2)
+            Icon(idea.fallback, null, Modifier.size(size * 0.5f), tint = c.ink2)
         }
     }
 }
@@ -208,8 +150,6 @@ private fun Pill(idea: Idea, onPick: (RecommendedTask) -> Unit) {
     ) {
         AppMark(idea, 26.dp)
         Spacer(Modifier.width(8.dp))
-        Text(idea.task.title, style = MikaType.Hint, color = c.ink, maxLines = 1)
+        Text(idea.task.title, style = MikaType.Hint, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
-
-// ---------- 一问一答 ----------
