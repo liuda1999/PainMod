@@ -361,4 +361,15 @@
     <string name="dash_other_tasks">另有 %1$d 個對話在進行</string>
     <string name="task_finish_opening">你交給我的「%1$s」有結果了。%2$s</string>
     <string name="task_finish_pending_intro">你不在的時候,任務完成了:</string>
+    <string name="wake_channel">語音喚醒</string>
+    <string name="wake_mic_restricted_title">喚醒監聽被系統限制了</string>
+    <string name="wake_mic_restricted_body">點按開啟應用資訊 → 權限管理 → 麥克風 → 改為「始終允許」</string>
+    <string name="wake_model_missing_title">喚醒模型未就位</string>
+    <string name="wake_model_missing_body">在設定 › 模型 › 語音裡下載喚醒詞模型,或把模型檔案放到 %1$s</string>
+    <string name="backup_passphrase_title">備份密語</string>
+    <string name="backup_passphrase_label">密語(至少 6 字)</string>
+    <string name="backup_passphrase_export_body">備份包含全部密鑰與資料,將以你設定的密語加密。請妥善保管密語:沒有它備份無法恢復。</string>
+    <string name="backup_passphrase_import_body">這個備份已加密。輸入匯出時設定的密語以繼續。</string>
+    <string name="backup_passphrase_short">密語至少需要 6 字</string>
+    <string name="provider_url_public_http">公網明文地址會暴露 API Key 與對話內容,請改用 https 或本機/區網地址</string>
 </resources>

@@ -361,4 +361,15 @@
     <string name="dash_other_tasks">另有 %1$d 个对话在进行</string>
     <string name="task_finish_opening">你交给我的「%1$s」有结果了。%2$s</string>
     <string name="task_finish_pending_intro">你不在的时候,有任务完成了:</string>
+    <string name="wake_channel">语音唤醒</string>
+    <string name="wake_mic_restricted_title">唤醒监听被系统限制了</string>
+    <string name="wake_mic_restricted_body">点按打开应用信息 → 权限管理 → 麦克风 → 改为「始终允许」</string>
+    <string name="wake_model_missing_title">唤醒模型未就位</string>
+    <string name="wake_model_missing_body">在设置 › 模型 › 语音里下载唤醒词模型,或把模型文件放到 %1$s</string>
+    <string name="backup_passphrase_title">备份口令</string>
+    <string name="backup_passphrase_label">口令(至少 6 位)</string>
+    <string name="backup_passphrase_export_body">备份包含全部密钥与数据,将以你设置的口令加密。请妥善保管口令:没有它备份无法恢复。</string>
+    <string name="backup_passphrase_import_body">这个备份已加密。输入导出时设置的口令以继续。</string>
+    <string name="backup_passphrase_short">口令至少需要 6 位</string>
+    <string name="provider_url_public_http">公网明文地址会暴露 API Key 与对话内容,请改用 https 或本机/局域网地址</string>
 </resources>

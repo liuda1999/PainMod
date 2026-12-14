@@ -84,9 +84,15 @@ internal fun baseUrlProblem(raw: String): String? {
             tr(R.string.model_url_scheme)
         trimmed.contains("{account_id}") -> tr(R.string.model_url_account_id)
         Provider.cleanBaseUrl(trimmed) == null -> tr(R.string.provider_url_invalid)
+        // M2(2026-12-14 审计):公网明文 HTTP 会把 API Key 和对话内容裸奔过网,代码级拦截;
+        // 本机与局域网自托管(Ollama/LM Studio)是文档支持的用法,私网地址放行
+        isPlaintextPublicHttp(trimmed) -> tr(R.string.provider_url_public_http)
         else -> null
     }
 }
+
+/** 明文 http 且主机不在本机/私网/组网网段(core 的 [LocalHosts.unencryptedRemote] 同一判定)。 */
+internal fun isPlaintextPublicHttp(url: String): Boolean = LocalHosts.unencryptedRemote(url)
 
 /**
  * 「添加服务商」表单。[noList] 为真时上次测试没列出模型，可填 [model] 继续配置。

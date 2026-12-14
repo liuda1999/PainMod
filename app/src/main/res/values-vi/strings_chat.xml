@@ -359,4 +359,15 @@
     <string name="dash_other_tasks">%1$d cuộc trò chuyện khác đang chạy</string>
     <string name="task_finish_opening">Việc %1$s đã xong. %2$s</string>
     <string name="task_finish_pending_intro">Khi bạn vắng mặt, đã có việc hoàn thành:</string>
+    <string name="wake_channel">Kích hoạt bằng giọng nói</string>
+    <string name="wake_mic_restricted_title">Việc lắng nghe đánh thức bị hệ thống hạn chế</string>
+    <string name="wake_mic_restricted_body">Chạm Thông tin ứng dụng → Quyền → Micrô → Luôn cho phép</string>
+    <string name="wake_model_missing_title">Mô hình đánh thức chưa sẵn sàng</string>
+    <string name="wake_model_missing_body">Tải mô hình đánh thức trong Cài đặt › Mô hình › Giọng nói, hoặc đặt tệp vào %1$s</string>
+    <string name="backup_passphrase_title">Cụm mật khẩu sao lưu</string>
+    <string name="backup_passphrase_label">Cụm mật khẩu (tối thiểu 6 ký tự)</string>
+    <string name="backup_passphrase_export_body">Bản sao lưu chứa mọi mật khẩu và sẽ được mã hóa bằng cụm của bạn. Giữ nó an toàn: thiếu nó không thể khôi phục.</string>
+    <string name="backup_passphrase_import_body">Bản sao lưu đã được mã hóa. Nhập cụm mật khẩu đặt lúc xuất để tiếp tục.</string>
+    <string name="backup_passphrase_short">Cụm mật khẩu cần ít nhất 6 ký tự</string>
+    <string name="provider_url_public_http">Địa chỉ HTTP công khai sẽ lộ khóa API và hội thoại; hãy dùng https hoặc địa chỉ cục bộ/LAN</string>
 </resources>

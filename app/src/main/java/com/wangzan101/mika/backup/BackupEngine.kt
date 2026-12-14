@@ -11,17 +11,24 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.SecureRandom
 import java.util.Base64
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import javax.crypto.Cipher
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 /**
- * A whole-data backup of PainMod: a plain ZIP file, no password.
+ * A whole-data backup of PainMod: a ZIP wrapped in an optional passphrase-encrypted container.
  *
  * Why this exists: secrets are AES-GCM encrypted with AndroidKeyStore keys, and uninstall
  * invalidates those keys, so raw files cannot be carried to a differently signed install.
@@ -29,8 +36,11 @@ import java.util.zip.ZipOutputStream
  * KeyStore keys, and packs the plaintext into one ZIP. Import on the fresh install
  * re-encrypts every secret under the new install's fresh KeyStore keys.
  *
- * The ZIP contains all the user's secrets in plaintext. It must never be uploaded anywhere;
- * the UI warns the user to keep it private and delete it after importing.
+ * The ZIP contains all the user's secrets. Since 2026-12-14 the export UI requires a
+ * passphrase ([export] wraps the whole ZIP in AES-256-GCM with a PBKDF2-HmacSHA256 key,
+ * magic header "MIKABACKUP1"); a legacy unencrypted ZIP is still importable for backups
+ * made before this change. The container must never be uploaded anywhere; the UI warns
+ * the user to keep it private and delete it after importing.
  *
  * This class is pure JVM (no Android APIs) so unit tests can run it with a fake [KeyCipher].
  * The only Android-specific part is [create], which wires the real KeyStore ciphers.
@@ -128,6 +138,13 @@ class BackupEngine(
         private const val PROVIDER_KEYS_PATH = "settings/provider-keys.json"
         private const val PROVIDER_KEYS_ALIAS = "mika-provider-keys"
 
+        /** 口令加密容器的魔术字与 KDF 参数(2026-12-14,M1 修复:导出包强制口令加密)。 */
+        private val MAGIC = "MIKABACKUP1".toByteArray(Charsets.US_ASCII)
+        private const val PBKDF2_ITERATIONS = 120_000
+        private const val KEY_BITS = 256
+        private const val SALT_BYTES = 16
+        private const val IV_BYTES = 12
+
         fun create(context: android.content.Context): BackupEngine {
             val app = context.applicationContext
             return BackupEngine(
@@ -159,11 +176,14 @@ class BackupEngine(
     }
 
     /**
-     * Write a backup ZIP to [output] and return its manifest. The ZIP holds the decrypted
-     * plaintext of every file; callers must not upload or log it. A file that cannot be
+     * Write a backup ZIP to [output] and return its manifest. With a [passphrase] the whole
+     * ZIP is sealed in an AES-256-GCM container keyed by PBKDF2(passphrase) (the export UI
+     * requires one); without it a legacy plaintext ZIP is written. A file that cannot be
      * decrypted fails the whole export, except provider keys (see [BackupManifest.skippedProviderKeys]).
      */
-    fun export(output: OutputStream): BackupManifest {
+    fun export(output: OutputStream): BackupManifest = export(output, null)
+
+    fun export(output: OutputStream, passphrase: CharArray?): BackupManifest {
         // 小应用库写回出了岔子不该让整个 App 的备份做不成，照盘上的文件导出
         runCatching(beforeExport).onFailure(onHookError)
         val entries = mutableListOf<BackupEntryInfo>()
@@ -254,29 +274,97 @@ class BackupEngine(
                 listOf("noBackupFilesDir/adb/ (wireless-debugging key, must re-pair)"),
             appLanguageTag = readAppLanguage(),
         )
-        ZipOutputStream(output).use { zip ->
-            zip.putNextEntry(ZipEntry(MANIFEST_PATH))
-            zip.write(json.encodeToString(manifest).toByteArray(Charsets.UTF_8))
-            zip.closeEntry()
+        val zip = ByteArrayOutputStream()
+        ZipOutputStream(zip).use { z ->
+            z.putNextEntry(ZipEntry(MANIFEST_PATH))
+            z.write(json.encodeToString(manifest).toByteArray(Charsets.UTF_8))
+            z.closeEntry()
             payloads.forEach { (path, bytes) ->
-                zip.putNextEntry(ZipEntry(path))
-                zip.write(bytes)
-                zip.closeEntry()
+                z.putNextEntry(ZipEntry(path))
+                z.write(bytes)
+                z.closeEntry()
             }
         }
+        output.use {
+            if (passphrase == null || passphrase.isEmpty()) it.write(zip.toByteArray())
+            else it.write(seal(zip.toByteArray(), passphrase))
+        }
         return manifest
+    }
+
+    /** 导出包是否为口令加密容器(魔术字)。 */
+    fun isEncryptedContainer(bytes: ByteArray): Boolean =
+        bytes.size > MAGIC.size && String(bytes, 0, MAGIC.size, Charsets.US_ASCII) == String(MAGIC, Charsets.US_ASCII)
+
+    /** 口令 → AES-256 密钥(PBKDF2-HmacSHA256)。 */
+    private fun deriveKey(passphrase: CharArray, salt: ByteArray): SecretKeySpec =
+        SecretKeySpec(
+            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(PBEKeySpec(passphrase, salt, PBKDF2_ITERATIONS, KEY_BITS)).encoded,
+            "AES",
+        )
+
+    /** 整个 ZIP 封进加密容器:magic + salt + iv + AES-256-GCM(zip)。 */
+    private fun seal(plain: ByteArray, passphrase: CharArray): ByteArray {
+        val random = SecureRandom()
+        val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
+        val iv = ByteArray(IV_BYTES).also(random::nextBytes)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, deriveKey(passphrase, salt), GCMParameterSpec(128, iv))
+        val data = cipher.doFinal(plain)
+        return MAGIC + salt + iv + data
+    }
+
+    /** 解开加密容器;口令错误(GCM 校验失败)与格式错误给出可区分的说法。 */
+    private fun unseal(bytes: ByteArray, passphrase: CharArray): ByteArray {
+        if (!isEncryptedContainer(bytes)) throw BackupException("Backup is not an encrypted container")
+        val header = MAGIC.size + SALT_BYTES + IV_BYTES
+        if (bytes.size <= header) throw BackupException("Encrypted backup is truncated")
+        val salt = bytes.copyOfRange(MAGIC.size, MAGIC.size + SALT_BYTES)
+        val iv = bytes.copyOfRange(MAGIC.size + SALT_BYTES, header)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        return try {
+            cipher.init(Cipher.DECRYPT_MODE, deriveKey(passphrase, salt), GCMParameterSpec(128, iv))
+            cipher.doFinal(bytes.copyOfRange(header, bytes.size))
+        } catch (_: Exception) {
+            throw BackupException("Wrong passphrase or damaged backup")
+        }
     }
 
     /** Read and validate a backup without writing anything. Throws [BackupException] when invalid. */
     fun inspect(input: InputStream): BackupManifest = readBackup(input).first
 
+    fun inspect(input: InputStream, passphrase: CharArray?): BackupManifest = readBackup(input, passphrase).first
+
     /**
      * Restore a backup. Validates the whole ZIP (manifest, version, entry list, paths) before
      * writing anything. When [replace] is false and this install already has data, refuses.
      * Returns the manifest of the restored backup, after [onRestored] has reported it.
+     * 加密容器备份必须带正确 [passphrase];旧明文 ZIP 照常导入。
      */
-    fun import(input: InputStream, replace: Boolean): BackupManifest {
-        val (manifest, payloads) = readBackup(input)
+    fun import(input: InputStream, replace: Boolean): BackupManifest = import(input, replace, null)
+
+    fun import(input: InputStream, replace: Boolean, passphrase: CharArray?): BackupManifest {
+        // 整包先读进内存(有 MAX 上限),按魔术字拆容器;口令错在拆包时就报,不碰任何文件
+        val raw = try {
+            input.use { it.readBytes() }.also { bytes ->
+                if (bytes.size > MAX_BACKUP_BYTES) throw BackupException("Backup is too large (over 128 MB)")
+            }
+        } catch (e: BackupException) {
+            throw e
+        } catch (e: Exception) {
+            throw BackupException("Could not read the backup file: ${e.message}")
+        }
+        val zipStream = if (isEncryptedContainer(raw)) {
+            if (passphrase == null || passphrase.isEmpty()) throw BackupException("This backup is encrypted; enter its passphrase")
+            ByteArrayInputStream(unseal(raw, passphrase))
+        } else {
+            if (passphrase != null && passphrase.isNotEmpty()) {
+                // 用户对着旧明文备份输了口令:不报错,忽略口令照常导入
+                ByteArrayInputStream(raw)
+            } else ByteArrayInputStream(raw)
+        }
+        val (manifest, payloads) = readBackup(zipStream)
         if (!replace && hasExistingData()) {
             throw BackupException("This install already has chats and providers; import needs Replace all")
         }
@@ -433,7 +521,7 @@ class BackupEngine(
     }
 
     /** Read a whole backup into memory and validate it. Returns (manifest, payloads). */
-    private fun readBackup(input: InputStream): Pair<BackupManifest, List<Pair<String, ByteArray>>> {
+    private fun readBackup(input: InputStream, passphrase: CharArray? = null): Pair<BackupManifest, List<Pair<String, ByteArray>>> {
         val payloads = mutableListOf<Pair<String, ByteArray>>()
         var total = 0L
         var manifestBytes: ByteArray? = null
@@ -455,6 +543,10 @@ class BackupEngine(
         } catch (e: BackupException) {
             throw e
         } catch (e: Exception) {
+            if (passphrase != null && passphrase.isNotEmpty()) {
+                // 口令对不上时 GCM 数据已坏,这里通常是流损坏
+                throw BackupException("Wrong passphrase or damaged backup")
+            }
             throw BackupException("Could not read the backup file: ${e.message}")
         }
         val manifest = try {

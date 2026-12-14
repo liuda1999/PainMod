@@ -77,7 +77,13 @@ class MemoryRuntime(context: Context) {
      */
     fun items(): StateFlow<List<MemoryItem>> {
         val out = MutableStateFlow<List<MemoryItem>>(emptyList())
-        scope.launch(Dispatchers.IO) { runCatching { store() }.getOrNull()?.items?.collect { out.value = it } }
+        scope.launch(Dispatchers.IO) {
+            // L4(2026-12-14 审计):记忆存储读不出不能静默变空,至少落日志可查
+            val flow = runCatching { store() }
+                .onFailure { android.util.Log.w("MemoryRuntime", "memory store unavailable, memory hints disabled", it) }
+                .getOrNull()?.items
+            flow?.collect { out.value = it }
+        }
         return out.asStateFlow()
     }
 

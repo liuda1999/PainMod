@@ -361,4 +361,15 @@
     <string name="dash_other_tasks">他に %1$d 件の会話が進行中</string>
     <string name="task_finish_opening">任務「%1$s」が完了しました。%2$s</string>
     <string name="task_finish_pending_intro">不在の間にタスクが完了しました:</string>
+    <string name="wake_channel">音声ウェイク</string>
+    <string name="wake_mic_restricted_title">ウェイクの監視がシステムに制限されています</string>
+    <string name="wake_mic_restricted_body">アプリ情報 → 権限 → マイクを「常に許可」に設定</string>
+    <string name="wake_model_missing_title">ウェイクモデルが未準備</string>
+    <string name="wake_model_missing_body">設定 › モデル › 音声でウェイクモデルをダウンロードするか、モデルファイルを %1$s に置いてください</string>
+    <string name="backup_passphrase_title">バックアップのパスフレーズ</string>
+    <string name="backup_passphrase_label">パスフレーズ(6 文字以上)</string>
+    <string name="backup_passphrase_export_body">バックアップには全ての秘密が含まれ、パスフレーズで暗号化されます。パスフレーズをなくすと復元できません。</string>
+    <string name="backup_passphrase_import_body">このバックアップは暗号化されています。書き出し時に設定したパスフレーズを入力してください。</string>
+    <string name="backup_passphrase_short">パスフレーズは 6 文字以上必要です</string>
+    <string name="provider_url_public_http">公開網路上の平文アドレスは API キーと会話を漏らします。https またはローカル/LAN アドレスを使用してください</string>
 </resources>

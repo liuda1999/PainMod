@@ -68,7 +68,7 @@ class WakeService : Service() {
     /** 麦克风被系统限制(覆盖安装重置「始终允许」档位):发通知引导用户去设置恢复。 */
     private fun notifyMicRestricted() {
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "语音唤醒", NotificationManager.IMPORTANCE_HIGH))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_channel), NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(
             this, 13,
             Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -78,8 +78,8 @@ class WakeService : Service() {
         )
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("唤醒监听被系统限制了")
-            .setContentText("点按打开应用信息 → 权限管理 → 麦克风 → 改为「始终允许」")
+            .setContentTitle(com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_mic_restricted_title))
+            .setContentText(com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_mic_restricted_body))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
@@ -395,11 +395,11 @@ class WakeService : Service() {
 
     private fun notifyModelMissing() {
         val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "语音唤醒", NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null) })
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_channel), NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null) })
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("唤醒模型未就位")
-            .setContentText("在设置 › 模型 › 语音里下载唤醒词模型,或把模型文件放到 ${WakeStore.DEV_DIR_HINT}")
+            .setContentTitle(com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_model_missing_title))
+            .setContentText(com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.wake_model_missing_body, WakeStore.DEV_DIR_HINT))
             .setAutoCancel(true)
             .build()
         manager.notify(NOTIFICATION_ID + 1, n)

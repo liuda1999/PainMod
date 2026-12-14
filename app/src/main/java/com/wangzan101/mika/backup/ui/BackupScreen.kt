@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.wangzan101.mika.BuildConfig
@@ -36,7 +38,6 @@ import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import java.io.ByteArrayInputStream
-import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,11 +45,11 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.mika.settings.ui.models.use
 
 /**
- * Backup & data: export everything to a plain ZIP file, or restore from one.
+ * Backup & data: export everything to a passphrase-encrypted backup file, or restore from one.
  *
- * The ZIP is not encrypted on purpose: it is a simple file the user hands to the new install.
- * It contains all secrets in plaintext, so the screen warns to keep it private and delete it
- * after importing. Export only works while this install is still installed: only it holds
+ * Since 2026-12-14 the export requires a passphrase: the whole ZIP is sealed with AES-256-GCM
+ * (see [BackupEngine]), because it holds every secret in plaintext. Legacy unencrypted ZIPs
+ * are still importable. Export only works while this install is still installed: only it holds
  * the KeyStore keys that can decrypt the data. After an import the app must restart, because
  * providers, chats and memory are loaded once at startup and cached in memory; the root shows
  * [BackupRestoredDialog] from the moment an import succeeds until the app is closed.
@@ -60,16 +61,23 @@ fun BackupScreen(onBack: () -> Unit) {
     val engine = remember { BackupEngine.create(context) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
+    // 导出口令(2026-12-14,M1):导出必须设口令,整个 ZIP 封进 AES-GCM 容器
+    var showExportPass by remember { mutableStateOf(false) }
+    var exportPass by remember { mutableStateOf("") }
+    var pendingExportPass by remember { mutableStateOf<CharArray?>(null) }
+    // 导入加密包:先读文件判定是加密容器,要口令才解
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
     var pendingManifest by remember { mutableStateOf<BackupManifest?>(null) }
+    var pendingImportBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var pendingImportPass by remember { mutableStateOf<CharArray?>(null) }
+    var showImportPass by remember { mutableStateOf(false) }
+    var importPass by remember { mutableStateOf("") }
 
-    suspend fun doImport(uri: Uri, replace: Boolean) {
+    suspend fun doImport(bytes: ByteArray, replace: Boolean, pass: CharArray?) {
         try {
             withContext(Dispatchers.IO) {
-                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw IOException("Could not open the backup file")
                 // 导入成功后引擎记下这个进程已恢复过备份:根界面据此只留「关闭 PainMod」一个出口(见 [BackupRestoreGate])
-                engine.import(ByteArrayInputStream(bytes), replace)
+                engine.import(ByteArrayInputStream(bytes), replace, pass)
             }
         } catch (e: BackupException) {
             status = e.message ?: context.getString(R.string.backup_import_failed)
@@ -78,12 +86,12 @@ fun BackupScreen(onBack: () -> Unit) {
         }
     }
 
-    fun runImport(uri: Uri, replace: Boolean) {
+    fun runImport(bytes: ByteArray, replace: Boolean, pass: CharArray?) {
         scope.launch {
             busy = true
             status = null
             try {
-                doImport(uri, replace)
+                doImport(bytes, replace, pass)
             } finally {
                 busy = false
             }
@@ -92,13 +100,18 @@ fun BackupScreen(onBack: () -> Unit) {
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        val pass = pendingExportPass
+        if (pass == null || pass.size < MIN_PASSPHRASE) {
+            status = context.getString(R.string.backup_passphrase_short)
+            return@rememberLauncherForActivityResult
+        }
         scope.launch {
             busy = true
             status = null
             try {
                 val manifest = withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use { engine.export(it) }
-                        ?: throw IOException("Could not open the file")
+                    context.contentResolver.openOutputStream(uri)?.use { engine.export(it, pass) }
+                        ?: throw java.io.IOException("Could not open the file")
                 }
                 val skipped = manifest.skippedProviderKeys.size + manifest.skippedPrefs.values.sumOf { it.size }
                 status = if (skipped > 0) {
@@ -110,6 +123,8 @@ fun BackupScreen(onBack: () -> Unit) {
                 runCatching { context.contentResolver.delete(uri, null, null) }
                 status = context.getString(R.string.backup_export_failed)
             } finally {
+                pass.fill('\u0000')
+                pendingExportPass = null
                 busy = false
             }
         }
@@ -121,18 +136,24 @@ fun BackupScreen(onBack: () -> Unit) {
             busy = true
             status = null
             try {
-                val manifest = withContext(Dispatchers.IO) {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                        ?: throw IOException("Could not open the backup file")
-                    engine.inspect(ByteArrayInputStream(bytes))
+                val bytes = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: throw java.io.IOException("Could not open the backup file")
                 }
-                if (engine.hasExistingData()) {
+                if (engine.isEncryptedContainer(bytes)) {
+                    // 加密容器:先要口令再验,不给口令就解不了
                     pendingImportUri = uri
-                    pendingManifest = manifest
+                    pendingImportBytes = bytes
+                    showImportPass = true
                 } else {
-                    doImport(uri, replace = false)
-                }
-            } catch (e: BackupException) {
+                    val manifest = engine.inspect(ByteArrayInputStream(bytes))
+                    if (engine.hasExistingData()) {
+                        pendingImportUri = uri
+                        pendingManifest = manifest
+                    } else {
+                        doImport(bytes, replace = false, pass = null)
+                    }
+                }            } catch (e: BackupException) {
                 status = e.message ?: context.getString(R.string.backup_import_failed)
             } catch (_: Exception) {
                 status = context.getString(R.string.backup_import_failed)
@@ -161,8 +182,8 @@ fun BackupScreen(onBack: () -> Unit) {
                 MikaIcons.Download, stringResource(R.string.backup_export),
                 first = true, onClick = {
                     if (!busy) {
-                        val name = "mika-backup-${BuildConfig.VERSION_NAME}-${LocalDate.now()}.zip"
-                        exportLauncher.launch(name)
+                        exportPass = ""
+                        showExportPass = true
                     }
                 },
             ) { }
@@ -183,6 +204,97 @@ fun BackupScreen(onBack: () -> Unit) {
         )
     }
 
+    // 导出口令:必填,≥6 位;确定后进系统保存对话框
+    if (showExportPass) {
+        MikaDialog(
+            onDismissRequest = { showExportPass = false; exportPass = "" },
+            title = { Text(stringResource(R.string.backup_passphrase_title)) },
+            text = { Column {
+                Text(stringResource(R.string.backup_passphrase_export_body), style = MikaType.Caption, color = MikaTheme.colors.ink2)
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    exportPass, { exportPass = it },
+                    modifier = Modifier.padding(top = 4.dp),
+                    label = { Text(stringResource(R.string.backup_passphrase_label)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                )
+            } },
+            confirmButton = {
+                TextButton({
+                    if (exportPass.length >= MIN_PASSPHRASE) {
+                        pendingExportPass = exportPass.toCharArray()
+                        showExportPass = false
+                        val name = "mika-backup-${BuildConfig.VERSION_NAME}-${LocalDate.now()}.zip"
+                        exportLauncher.launch(name)
+                    } else {
+                        status = context.getString(R.string.backup_passphrase_short)
+                    }
+                }) { Text(stringResource(R.string.ok_got_it)) }
+            },
+            dismissButton = {
+                TextButton({ showExportPass = false; exportPass = "" }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+
+    // 导入加密包的口令;确定后验包 → 走替换确认
+    if (showImportPass) {
+        MikaDialog(
+            onDismissRequest = { showImportPass = false; importPass = ""; pendingImportBytes = null; pendingImportUri = null },
+            title = { Text(stringResource(R.string.backup_passphrase_title)) },
+            text = { Column {
+                Text(stringResource(R.string.backup_passphrase_import_body), style = MikaType.Caption, color = MikaTheme.colors.ink2)
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    importPass, { importPass = it },
+                    modifier = Modifier.padding(top = 4.dp),
+                    label = { Text(stringResource(R.string.backup_passphrase_label)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                )
+            } },
+            confirmButton = {
+                TextButton({
+                    val bytes = pendingImportBytes
+                    val uri = pendingImportUri
+                    val passChars = importPass.toCharArray()
+                    showImportPass = false
+                    importPass = ""
+                    if (bytes == null) return@TextButton
+                    runCatching {
+                        engine.inspect(ByteArrayInputStream(bytes), passChars)
+                    }.fold(
+                        onSuccess = { manifest ->
+                            if (engine.hasExistingData() && uri != null) {
+                                // 口令在验包时已确认:替换确认后用它解包导入
+                                pendingImportUri = uri
+                                pendingImportBytes = bytes
+                                pendingImportPass = passChars
+                                pendingManifest = manifest
+                            } else {
+                                pendingImportPass = null
+                                runImport(bytes, replace = false, pass = passChars)
+                            }
+                        },
+                        onFailure = { e ->
+                            status = (e as? BackupException)?.message ?: context.getString(R.string.backup_import_failed)
+                            pendingImportBytes = null
+                            pendingImportUri = null
+                            pendingImportPass = null
+                        },
+                    )
+                }) { Text(stringResource(R.string.ok_got_it)) }
+            },
+            dismissButton = {
+                TextButton({
+                    showImportPass = false; importPass = ""
+                    pendingImportBytes = null; pendingImportUri = null
+                }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+
     // Import over existing data: replace everything, or cancel.
     if (pendingManifest != null) {
         MikaDialog(
@@ -191,20 +303,29 @@ fun BackupScreen(onBack: () -> Unit) {
             text = { Text(stringResource(R.string.backup_import_confirm_body)) },
             confirmButton = {
                 TextButton({
-                    val uri = pendingImportUri
+                    val bytes = pendingImportBytes
+                    val pass = pendingImportPass
                     pendingManifest = null
                     pendingImportUri = null
-                    if (uri != null) runImport(uri, replace = true)
+                    pendingImportBytes = null
+                    pendingImportPass = null
+                    if (bytes != null) runImport(bytes, replace = true, pass = pass)
                 }) { Text(stringResource(R.string.backup_replace)) }
             },
             dismissButton = {
-                TextButton({ pendingManifest = null; pendingImportUri = null }) {
+                TextButton({
+                    pendingManifest = null; pendingImportUri = null
+                    pendingImportBytes = null; pendingImportPass = null
+                }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
         )
     }
 }
+
+/** 导出口令的最短长度。 */
+private const val MIN_PASSPHRASE = 6
 
 /**
  * Import done: show what came back, then close the app so the fresh data loads.

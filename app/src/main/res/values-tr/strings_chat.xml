@@ -376,4 +376,15 @@
     <string name="dash_other_tasks">%1$d konuşma daha sürüyor</string>
     <string name="task_finish_opening">%1$s görevi tamamlandı. %2$s</string>
     <string name="task_finish_pending_intro">Yokken bazı işler tamamlandı:</string>
+    <string name="wake_channel">Sesli uyandırma</string>
+    <string name="wake_mic_restricted_title">Uyanma dinlemesi sistem tarafından kısıtlandı</string>
+    <string name="wake_mic_restricted_body">Uygulama bilgisi → İzinler → Mikrofon → Her zaman izin ver</string>
+    <string name="wake_model_missing_title">Uyanma modeli hazır değil</string>
+    <string name="wake_model_missing_body">Ayarlar › Modeller › Ses bölümünden uyanma modelini indirin veya dosyaları %1$s içine koyun</string>
+    <string name="backup_passphrase_title">Yedekleme parolası</string>
+    <string name="backup_passphrase_label">Parola (en az 6 karakter)</string>
+    <string name="backup_passphrase_export_body">Yedekleme tüm gizli verileri içerir ve parolanızla şifrelenir. Parolayı koruyun: olmadan geri yüklenemez.</string>
+    <string name="backup_passphrase_import_body">Bu yedekleme şifreli. Devam etmek için dışa aktarmada belirlediğiniz parolayı girin.</string>
+    <string name="backup_passphrase_short">Parola en az 6 karakter olmalı</string>
+    <string name="provider_url_public_http">Genel internetteki düz HTTP adresi API anahtarını ve sohbetleri ifşa eder; https veya yerel adres kullanın</string>
 </resources>

@@ -391,4 +391,15 @@
     <string name="dash_other_tasks">Mais %1$d conversas em andamento</string>
     <string name="task_finish_opening">A tarefa %1$s terminou. %2$s</string>
     <string name="task_finish_pending_intro">Enquanto você estava fora, tarefas terminaram:</string>
+    <string name="wake_channel">Ativação por voz</string>
+    <string name="wake_mic_restricted_title">A escuta de ativação foi restringida pelo sistema</string>
+    <string name="wake_mic_restricted_body">Toque em Info do app → Permissões → Microfone → Sempre permitir</string>
+    <string name="wake_model_missing_title">Modelo de ativação não pronto</string>
+    <string name="wake_model_missing_body">Baixe o modelo de ativação em Ajustes › Modelos › Voz, ou coloque os arquivos em %1$s</string>
+    <string name="backup_passphrase_title">Frase-senha do backup</string>
+    <string name="backup_passphrase_label">Frase-senha (mín. 6 caracteres)</string>
+    <string name="backup_passphrase_export_body">O backup contém todos os segredos e será cifrado com sua frase. Guarde-a: sem ela não é possível restaurar.</string>
+    <string name="backup_passphrase_import_body">Este backup está cifrado. Introduza a frase definida na exportação para continuar.</string>
+    <string name="backup_passphrase_short">A frase-senha precisa de pelo menos 6 caracteres</string>
+    <string name="provider_url_public_http">Um endereço HTTP público expõe a chave da API e as conversas; use https ou um endereço local/LAN</string>
 </resources>

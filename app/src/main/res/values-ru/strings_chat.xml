@@ -406,4 +406,15 @@
     <string name="dash_other_tasks">Ещё %1$d в работе</string>
     <string name="task_finish_opening">Задача %1$s завершена. %2$s</string>
     <string name="task_finish_pending_intro">Пока вас не было, завершились задачи:</string>
+    <string name="wake_channel">Голосовая активация</string>
+    <string name="wake_mic_restricted_title">Активация прослушивания ограничена системой</string>
+    <string name="wake_mic_restricted_body">Сведения о приложении → Разрешения → Микрофон → Всегда разрешать</string>
+    <string name="wake_model_missing_title">Модель активации не готова</string>
+    <string name="wake_model_missing_body">Скачайте модель в Настройки › Модели › Голос или положите файлы в %1$s</string>
+    <string name="backup_passphrase_title">Парольная фраза резервной копии</string>
+    <string name="backup_passphrase_label">Парольная фраза (минимум 6 символов)</string>
+    <string name="backup_passphrase_export_body">Резервная копия содержит все секреты и будет зашифрована вашей фразой. Сохраните её: без неё восстановление невозможно.</string>
+    <string name="backup_passphrase_import_body">Резервная копия зашифрована. Введите фразу, заданную при экспорте.</string>
+    <string name="backup_passphrase_short">Парольная фраза — минимум 6 символов</string>
+    <string name="provider_url_public_http">Открытый HTTP-адрес в интернете раскрывает ключ API и переписку; используйте https или локальный адрес</string>
 </resources>

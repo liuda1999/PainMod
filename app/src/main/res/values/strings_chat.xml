@@ -376,4 +376,15 @@
     <string name="dash_other_tasks">%1$d more conversations in progress</string>
     <string name="task_finish_opening">Task %1$s is finished. %2$s</string>
     <string name="task_finish_pending_intro">While you were away, tasks finished:</string>
+    <string name="wake_channel">Voice wake</string>
+    <string name="wake_mic_restricted_title">Wake listening is restricted by the system</string>
+    <string name="wake_mic_restricted_body">Tap app info → Permissions → Microphone → set to Always allow</string>
+    <string name="wake_model_missing_title">Wake model is not ready</string>
+    <string name="wake_model_missing_body">Download the wake model in Settings › Models › Voice, or put model files in %1$s</string>
+    <string name="backup_passphrase_title">Backup passphrase</string>
+    <string name="backup_passphrase_label">Passphrase (at least 6 characters)</string>
+    <string name="backup_passphrase_export_body">The backup holds every secret and will be encrypted with your passphrase. Keep it safe: without it the backup cannot be restored.</string>
+    <string name="backup_passphrase_import_body">This backup is encrypted. Enter the passphrase set at export time to continue.</string>
+    <string name="backup_passphrase_short">Passphrase needs at least 6 characters</string>
+    <string name="provider_url_public_http">A plain HTTP address on the public internet exposes the API key and chats; use https or a local/LAN address</string>
 </resources>
