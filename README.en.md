@@ -93,7 +93,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | Symptom | Fix |
 |---|---|
 | Wake word not recognized | ① Microphone permission must be "Always allow" (MIUI resets it on app updates); ② download the wake voice pack under Settings › Models › Voice input; ③ check the notification says "listening" rather than "waiting for model" |
-| The agent hears its own voice / answers itself | This fork ships a three-layer echo guard; if it still happens, file an issue with logcat filtered by `WakeConv` / `WakeEval` |
+| The agent hears its own voice / answers itself | This fork ships a three-layer echo guard; if it still happens, file an issue with logcat filtered by tag WakeConv or WakeEval |
 | Task dispatched while the phone is locked | It guides you to unlock or parks the task; after unlocking, say "continue" |
 | Speech cuts off mid-reply | Another app (or a call) took the audio focus; playback resumes when it is released |
 

@@ -104,12 +104,13 @@ object ReadmeSections {
             text.substring(0, s + start(name).length) + "\n" + body + "\n" + text.substring(e)
         }
 
-    /** `updateReadme` 的入口:`<仓库根目录>`。 */
+    /** `updateReadme` 的入口:`<仓库根目录>`。译文(README_ZH)已不再维护时只更新仓库首页。 */
     @JvmStatic
     fun main(args: Array<String>) {
         val root = File(args[0])
         listOf(README to true, README_ZH to false).forEach { (name, english) ->
             val file = File(root, name)
+            if (!file.isFile) return@forEach
             val before = file.readText()
             val after = render(before, sections(root, english))
             if (after != before) file.writeText(after)

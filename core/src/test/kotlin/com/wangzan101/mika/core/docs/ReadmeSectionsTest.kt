@@ -17,6 +17,8 @@ class ReadmeSectionsTest {
     }
 
     @Test fun chineseReadmeMatchesGenerated() {
+        // 简体中文译文已随双语化策略移除;恢复了 docs/readme/README.zh-CN.md 时本测试自动重新生效。
+        org.junit.Assume.assumeTrue(File(root, ReadmeSections.README_ZH).isFile)
         val readme = File(root, ReadmeSections.README_ZH).readText()
         val expected = ReadmeSections.render(readme, ReadmeSections.sections(root, english = false))
         assertEquals("${ReadmeSections.README_ZH} 里生成的段落过期了,运行 ./gradlew updateReadme", expected, readme)

@@ -13,6 +13,8 @@ import java.security.MessageDigest
  *    README.md 改了而译文没跟着改,这里失败并列出哪几份过期了;
  *  - 译文和 README.md 的 `## ` 小节一样多,用到的本地图片一样(各自按所在目录解析成仓库里的路径再比);网上的徽章图各语言自己写,不比。
  * 生成段落只在 README.md 和简体中文 [ReadmeSections.README_ZH] 里,由 [ReadmeSectionsTest] 守着;其他译文不能有。
+ * 2026-12-15 起本仓库改为中英双语(README.md + README.en.md),docs/readme/ 的译文不再维护——
+ * 列表里已不存在的文件一律跳过;恢复了某份译文,下面的校验对它自动重新生效。
  */
 class ReadmeTranslationsTest {
     private val root = File("..").canonicalFile
@@ -20,7 +22,7 @@ class ReadmeTranslationsTest {
 
     @Test fun translationsAreUpToDate() {
         val current = fingerprint(source)
-        val stale = TRANSLATIONS.mapNotNull { name ->
+        val stale = existingTranslations().mapNotNull { name ->
             val marker = MARKER.find(File(root, name).readText())?.groupValues?.get(1)
             when (marker) {
                 null -> "$name 开头缺少 <!-- translated-from: README.md @ $current -->"
@@ -34,7 +36,7 @@ class ReadmeTranslationsTest {
     @Test fun translationsKeepStructure() {
         val sections = sections(source)
         val images = localImages(source, ReadmeSections.README)
-        val bad = TRANSLATIONS.flatMap { name ->
+        val bad = existingTranslations().flatMap { name ->
             val text = File(root, name).readText()
             listOfNotNull(
                 sections(text).takeIf { it != sections }?.let { "$name 有 $it 个 ## 小节,README.md 有 $sections 个" },
@@ -45,7 +47,7 @@ class ReadmeTranslationsTest {
     }
 
     @Test fun translationsHaveNoGeneratedBlocks() {
-        val bad = (TRANSLATIONS - ReadmeSections.README_ZH).filter { "<!-- generated:" in File(root, it).readText() }
+        val bad = (existingTranslations() - ReadmeSections.README_ZH).filter { "<!-- generated:" in File(root, it).readText() }
         assertTrue("生成段落只放在 README.md、${ReadmeSections.README_ZH},其他译文里换成指向它们的一句话:$bad", bad.isEmpty())
     }
 
@@ -63,6 +65,9 @@ class ReadmeTranslationsTest {
             listOf("zh-Hant", "ja", "ko", "es", "tr", "vi", "pt", "ru", "id", "ar", "fa").map { "docs/readme/README.$it.md" }
         private val MARKER = Regex("""<!-- translated-from: README\.md @ ([0-9a-f]+) -->""")
         private val GENERATED = Regex("""<!-- generated:([\w-]+):start -->.*?<!-- generated:\1:end -->""", RegexOption.DOT_MATCHES_ALL)
+
+        /** 现在还在仓库里的译文;2026-12-15 移除上游 13 语言译文后此列表为空,双语 README 不再走逐语言同步。 */
+        fun existingTranslations(): List<String> = TRANSLATIONS.filter { File("..").canonicalFile.let { root -> File(root, it).isFile } }
 
         /** README.md 去掉生成段落(连同标记)、统一换行后的 SHA-256,取前 12 位十六进制。生成段落随代码变,不算译文要跟的改动。 */
         fun fingerprint(readme: String): String {
