@@ -50,7 +50,10 @@ class AboutScreenTest {
         compose.setContent {
             MikaTheme {
                 AboutScreen(
-                    versionName = "0.1.0", build = "abc1234", beta = true, issueUrl = "issue://prefilled",
+                    versionName = "0.1.0", build = "abc1234", beta = true,
+                    update = com.wangzan101.mika.about.UpdateState(),
+                    feedbackMailto = "mailto:painmod@example.com",
+                    onCheck = {},
                     onOpenUrl = { calls.urls += it },
                     onSaveQr = { calls.saves++; true }, onOpenLicense = { calls.licenses++ }, onBack = {},
                     diagnostics = { sampleDiagnostics },
@@ -73,8 +76,8 @@ class AboutScreenTest {
         compose.onNodeWithText("版本 0.1.0").assertIsDisplayed()
         compose.onNodeWithText("Beta").assertIsDisplayed()
         compose.onNodeWithText("· 构建 abc1234").assertIsDisplayed()
-        // 更新渠道已摘除:检查更新/更新记录/仓库/社交等行不再出现
-        for (t in listOf("联系作者", "反馈问题", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
+        // 更新组卡恢复(2026-12-14):检查更新行回到面板首行;联系反馈、数据说明与署名照旧
+        for (t in listOf(AboutCopy.CHECK, AboutCopy.CONTACT, AboutCopy.FEEDBACK, AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
             scrollTo(t)
             compose.onNodeWithText(t).assertIsDisplayed()
         }
@@ -90,15 +93,15 @@ class AboutScreenTest {
     }
 
     @Test
-    fun feedbackSheetHasGitHubAndDiagnostics() {
+    fun feedbackSheetHasEmailAndDiagnostics() {
         val calls = about()
         compose.onNodeWithText("反馈问题").performClick()
         compose.awaitOne(AboutCopy.FEEDBACK_SHEET_SUB)
         compose.onAllNodesWithTag("feedback-option").assertCountEquals(2)
         compose.onNodeWithText("复制诊断信息").assertIsDisplayed()
-        compose.onNodeWithText(AboutCopy.FEEDBACK_GITHUB).performClick()
+        compose.onNodeWithText(AboutCopy.FEEDBACK_EMAIL).performClick()
         compose.waitForIdle()
-        assertEquals(listOf("issue://prefilled"), calls.urls)
+        assertEquals(listOf("mailto:painmod@example.com"), calls.urls)
     }
 
     /** 「复制诊断信息」先打开预览:整段文字看得见,点「复制」才进剪贴板。 */
@@ -123,13 +126,13 @@ class AboutScreenTest {
 
     /** 联系作者面板:作者微信码、提示和保存按钮都在,点保存走一次回调。 */
     @Test
-    fun groupRowOpensGroupSheet() {
+    fun contactRowOpensContactSheet() {
         val calls = about()
-        scrollTo("联系作者")
-        compose.onNodeWithText("联系作者").performClick()
-        compose.awaitOne(AboutCopy.GROUP_SHEET_SUB).assertIsDisplayed()
+        scrollTo(AboutCopy.CONTACT)
+        compose.onNodeWithText(AboutCopy.CONTACT).performClick()
+        compose.awaitOne(AboutCopy.CONTACT_SHEET_SUB).assertIsDisplayed()
         compose.onNodeWithTag("wechat-qr").assertExists()
-        compose.onNodeWithText(AboutCopy.GROUP_HINT).assertExists()
+        compose.onNodeWithText(AboutCopy.CONTACT_HINT).assertExists()
         compose.onNodeWithText(AboutCopy.SAVE_QR).performClick()
         compose.waitForIdle()
         assertEquals(1, calls.saves)

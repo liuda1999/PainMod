@@ -36,7 +36,7 @@ class SelfCheckScreenTest {
         compose.setContent {
             SelfCheckContent(
                 state, busy, onStart = { calls += "start" }, onCancel = { calls += "cancel" },
-                onCopy = { calls += "copy" }, onGithub = { calls += "github" }, onBack = { calls += "back" },
+                onCopy = { calls += "copy" }, onEmail = { calls += "email" }, onBack = { calls += "back" },
             )
         }
     }
@@ -70,7 +70,7 @@ class SelfCheckScreenTest {
         compose.onNodeWithText(SelfCheckCopy.advice(Advice.FramesStopped)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("selfcheck-report").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("selfcheck-copy").performScrollTo().performClick()
-        compose.onNodeWithTag("selfcheck-github").performScrollTo().performClick()
-        assertEquals(listOf("copy", "github"), calls)
+        compose.onNodeWithTag("selfcheck-email").performScrollTo().performClick()
+        assertEquals(listOf("copy", "email"), calls)
     }
 }
