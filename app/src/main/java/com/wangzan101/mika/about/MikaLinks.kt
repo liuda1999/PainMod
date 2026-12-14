@@ -4,14 +4,15 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import java.net.URLEncoder
 
-/** PainMod 对外的联系方式:反馈邮箱。更新渠道已摘除,不再有仓库/社交地址。换地址只改这一处。 */
+/** PainMod 对外的联系方式:反馈邮箱。仓库地址只随更新渠道用(关于页不放仓库链接)。换地址只改这一处。 */
 object MikaLinks {
     /** 反馈邮箱:关于页与自检页的「反馈问题」都发到这里。 */
     const val CONTACT_EMAIL = "sou21458932@163.com"
 
-    /** 检查更新仍指向 GitHub 发布页(不登录,每小时有次数限制);仓库地址随更新渠道一并摘除。 */
-    const val LATEST_RELEASE_API = ""
-    const val RELEASES = ""
+    /** 检查更新指向本定制版仓库的发布页(2026-12-14 恢复,原指向上游 wangzan101/Mika);
+     *  直连 GitHub API 不登录,每小时有次数限制,镜像设置照常可用。 */
+    const val LATEST_RELEASE_API = "https://api.github.com/repos/liuda1999/PainMod/releases/latest"
+    const val RELEASES = "https://github.com/liuda1999/PainMod/releases"
 
     /** 反馈时预先填进邮件正文的设备与版本信息。 */
     data class Device(

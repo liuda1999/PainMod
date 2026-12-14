@@ -8,16 +8,18 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  * 下载地址的白名单,App 更新和语音包共用。地址只能是「官方地址」本身,或「内置/用户添加的镜像前缀 + 官方地址」。
  * 镜像本身仍由用户信任;下载完照样校验大小、摘要(更新包还验签名),地址放宽不会让别的文件装进来。
  *
- * - 更新包([suffix] 为 `.apk`):官方地址只能是 PainMod 仓库的 HTTPS 发布附件。
+ * - 更新包([suffix] 为 `.apk`):官方地址只能是本定制版仓库(liuda1999/PainMod)的 HTTPS 发布附件。
  * - 语音包([suffix] 为空):官方地址是清单给出的 Release 地址或上游地址,调用方传入这个文件的精确地址。
- *   Release 地址同样是 PainMod 仓库的发布附件;上游地址只认 HuggingFace 固定提交(`/resolve/<提交>/`),
+ *   Release 地址同样是上游仓库的发布附件;上游地址只认 HuggingFace 固定提交(`/resolve/<提交>/`),
  *   以及清单里单独写明、同样固定提交的 GitHub 原始文件(许可证原文)。镜像只镜像 GitHub 发布附件。
  */
 object DownloadUrls {
-    // 应用更新渠道已摘除(MikaLinks.RELEASES 暂空),发布附件白名单不再跟随它;
-    // 语音包仍走模型清单里原仓库的发布附件,基底固定在这里,后续换仓库时一并改。
-    private const val RELEASE_BASE = "https://github.com/wangzan101/Mika/releases"
-    private val release = "$RELEASE_BASE/download/".toHttpUrl()
+    // 2026-12-14 拆分两个基底:更新 APK 走本定制版仓库(liuda1999/PainMod);
+    // 语音包附件(voice-models-v1)仍在上游仓库发布,基底保持原仓库,等语音包一起迁移时再改。
+    private const val APK_RELEASE_BASE = "https://github.com/liuda1999/PainMod/releases"
+    private const val VOICE_PACK_RELEASE_BASE = "https://github.com/wangzan101/Mika/releases"
+    private val apkRelease = "$APK_RELEASE_BASE/download/".toHttpUrl()
+    private val voicePackRelease = "$VOICE_PACK_RELEASE_BASE/download/".toHttpUrl()
     private val commit = "[0-9a-f]{40}"
     /** 上游主机和它的固定提交路径形式:`/<作者>/<仓库>/resolve/<提交>/…`、`/<作者>/<仓库>/<提交>/…`。 */
     private val upstream = mapOf(
@@ -25,12 +27,14 @@ object DownloadUrls {
         "raw.githubusercontent.com" to Regex("/[^/]+/[^/]+/$commit/.+"),
     )
 
-    /** [url] 是 PainMod 仓库的 HTTPS 发布附件,且以 [suffix] 结尾(不分大小写;为空不限)。 */
+    /** [url] 是发布附件的 HTTPS 地址,且以 [suffix] 结尾(不分大小写;为空不限):
+     *  [suffix] 为 `.apk`(更新包)时认定制版仓库,为空(语音包)时认上游仓库。 */
     fun requireRelease(url: String, suffix: String?) {
         val parsed = url.toHttpUrl()
+        val base = if (suffix == null) voicePackRelease else apkRelease
         requireHttps(parsed)
-        require(parsed.host == release.host)
-        require(parsed.encodedPath.startsWith(release.encodedPath))
+        require(parsed.host == base.host)
+        require(parsed.encodedPath.startsWith(base.encodedPath))
         requireSuffix(parsed, suffix)
     }
 
@@ -55,7 +59,7 @@ object DownloadUrls {
 
     private fun requireOfficialPackUrl(url: String) {
         val parsed = url.toHttpUrl()
-        if (parsed.host == release.host) return requireRelease(url, null)
+        if (parsed.host == voicePackRelease.host) return requireRelease(url, null)
         requireHttps(parsed)
         val path = requireNotNull(upstream[parsed.host]) { "not a trusted voice-pack host" }
         require(parsed.query == null && parsed.fragment == null)

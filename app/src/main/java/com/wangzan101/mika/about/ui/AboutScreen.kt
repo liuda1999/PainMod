@@ -31,8 +31,11 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,12 +55,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.about.CheckStatus
 import com.wangzan101.mika.about.QrImage
+import com.wangzan101.mika.about.ReleaseInfo
+import com.wangzan101.mika.about.UpdateState
+import com.wangzan101.mika.ui.MarkdownText
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.MikaSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
@@ -70,13 +78,13 @@ import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.DiagnosticsSheet
 
 /** 关于页上点开的底部面板。 */
-private enum class AboutSheet { Feedback, Contact, Diagnostics }
+private enum class AboutSheet { Update, Changelog, Feedback, Contact, Diagnostics }
 
 /**
  * 关于 痛苦模组(2026-12-13 重排):顶部品牌卡(图标、名字、一句话介绍、版本徽章),
  * 下面两卡分别是「交流与反馈」(联系作者的微信二维码、邮件反馈)与「诊断」;
  * 一段数据说明横幅;最底下是开源许可与作者署名。
- * 外部链接交给 [onOpenUrl](邮件用系统邮件 App)。更新渠道已摘除。
+ * 外部链接交给 [onOpenUrl](邮件用系统邮件 App)。检查更新指向本定制版仓库 liuda1999/PainMod(2026-12-14 恢复)。
  * [diagnostics] 写出诊断信息(反馈面板里「复制诊断信息」点开预览时在后台线程调)。
  */
 @Composable
@@ -84,21 +92,82 @@ fun AboutScreen(
     versionName: String,
     build: String,
     beta: Boolean,
+    update: UpdateState,
     feedbackMailto: String,
+    onCheck: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onSaveQr: () -> Boolean,
     onOpenLicense: () -> Unit,
     onBack: () -> Unit,
     diagnostics: () -> String = { "" },
+    autoUpdate: Boolean = false,
+    onAutoUpdate: (Boolean) -> Unit = {},
+    mirrorEnabled: Boolean = false,
+    mirrorCount: Int = 0,
+    onMirrorEnabled: (Boolean) -> Unit = {},
+    onOpenMirrors: () -> Unit = {},
 ) {
     val c = MikaTheme.colors
     val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf<AboutSheet?>(null) }
+    // 点了「检查更新」后等这一轮结果:有新版直接弹出说明,没有就提示一句
+    var waitingRound by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(update.manualRounds) {
+        if (waitingRound >= 0 && update.manualRounds > waitingRound) {
+            waitingRound = -1
+            when {
+                update.update != null -> sheet = AboutSheet.Update
+                update.status == CheckStatus.Failed ->
+                    Toast.makeText(context, AboutCopy.OFFLINE_TOAST, Toast.LENGTH_SHORT).show()
+                else -> Toast.makeText(context, AboutCopy.UP_TO_DATE_TOAST, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     val saveQr = {
         Toast.makeText(context, if (onSaveQr()) AboutCopy.QR_SAVED else AboutCopy.QR_SAVE_FAILED, Toast.LENGTH_SHORT).show()
     }
     PageScaffold(AboutCopy.TITLE, onBack) {
         Hero(versionName, build, beta)
+
+        GroupCard {
+            val v = AboutCopy.checkValue(update)
+            ListRow(
+                MikaIcons.Refresh, AboutCopy.CHECK, if (update.hasUpdate) AboutCopy.CHECK_SUB_NEW else AboutCopy.CHECK_SUB, first = true,
+                onClick = {
+                    if (update.hasUpdate) sheet = AboutSheet.Update
+                    else if (update.status != CheckStatus.Checking) {
+                        waitingRound = update.manualRounds
+                        onCheck()
+                    }
+                },
+            ) {
+                TrailingValue(v)
+                RowChevron()
+            }
+            ListRow(
+                MikaIcons.Refresh,
+                stringResource(R.string.about_auto_update),
+                note = stringResource(R.string.about_auto_update_detail),
+            ) {
+                MikaSwitch(autoUpdate, onAutoUpdate, Modifier.testTag("auto-update-switch"))
+            }
+            ListRow(
+                MikaIcons.Link,
+                stringResource(R.string.about_mirror_download),
+                note = stringResource(R.string.about_mirror_download_detail),
+            ) {
+                MikaSwitch(mirrorEnabled, onMirrorEnabled, Modifier.testTag("mirror-download-switch"))
+            }
+            ListRow(
+                MikaIcons.Shield,
+                stringResource(R.string.about_mirror_sources),
+                onClick = onOpenMirrors,
+            ) {
+                RowValue(stringResource(R.string.about_mirrors_count, mirrorCount))
+                RowChevron()
+            }
+            ListRow(MikaIcons.Lines, AboutCopy.CHANGELOG, onClick = { sheet = AboutSheet.Changelog }) { RowChevron() }
+        }
 
         GroupCard {
             ListRow(MikaIcons.Chats, AboutCopy.CONTACT, AboutCopy.CONTACT_SUB, first = true, onClick = { sheet = AboutSheet.Contact }) { RowChevron() }
@@ -136,6 +205,10 @@ fun AboutScreen(
 
     val close = { sheet = null }
     when (sheet) {
+        AboutSheet.Update -> update.update?.let { r ->
+            UpdateSheet(r, versionName, beta, onOpenUrl = { close(); onOpenUrl(it) }, onDismiss = close)
+        }
+        AboutSheet.Changelog -> ChangelogSheet(update.latest, onOpenAll = { close(); onOpenUrl(com.wangzan101.mika.about.MikaLinks.RELEASES) }, onDismiss = close)
         AboutSheet.Feedback -> FeedbackSheet(
             onEmail = { close(); onOpenUrl(feedbackMailto) },
             onDiagnostics = { sheet = AboutSheet.Diagnostics },
@@ -257,5 +330,48 @@ internal fun ContactSheet(onSave: () -> Unit, onDismiss: () -> Unit) {
         )
         Text(AboutCopy.CONTACT_HINT, Modifier.fillMaxWidth(), style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center)
         MikaButton(AboutCopy.SAVE_QR, onSave, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.Tonal)
+    }
+}
+
+/** 更新说明(Markdown),浅底、太长时在框里滚。 */
+@Composable
+private fun NotesBox(notes: String) {
+    val c = MikaTheme.colors
+    Box(
+        Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(max = 280.dp)
+            .background(c.fill, MikaShapes.Chip).verticalScroll(rememberScrollState()).padding(12.dp),
+    ) {
+        MarkdownText(notes, MikaType.Caption.copy(color = c.ink2))
+    }
+}
+
+@Composable
+internal fun UpdateSheet(r: ReleaseInfo, current: String, beta: Boolean, onOpenUrl: (String) -> Unit, onDismiss: () -> Unit) {
+    AboutSheetFrame(AboutCopy.updateTitle(r.version), AboutCopy.updateSub(current, beta, r.date), "update-sheet", onDismiss) {
+        if (r.notes.isNotBlank()) NotesBox(r.notes)
+        if (r.apkUrl != null) UpdateDownloadControls(r)
+        else MikaButton(AboutCopy.UPDATE_DOWNLOAD, { onOpenUrl(r.pageUrl) }, Modifier.fillMaxWidth().padding(top = 14.dp))
+        Text(
+            AboutCopy.UPDATE_LATER,
+            Modifier.fillMaxWidth().padding(top = 8.dp).clip(MikaShapes.Tile).clickable(onClick = onDismiss).padding(vertical = 10.dp),
+            style = MikaType.Caption, color = MikaTheme.colors.ink3, textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun ChangelogSheet(latest: ReleaseInfo?, onOpenAll: () -> Unit, onDismiss: () -> Unit) {
+    val c = MikaTheme.colors
+    AboutSheetFrame(AboutCopy.CHANGELOG, null, "changelog-sheet", onDismiss) {
+        if (latest == null) {
+            Text(AboutCopy.CHANGELOG_EMPTY, Modifier.padding(top = 10.dp), style = MikaType.Caption, color = c.ink3)
+        } else {
+            Text(
+                latest.version + (latest.date?.let { " · $it" } ?: ""), Modifier.padding(top = 10.dp),
+                style = MikaType.Label, color = c.ink,
+            )
+            if (latest.notes.isNotBlank()) NotesBox(latest.notes)
+        }
+        MikaButton(AboutCopy.CHANGELOG_ALL, onOpenAll, Modifier.fillMaxWidth().padding(top = 14.dp), kind = ButtonKind.Tonal)
     }
 }

@@ -64,6 +64,8 @@ object AboutCopy {
     fun buildLabel(build: String): String = tr(R.string.about_build, build)
 
     fun available(version: String): String = tr(R.string.about_available, version)
+    val UPDATE_DOWNLOAD: String get() = tr(R.string.about_update_download)
+    val UPDATE_LATER: String get() = tr(R.string.about_update_later)
     fun updateTitle(version: String): String = tr(R.string.about_update_title, version)
 
     /** 「当前 0.1.0 Beta · 2026-11-05 发布」;不知道发布日期时只写当前版本。 */

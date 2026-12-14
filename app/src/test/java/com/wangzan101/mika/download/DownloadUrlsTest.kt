@@ -11,9 +11,9 @@ class DownloadUrlsTest {
     private val release = "https://github.com/wangzan101/Mika/releases/download/voice-models-v1/sensevoice-small-int8--tokens.txt"
     private val upstream = "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/base-tokens.txt"
 
-    /** 和更新原来的规则一模一样:官方附件,或「镜像前缀 + 官方地址」,都得是 .apk。 */
+    /** 和更新原来的规则一模一样:官方附件(本定制版仓库 liuda1999/PainMod),或「镜像前缀 + 官方地址」,都得是 .apk。 */
     @Test fun apkRulesUnchanged() {
-        val official = "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk"
+        val official = "https://github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk"
         DownloadUrls.requireTrusted(official, official, mirrors, ".apk")
         DownloadUrls.requireTrusted("https://ghfast.top/$official", official, mirrors, ".apk")
         DownloadUrls.requireTrusted(official.replace(".apk", ".APK"), official.replace(".apk", ".APK"), mirrors, ".apk")
@@ -23,19 +23,21 @@ class DownloadUrlsTest {
             "https://evil.test/$official" to mirrors,
             "https://ghfast.top/$official?x=1" to mirrors,
             "https://user:pass@ghfast.top/$official" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/download/v0.2.0/other.apk" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/tag/v0.2.0" to mirrors,
+            "https://ghfast.top/https://github.com/liuda1999/PainMod/releases/download/v0.2.0/other.apk" to mirrors,
+            "https://ghfast.top/https://github.com/liuda1999/PainMod/releases/tag/v0.2.0" to mirrors,
         )) rejects { DownloadUrls.requireTrusted(url, official, allowed, ".apk") }
         for (url in listOf(
-            "http://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com.evil.test/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/other/PainMod/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/wangzan101/Mika/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
-            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.zip",
-            "https://user:pass@github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com:8443/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
+            "http://github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
+            "https://github.com.evil.test/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
+            "https://github.com/other/PainMod/releases/download/v0.2.0/PainMod.apk",
+            // 上游仓库(wangzan101/Mika)不再是本定制版 APK 的官方发布源。
+            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
+            "https://github.com/liuda1999/PainMod/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
+            "https://github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.zip",
+            "https://user:pass@github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
+            "https://github.com:8443/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
             // 语音包的上游主机不能拿来当更新包的官方地址。
-            "https://huggingface.co/x/y/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/Mika.apk",
+            "https://huggingface.co/x/y/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc/PainMod.apk",
         )) rejects { DownloadUrls.requireTrusted(url, url, mirrors, ".apk") }
     }
 

@@ -52,6 +52,7 @@ import com.wangzan101.mika.about.Diagnostics
 import com.wangzan101.mika.about.DiagnosticsCollector
 import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.about.QrImage
+import com.wangzan101.mika.about.ReleaseInfo
 import com.wangzan101.mika.browser.UserBrowser
 import com.wangzan101.mika.calls.CallStandbyRecoveryJob
 import com.wangzan101.mika.calls.activeVoiceProfile
@@ -82,6 +83,9 @@ import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.SystemStatusMonitor
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
+import com.wangzan101.mika.ui.components.glassSource
+import com.wangzan101.mika.ui.components.rememberGlassBackdrop
+import androidx.compose.ui.Alignment
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.animationsOff
 import com.wangzan101.mika.ui.theme.appearanceDark
@@ -102,6 +106,9 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.mika.about.ui.AboutCopy
 import com.wangzan101.mika.about.ui.AboutScreen
 import com.wangzan101.mika.about.ui.LicensesScreen
+import com.wangzan101.mika.about.ui.UpdateMirrorsScreen
+import com.wangzan101.mika.about.ui.UpdateReadyCapsule
+import com.wangzan101.mika.about.ui.UpdateSheet
 import com.wangzan101.mika.backup.BackupRestoreGate
 import com.wangzan101.mika.backup.ui.BackupRestoredDialog
 import com.wangzan101.mika.browser.ui.BrowserScreen
@@ -340,6 +347,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private var updateWatch: Job? = null
+
     override fun onStart() {
         super.onStart()
         // 用户先前点了「完全退出」:打开 PainMod 就回来,退出时略过的启动工作在这里补上
@@ -347,7 +356,12 @@ class MainActivity : ComponentActivity() {
         // 主人亲手打开 PainMod:清掉「系统里被主动停止」的记录,按已有授权重新排上来电待命的周期检查
         CallStandbyRecoveryJob.onOwnerOpenedApp(application as MikaApp)
         monitor.start()
-        // 更新渠道已摘除:启动自动检查停用(app.updates 服务保留,接入本项目仓库后在这里恢复)
+        // 每次打开都悄悄查一次新版本(两分钟内连着打开的只查一次),失败不吭声;更新渠道指向 liuda1999/PainMod(2026-12-14 恢复)
+        val check = (application as MikaApp).updates.autoCheckInBackground()
+        updateWatch = lifecycleScope.launch {
+            check.join()
+            (application as MikaApp).automaticUpdates.watch((application as MikaApp).updates.state)
+        }
         // 电脑连接开着、服务却不在(被系统停过、从后台没能起来):界面在前台时补起来
         (application as MikaApp).mcp.ensureRunning()
         // 远程渠道的保活服务同理:Android 12+ 后台拉不起来,回到前台一并补上
@@ -366,6 +380,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        updateWatch?.cancel()
         monitor.stop()
         foreground = false
         super.onStop()
@@ -647,8 +662,13 @@ private fun MikaRoot(
         )
     }
     val voiceCall = rememberVoiceCallController(voiceCallDeps)
-    // 查到的新版本:侧栏、设置首页的红点都看它(检查更新入口已摘除,平时不再有新值)
+    // 查到的新版本:侧栏、设置首页、关于页的红点都看它(更新渠道指向 liuda1999/PainMod,2026-12-14 恢复)
     val updateState by app.updates.state.collectAsState()
+    val autoUpdate by app.automaticUpdates.enabled.collectAsState()
+    val readyUpdate by app.automaticUpdates.ready.collectAsState()
+    val mirrorEnabled by app.updateMirrors.enabled.collectAsState()
+    val mirrors by app.updateMirrors.mirrors.collectAsState()
+    val mirrorScope = rememberCoroutineScope()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
             if (requestedConversation == "personal-main") nav.show(Route.Personal)
@@ -810,7 +830,10 @@ private fun MikaRoot(
                 onStopOrDispose { app.chat.pageShown(false) }
             }
             Box(Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxSize()) {
+                    // 自动更新就绪胶囊:WiFi 下后台下载完成,浮现安装入口(玻璃背景只在此时挂)
+                    val readyRelease = readyUpdate?.takeIf { autoUpdate && it.apkUrl == updateState.update?.apkUrl }
+                    val updateBackdrop = if (readyRelease != null) rememberGlassBackdrop() else null
+                    Box(Modifier.fillMaxSize().glassSource(updateBackdrop)) {
                         if (route == Route.Personal) PersonalAgentScreen(
                             runtime = app.personal,
                             voice = app.voice,
@@ -857,6 +880,24 @@ private fun MikaRoot(
                             },
                             openCallSettings = { nav.push(Route.CallMode) },
                         )
+                    }
+                    var installUpdate by remember { mutableStateOf<ReleaseInfo?>(null) }
+                    readyRelease?.let { release ->
+                        UpdateReadyCapsule(
+                            release,
+                            onInstall = {
+                                installUpdate = release
+                                app.automaticUpdates.dismiss(release)
+                            },
+                            onTimeout = { app.automaticUpdates.dismiss(release) },
+                            onDisable = { app.automaticUpdates.setEnabled(false) },
+                            backdrop = updateBackdrop,
+                            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 54.dp),
+                        )
+                    }
+                    installUpdate?.let { release ->
+                        UpdateSheet(release, BuildConfig.VERSION_NAME, BuildConfig.BETA,
+                            onOpenUrl = { openInBrowser(context, it) }, onDismiss = { installUpdate = null })
                     }
                 }
         }
@@ -941,6 +982,7 @@ private fun MikaRoot(
         }
         Route.About -> com.wangzan101.mika.ui.components.PlainListTheme { AboutScreen(
             versionName = BuildConfig.VERSION_NAME, build = BuildConfig.GIT_HASH, beta = BuildConfig.BETA,
+            update = updateState,
             feedbackMailto = remember {
                 MikaLinks.feedbackMailto(
                     MikaLinks.Device(
@@ -949,6 +991,18 @@ private fun MikaRoot(
                     ),
                 )
             },
+            onCheck = app.updates::checkInBackground,
+            autoUpdate = autoUpdate,
+            onAutoUpdate = app.automaticUpdates::setEnabled,
+            mirrorEnabled = mirrorEnabled,
+            mirrorCount = mirrors.size,
+            onMirrorEnabled = { on ->
+                mirrorScope.launch {
+                    val error = withContext(Dispatchers.IO) { app.updateMirrors.setEnabled(on) }
+                    if (error != null) Toast.makeText(context, R.string.about_mirrors_save_failed, Toast.LENGTH_SHORT).show()
+                }
+            },
+            onOpenMirrors = { nav.push(Route.UpdateMirrors) },
             onOpenUrl = { openInBrowser(context, it) },
             onSaveQr = { QrImage.saveToPictures(context) },
             onOpenLicense = { nav.push(Route.License) },
@@ -957,6 +1011,7 @@ private fun MikaRoot(
                 Diagnostics.render(DiagnosticsCollector.collect(context, status))
             },
         ) }
+        Route.UpdateMirrors -> com.wangzan101.mika.ui.components.PlainListTheme { UpdateMirrorsScreen(app.updateMirrors, onBack = back) }
         Route.License -> com.wangzan101.mika.ui.components.PlainListTheme { LicensesScreen(onBack = back) }
         Route.Browser -> com.wangzan101.mika.ui.components.PlainListTheme { BrowserScreen(remember { UserBrowser.of(context) }, onBack = { browserReturn = false; back() }, returnOnClose = browserReturn) }
         Route.Files -> com.wangzan101.mika.ui.components.PlainListTheme { FileLibraryScreen(app.chat, filesConversation, filesFromDrawer, onBack = back, onAdded = { id ->

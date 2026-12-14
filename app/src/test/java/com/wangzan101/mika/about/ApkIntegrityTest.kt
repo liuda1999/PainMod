@@ -10,27 +10,29 @@ class ApkIntegrityTest {
     @get:Rule val temp = TemporaryFolder()
 
     @Test fun acceptsOfficialApk() {
-        ApkIntegrity.requireOfficialUrl("https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk")
+        ApkIntegrity.requireOfficialUrl("https://github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk")
     }
 
     @Test fun rejectsUntrustedDownloads() {
         for (url in listOf(
-            "http://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com.evil.test/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/other/PainMod/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/wangzan101/Mika/releases/download/../../other.apk",
-            "https://github.com/wangzan101/Mika/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
-            "https://objects.githubusercontent.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.zip",
-            "https://github.com/wangzan101/Mika/releases/tag/v0.2.0",
-            "https://user:pass@github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com:8443/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
+            "http://github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
+            "https://github.com.evil.test/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
+            "https://github.com/other/PainMod/releases/download/v0.2.0/PainMod.apk",
+            // 上游仓库不再是本定制版 APK 的官方发布源。
+            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
+            "https://github.com/liuda1999/PainMod/releases/download/../../other.apk",
+            "https://github.com/liuda1999/PainMod/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
+            "https://objects.githubusercontent.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
+            "https://github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.zip",
+            "https://github.com/liuda1999/PainMod/releases/tag/v0.2.0",
+            "https://user:pass@github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
+            "https://github.com:8443/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk",
         )) rejects { ApkIntegrity.requireOfficialUrl(url) }
     }
 
     /** 下载地址只信 GitHub 官方,或「镜像前缀 + 官方地址」这个精确形式;别的主机、路径和参数都不行。 */
     @Test fun acceptsOnlyOfficialOrConfiguredMirrorUrls() {
-        val official = "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk"
+        val official = "https://github.com/liuda1999/PainMod/releases/download/v0.2.0/PainMod.apk"
         val mirrors = listOf(UpdateMirror("m", "GhFast", "https://ghfast.top/"))
         ApkIntegrity.requireTrustedDownloadUrl(official, official, mirrors)
         ApkIntegrity.requireTrustedDownloadUrl("https://ghfast.top/$official", official, mirrors)
@@ -40,8 +42,8 @@ class ApkIntegrityTest {
             "https://evil.test/$official" to mirrors,
             "https://ghfast.top/$official?x=1" to mirrors,
             "https://user:pass@ghfast.top/$official" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/download/v0.2.0/other.apk" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/tag/v0.2.0" to mirrors,
+            "https://ghfast.top/https://github.com/liuda1999/PainMod/releases/download/v0.2.0/other.apk" to mirrors,
+            "https://ghfast.top/https://github.com/liuda1999/PainMod/releases/tag/v0.2.0" to mirrors,
         )) {
             rejects { ApkIntegrity.requireTrustedDownloadUrl(url, official, allowed) }
         }
