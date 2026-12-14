@@ -10,7 +10,7 @@
 
 <a href="#-试用教程"><img src="https://img.shields.io/badge/试用教程-↓-2ea043?style=for-the-badge" alt="试用教程" /></a>
 <a href="#-构建源码"><img src="https://img.shields.io/badge/自行构建-Android 10+-555?style=for-the-badge&logo=android&logoColor=white" alt="构建" /></a>
-<a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/badge/上游项目-wangzan101%2FMika-0969da?style=for-the-badge" alt="上游" /></a>
+<a href="https://github.com/liuda1999/PainMod/releases"><img src="https://img.shields.io/badge/Releases-下载%20APK-2ea043?style=for-the-badge&logo=github&logoColor=white" alt="Releases" /></a>
 
 <sub>开源免费 · 无自建服务器 · 无需 Root · Apache-2.0</sub>
 
@@ -21,7 +21,7 @@
 ---
 
 > [!NOTE]
-> 遵循 [Apache License 2.0](LICENSE) 开源；在上游基础上做了大量定制与修复（唤醒链路防自录、设备体检、任务完成主动反馈、首页仪表盘等，见下方[定制改动](#️-本定制版的主要改动)）。功能演示与多语言介绍见 [上游仓库](https://github.com/wangzan101/Mika)。
+> 遵循 [Apache License 2.0](LICENSE) 开源。内置技能与支持的服务商清单见下方[内置知识](#内置知识--built-in-knowledge--providers由-gradlew-updatereadme-生成勿手改)；核心设计说明见[核心特性](#核心特性)。
 
 ## ✨ 它能做什么
 
@@ -80,7 +80,7 @@ cd PainMod
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-**方式 B · 上游 Release**：到 [上游 Releases](https://github.com/wangzan101/Mika/releases/latest) 下载 APK（功能与本定制版接近，定制改动略少）。
+**方式 B · Releases 下载**：到 [Releases](https://github.com/liuda1999/PainMod/releases) 页面下载已打包的 APK，直接安装。
 
 ### 2. 首次启动引导
 
@@ -116,15 +116,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | 派单时手机锁着 | 它会引导解锁或把任务挂起；解锁后对它说「继续」即可 |
 | 播报声音突然没了 | 可能被来电/其他 App 抢占音频焦点，播完对方的声音会自动恢复 |
 
-## 🛠️ 本定制版的主要改动
-
-相对上游 `wangzan101/Mika` 的主要修改（更新至最新提交）：
+## 🚀 核心特性
 
 - **唤醒链路防自录三级守卫**：播后静默分级窗口、回声滑窗过滤、短回声互含检查、后台收听残留过滤、播报期唤醒词回声校验——杜绝「把机器人自己的话识别成用户发言」「重复回答自己内容」「播报莫名截断」
 - **播报期可插话**：本机识别包路径下思考/播报期间并行收听，用户紧跟着说的话不丢
 - **任务完成主动反馈四级链**：对话内播报 → 主动开口播报并收听 → 微信渠道通知 → 落盘下次对话开场告知
 - **设备体检**：首次启动自动生成设备使用手册，智能体后台自带本机速查；首页体检横幅
-- **首页重做为设备仪表盘**：设备、性能、今日用量、待办与定时任务一屏总览 + 深空星云玻璃卡片视觉与粒子动效
+- **首页设备仪表盘**：设备、性能、今日用量、待办与定时任务一屏总览 + 深空星云玻璃卡片视觉与粒子动效
+- **安全默认**：公网明文 HTTP 接口代码级拦截（本机/局域网自托管放行）、备份口令加密、敏感操作必先征求同意、删除/发送类动作可审计
 - **工程化**：唤醒词与称呼自动对齐、唤醒引擎槽热重建、构建缓存与并行、13 语言文案一致性测试等
 
 ## 🧱 构建与开发
@@ -136,10 +135,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 - 模块结构：`app/`（Android 界面与设备能力）+ `core/`（纯 Kotlin 领域层）+ `companions/`、`plugins/`（伴生与扩展）
-- 更多开发文档见 [`docs/dev`](docs/dev) 与上游仓库
+- 更多开发文档见 [`docs/dev`](docs/dev)
 
-## 📄 许可证与致谢
+## 📄 许可证
 
 - 本项目遵循 **[Apache License 2.0](LICENSE)** 开源
-- 上游项目 [wangzan101/Mika (PainMod)](https://github.com/wangzan101/Mika) —— 本仓库的全部基础能力来自它，向作者致敬
-- 修改与新增内容 © 2026 liuda1999，详见 [NOTICE](NOTICE)
+- © 2026 liuda1999；第三方组件与历史归属声明详见 [NOTICE](NOTICE)

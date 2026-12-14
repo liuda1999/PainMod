@@ -10,7 +10,7 @@ It operates apps, answers and places calls, browses the web, runs code, and read
 
 <a href="#-getting-started"><img src="https://img.shields.io/badge/Getting%20started-↓-2ea043?style=for-the-badge" alt="Getting started" /></a>
 <a href="#-building-from-source"><img src="https://img.shields.io/badge/Build%20it%20yourself-Android%2010+-555?style=for-the-badge&logo=android&logoColor=white" alt="Build" /></a>
-<a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/badge/Upstream-wangzan101%2FMika-0969da?style=for-the-badge" alt="Upstream" /></a>
+<a href="https://github.com/liuda1999/PainMod/releases"><img src="https://img.shields.io/badge/Releases-Download%20APK-2ea043?style=for-the-badge&logo=github&logoColor=white" alt="Releases" /></a>
 
 <sub>Free & open source · No server · No root · Apache-2.0</sub>
 
@@ -21,7 +21,7 @@ It operates apps, answers and places calls, browses the web, runs code, and read
 ---
 
 > [!NOTE]
-> Licensed under the [Apache License 2.0](LICENSE); heavily customized and hardened on top of the upstream project (echo-proof wake chain, device checkup, proactive task-completion feedback, home dashboard — see [Key changes](#key-changes-in-this-fork)). Feature demos and localized introductions live in the [upstream repo](https://github.com/wangzan101/Mika).
+> Licensed under the [Apache License 2.0](LICENSE). The built-in skills and supported provider lists are below under [Built-in knowledge](#内置知识--built-in-knowledge--providers由-gradlew-updatereadme-生成勿手改); design highlights are in [Highlights](#highlights).
 
 ## ✨ What it can do
 
@@ -61,7 +61,7 @@ cd PainMod
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-**Option B · grab a release**: download the APK from [Releases](https://github.com/liuda1999/PainMod/releases), or use the [upstream releases](https://github.com/wangzan101/Mika/releases/latest) (close to this fork, minus the fork-specific fixes).
+**Option B · grab a release**: download the ready-made APK from [Releases](https://github.com/liuda1999/PainMod/releases) and install it directly.
 
 ### 2. First launch
 
@@ -97,15 +97,14 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | Task dispatched while the phone is locked | It guides you to unlock or parks the task; after unlocking, say "continue" |
 | Speech cuts off mid-reply | Another app (or a call) took the audio focus; playback resumes when it is released |
 
-## Key changes in this fork
-
-Compared with upstream `wangzan101/Mika` (up to the latest commit):
+## Highlights
 
 - **Three-layer echo guard for the wake chain**: tiered post-speech silence windows, spoken-text sliding-window filtering, short-echo containment checks, back-channel residue filtering, and wake-word echo verification during speech — no more "the agent recognizes its own TTS as user input", no repeat-answer loops, no speech cut off by its own wake word
 - **Talk over replies**: parallel listening during thinking/speech on on-device recognition, so words said right after a reply are never lost
 - **Four-level task-completion feedback**: in-chat speech → proactive spoken report with listening → WeChat channel notification → persisted and announced at the next session opening
 - **Device checkup**: first-launch survey generating a device manual the agent carries in its context; home-screen checkup banner
 - **Home dashboard**: device, performance, today's usage, pending and scheduled tasks on one screen with a deep-space glass-panel look and particle motion
+- **Secure by default**: plain-HTTP endpoints on the public internet are blocked at code level (self-hosted LAN/localhost stays allowed), encrypted backup passphrase, consent gates for sensitive actions
 - **Engineering**: wake-word/persona auto-alignment, hot engine-slot rebuild, build caching and parallelism, 13-locale copy-consistency tests, and more
 
 ## 🛠️ Building from source
@@ -117,10 +116,9 @@ Compared with upstream `wangzan101/Mika` (up to the latest commit):
 ```
 
 - Layout: `app/` (Android UI & device capabilities) + `core/` (pure-Kotlin domain layer) + `companions/`, `plugins/`
-- More developer docs in [`docs/dev`](docs/dev) and the upstream repo
+- More developer docs in [`docs/dev`](docs/dev)
 
-## 📄 License & acknowledgements
+## 📄 License
 
 - This project is licensed under the **[Apache License 2.0](LICENSE)**
-- Upstream project [wangzan101/Mika (PainMod)](https://github.com/wangzan101/Mika) — every core capability here comes from it; full credit to the original author
-- Modifications and additions © 2026 liuda1999, see [NOTICE](NOTICE)
+- © 2026 liuda1999; third-party components and historical attribution are listed in [NOTICE](NOTICE)
