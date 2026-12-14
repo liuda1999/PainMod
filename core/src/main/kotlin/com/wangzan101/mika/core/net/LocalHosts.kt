@@ -61,10 +61,15 @@ object LocalHosts {
         return '.' !in h
     }
 
-    /** 明文 http、又不在本机或局域网的地址:Key 和对话会在网上不加密地传。认不出的地址不算。 */
+    /**
+     * 明文 http、又不在本机或局域网的地址:Key 和对话会在网上不加密地传。认不出的地址不算。
+     * 判定用 [bypassesProxy] 的同一套(私有网段、`.local`、`.lan`/`.home.arpa`/`.internal`、
+     * 不带点的机器名、组网段 100.64/10 都算局域网)——2026-12-15 修正:此前只认 [isLocal],
+     * 把 `http://nas:8000` 这类局域网机器名误判成公网,自托管地址被 M2 拦截拦掉了。
+     */
     fun unencryptedRemote(url: String): Boolean {
         val u = url.trim().toHttpUrlOrNull() ?: return false
-        return !u.isHttps && !isLocal(u.host)
+        return !u.isHttps && !bypassesProxy(u.host)
     }
 
     private val PROXY_SUFFIXES = listOf(".lan", ".home.arpa", ".internal")
