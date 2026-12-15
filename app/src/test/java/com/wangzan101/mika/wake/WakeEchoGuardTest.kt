@@ -48,6 +48,61 @@ class WakeEchoGuardTest {
         assertEquals(texts, filterEchoBackchannelForTest(texts, ""))
     }
 
+    // ---- 数字/读音转写归一(2026-12-15 实机日志:任务结果播报的回声漏判) ----
+
+    /** 播报「2026年12月15日」,识别转写「二零二六年十二月十五日」——归一后必须判回声。 */
+    @Test
+    fun echoWithArabicVsChineseNumeralTranscriptionIsDropped() {
+        val spoken = "好的,任务已经在2026年12月15日交付完成,请查收结果"
+        val echo = "二零二六年十二月十五日交付完成请查收"
+        assertTrue(isEchoOfSpeechForTest(echo, spoken))
+        assertTrue(isLikelyEchoForTest(echo, spoken))
+        assertEquals(emptyList<String>(), filterEchoBackchannelForTest(listOf(echo), spoken))
+    }
+
+    /** 「耗时15分钟」识别成「耗时十五分钟」——含「十」的数值读法也要归一命中。 */
+    @Test
+    fun echoWithShiNumeralTranscriptionIsDropped() {
+        val spoken = "这次任务一共耗时15分钟,已经全部处理完毕"
+        val echo = "任务一共耗时十五分钟已经全部"
+        assertTrue(isEchoOfSpeechForTest(echo, spoken))
+        assertTrue(isLikelyEchoForTest(echo, spoken))
+    }
+
+    /** 10 字回声(实机日志 keep partial 0->10 的场景):不满足 12 字滑窗,靠归一互含拦住。 */
+    @Test
+    fun shortEchoTailFromPartialRescueIsDropped() {
+        val spoken = "已经把日报整理好了,发到你的邮箱里,请记得查收"
+        val echo = "发到你的邮箱里请记得查收" // 12 字——再取更短的尾段
+        assertTrue(isLikelyEchoForTest("你的邮箱里请记得查收", spoken))
+        assertTrue(isLikelyEchoForTest(echo, spoken))
+    }
+
+    /** 转写差异重合度兜底:专名读音转写不同,但整体高度重合的仍是回声。 */
+    @Test
+    fun echoWithTranscriptionDriftIsCaughtByOverlap() {
+        val spoken = "已经联系上溜达将军了,他说明天上午十点在老地方见面"
+        val echo = "已经联系上溜达将军了他说明天上午十点在老地方见面" // 标点差异
+        assertTrue(isLikelyEchoForTest(echo, spoken))
+    }
+
+    /** 真实用户应答不受影响:与播报无关的内容,以及重合度低的短应答,一律放行。 */
+    @Test
+    fun genuineRepliesStillPassAfterNormalization() {
+        val spoken = "好的,任务已经在2026年12月15日交付完成,请查收结果"
+        val real = listOf("那明天上午十点可以吗", "知道了辛苦了", "二零二六年还有什么安排")
+        assertEquals(real, filterEchoBackchannelForTest(real, spoken))
+    }
+
+    /** 归一函数本身:播报数字串的读法变体覆盖逐位与数值两种转写。 */
+    @Test
+    fun digitNormalizationWorksBothWays() {
+        val variants = digitVariantsForEchoForTest("2026年12月15日")
+        assertTrue(variants.any { it.contains("二零二六") })  // 逐位读法(2026)
+        assertTrue(variants.any { it.contains("十二月") })    // 数值读法(12)
+        assertTrue(variants.any { it.contains("十五") })      // 数值读法(15)
+    }
+
     @Test
     fun systemGuardIsStrictlyLongerThanOnDeviceGuard() {
         assertFalse(postSpeakGuardMsForTest(false) <= postSpeakGuardMsForTest(true))

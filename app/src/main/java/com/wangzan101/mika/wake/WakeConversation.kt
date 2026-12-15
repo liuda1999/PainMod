@@ -458,6 +458,13 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                     android.util.Log.i("WakeConv", "queued input processed: $heard")
                 } else {
                     val h = listenOnce() ?: break // 总静默:会话结束
+                    // 来源门(2026-12-15 实机日志):收听本不该在播报态运行——listenOnce 期间播报重启
+                    // (ttsQueue 残留/迟到的播报协程)意味着这轮「识别文本」极可能是扬声器自己的声音,
+                    // 角色校验不通过,绝不进用户队列;丢掉这轮继续收听,不影响正常多轮。
+                    if (speechGuardActive && h.isNotEmpty()) {
+                        android.util.Log.i("WakeConv", "drop: text arrived while speech guard active (echo safety): ${h.take(16)}")
+                        continue
+                    }
                     if (h.isEmpty()) {
                         // 主动开口后用户没接话:一轮空轮就收场,不按常规等三次——
                         // 收场触发 onUnheard 回落渠道通知(任务完成通知链,2026-12-14)
@@ -1355,13 +1362,76 @@ internal fun postSpeakGuardMsForTest(onDeviceListening: Boolean): Long =
 internal fun filterEchoBackchannelForTest(texts: List<String>, recentSpoken: String): List<String> =
     texts.filter { !isEchoOfSpeechForTest(it, recentSpoken) && !isLikelyEchoForTest(it, recentSpoken) }
 
-/** 回声判定(问题 2):识别文本取 12 字滑窗与最近播报比对,任一命中即为播报回声。 */
+/** 回声比对归一(2026-12-15 实机日志):识别引擎把「2026年」转写成「二零二六年」、「12月15日」
+ *  转写成「十二月十五日」——原样互含比对全部落空,任务结果播报(日期/时长/金额密集)的回声
+ *  漏进用户队列,模型重复回答自己内容。识别文本保持原样,播报文本对每个阿拉伯数字串生成
+ *  「逐位读法/数值读法」两种变体(2026→二零二六,12→一二/十二),任一变体命中即判回声;
+ *  专名/单位转写漂移由去数字的 4-gram 重合度兜底。 */
+private val CN_NUM = mapOf('零' to 0, '一' to 1, '二' to 2, '三' to 3, '四' to 4, '五' to 5, '六' to 6, '七' to 7, '八' to 8, '九' to 9)
+
+private val ECHO_PUNCT = Regex("[\\s。,，.、!！?？~～…—\\-:：;；'\"“”()（）]+")
+
+private fun cnDigitOf(c: Char): Char? = CN_NUM.entries.firstOrNull { it.value == (c - '0') }?.key
+
+/** 数值读法(1-9999,变体用;12→十二,25→二十五,120→一百二十)。 */
+private fun readCnValue(v: Int): String {
+    if (v <= 0) return "零"
+    val d = listOf("零", "一", "二", "三", "四", "五", "六", "七", "八", "九")
+    var s = ""
+    val qian = v / 1000; val bai = v % 1000 / 100; val shi = v % 100 / 10; val ge = v % 10
+    if (qian > 0) s += d[qian] + "千"
+    if (bai > 0) s += d[bai] + "百"
+    if (shi > 1) s += d[shi] + "十" else if (shi == 1) s += "十"
+    if (ge > 0) s += d[ge]
+    return s
+}
+
+/** 播报文本的数字读法变体:每个数字串展开成 原样/逐位中文/数值中文,≤3 个数字串做笛卡尔组合。 */
+internal fun digitVariantsForEchoForTest(recent: String): List<String> {
+    val ms = Regex("\\d+").findAll(recent).toList()
+    if (ms.isEmpty()) return listOf(recent)
+    var acc = listOf(recent)
+    if (ms.size <= 3) {
+        for (m in ms) {
+            val opts = listOfNotNull(m.value, m.value.map { cnDigitOf(it) ?: it }.joinToString(""), m.value.toIntOrNull()?.let(::readCnValue)).distinct()
+            acc = acc.flatMap { base -> opts.map { o -> base.replaceFirst(m.value, o) } }.distinct()
+        }
+    } else {
+        acc = listOf(recent, Regex("\\d+").replace(recent) { m -> m.value.map { cnDigitOf(it) ?: it }.joinToString("") })
+    }
+    return acc.take(64)
+}
+
+/** 4-gram 重合度兜底(忽略数字与中文数字字符):专名/单位转写漂移导致互含落空,但整体字词
+ *  高度重合的仍是回声。真实用户应答与播报的汉字重合度远低于此(2026-12-15 实测场景)。 */
+internal fun echoOverlapForTest(text: String, recent: String): Double {
+    val strip = Regex("[0-9零一二三四五六七八九十百千]+")
+    val t = strip.replace(ECHO_PUNCT.replace(text, ""), "")
+    val r = strip.replace(ECHO_PUNCT.replace(recent, ""), "")
+    if (t.length < 4 || r.length < 4) return 0.0
+    var hit = 0; var total = 0; var i = 0
+    while (i + 4 <= t.length) {
+        total++
+        if (r.contains(t.substring(i, i + 4))) hit++
+        i += 2
+    }
+    return if (total == 0) 0.0 else hit.toDouble() / total
+}
+
+/** 回声判定(问题 2):识别文本取 12 字滑窗与最近播报比对(数字读法变体+去标点),任一命中即为播报回声。 */
 internal fun isEchoOfSpeechForTest(text: String, recent: String): Boolean {
-    val t = text.replace(Regex("[\\s。,，.、!！?？~…]+$"), "").trim()
+    val t = ECHO_PUNCT.replace(text, "").trim()
     if (t.length < 12 || recent.isEmpty()) return false
+    return digitVariantsForEchoForTest(recent).any { v ->
+        val dp = ECHO_PUNCT.replace(v, "")
+        dp.contains(t.substring(0, 12)) || windowHitInVariant(t, dp)
+    }
+}
+
+private fun windowHitInVariant(t: String, v: String): Boolean {
     var i = 0
     while (i + 12 <= t.length) {
-        if (recent.contains(t.substring(i, i + 12))) return true
+        if (v.contains(t.substring(i, i + 12))) return true
         i += 4
     }
     return false
@@ -1374,15 +1444,14 @@ internal fun isEchoOfSpeechForTest(text: String, recent: String): Boolean {
  * 避免把用户对模型话的正常应答误判成回声。
  */
 internal fun isLikelyEchoForTest(text: String, recent: String): Boolean {
-    // 两边都归一标点/空白:播报原文带逗号句号,识别文本常不带,原样比对会漏判
-    val punct = Regex("[\\s。,，.、!！?？~～…—\\-]+")
-    val t = text.replace(punct, "")
-    val r = recent.replace(punct, "")
-    // 2 字也要判:「好的」这类最常见短回声不能漏;单字不判(误伤面太大)
-    if (t.length < 2 || r.isEmpty()) return false
-    if (r.contains(t)) return true
-    val tail = r.takeLast(24)
-    return t.contains(tail)
+    val t = ECHO_PUNCT.replace(text, "")
+    if (t.length < 2 || recent.isEmpty()) return false
+    // 识别文本保持原样,播报侧生成数字读法变体(逐位/数值)任一互含即回声
+    val variants = digitVariantsForEchoForTest(recent).map { ECHO_PUNCT.replace(it, "") }
+    if (variants.any { it.contains(t) }) return true
+    if (variants.any { t.contains(it.takeLast(24)) }) return true
+    // 转写漂移兜底:专名/单位读音写法不同导致互含落空,但整体字词高度重合的仍是回声
+    return echoOverlapForTest(t, recent) >= 0.6
 }
 
 /** 问题 1(用户实测 2026-12-10):单句超过 200 字即视为超长文本,播报前切分。 */
