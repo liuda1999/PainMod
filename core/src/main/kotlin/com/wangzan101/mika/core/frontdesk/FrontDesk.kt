@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.frontdesk
 
 import com.wangzan101.mika.core.agent.TaskState
+import com.wangzan101.mika.core.safety.gate.ConfirmationRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -188,10 +189,21 @@ class FrontDesk(
     /** 要你处理时在等你做的事;不在等你时为 null。说明是原文(问题卡上要看全,引号里的选项、名字都留着)。 */
     private fun needOf(state: TaskState): DeskNeed? = when (state) {
         is TaskState.WaitingInput -> DeskNeed(state.prompt.trim().ifBlank { null }, state.options?.takeIf { it.isNotEmpty() })
-        is TaskState.WaitingConfirmation -> DeskNeed(null, action = ActionKind.Confirm)
+        // 交付审计 2026-12-15 P0:以前这里给 null,前台每轮上下文里看不到要同意什么,口头确认无从落地;
+        // 把待同意的操作原文列出来(DeskBoard 的 waiting on the user for …),前台才能转述并用 answer_task 收回口头回答。
+        is TaskState.WaitingConfirmation -> DeskNeed(confirmPrompt(state.request), action = ActionKind.Confirm)
         is TaskState.WaitingTakeover -> DeskNeed(state.message.trim().ifBlank { null }, action = ActionKind.Takeover)
         is TaskState.Held -> if (state.reason.needsYou) DeskNeed(state.reason.why.trim().ifBlank { null }, action = ActionKind.Prerequisite) else null
         else -> null
+    }
+
+    /** 等用户口头同意的操作摘要(字段原文,不剥不截):前台念给用户听的就是这一行。 */
+    private fun confirmPrompt(r: ConfirmationRequest): String = buildString {
+        append("confirm ").append(r.action.name)
+        if (r.app.isNotBlank()) append(" · app=").append(r.app)
+        if (r.target.isNotBlank()) append(" · target=").append(r.target)
+        if (r.content.isNotBlank()) append(" · content=").append(r.content.take(DESK_RESULT_MAX_CHARS))
+        r.amount?.takeIf { it.isNotBlank() }?.let { append(" · amount=").append(it) }
     }
 
     private suspend fun deliver(report: DeskReport) {

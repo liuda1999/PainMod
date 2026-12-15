@@ -49,6 +49,14 @@ class WakeFarewellTest {
         }
     }
 
+    /** 2026-12-15 实测:单说「这样吧」/语气词/咳嗽不能算结束指令。 */
+    @Test
+    fun noiseAndWeakPhrasesAreNotFarewells() {
+        listOf("这样", "这样吧", "嗯", "嗯嗯", "啊", "咳咳", "咳").forEach { text ->
+            assertFalse("不应判定为结束: $text", isFarewellCommandForTest(text, names))
+        }
+    }
+
     @Test
     fun farewellDoesNotSpeakTheWakeWord() {
         assertFalse(SLEEP_FAREWELL.contains("琪亚娜"))

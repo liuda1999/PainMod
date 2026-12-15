@@ -34,9 +34,16 @@ import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 class WakeOverlay(private val context: Context) {
     private val main = Handler(Looper.getMainLooper())
     private var root: LinearLayout? = null
+    private var rootBackground: GradientDrawable? = null
+    private var assistantBackground: GradientDrawable? = null
     private var wave: WaveView? = null
     private var userBubble: TextView? = null
     private var assistantBubble: TextView? = null
+    /** 浮层状态色:正常蓝紫 / 加载中灰色 / 出错红色(2026-12-15 用户要求,能一眼看出现在能不能说话)。 */
+    private enum class Tone { Normal, Loading, Error }
+    private var tone = Tone.Normal
+    /** 当前 assistantBubble 显示的是加载/错误状态文案,进入正常收听时要收起。 */
+    private var statusShowing = false
     /** 当前窗口挂在哪个通道上:false=应用层 overlay,true=无障碍 overlay。 */
     private var viaAccessibility = false
     private var attached = false
@@ -84,17 +91,68 @@ class WakeOverlay(private val context: Context) {
     /** 麦克风电平 0..1,驱动波形振幅。 */
     fun level(value: Float) = main.post { wave?.level(value.coerceIn(0f, 1f)) }
 
-    /** 助理在等你说:波形快呼吸 + 涟漪。 */
-    fun listening() = main.post { wave?.mode = WaveView.Mode.Listening }
+    /** 模型/识别正在加载:浮层变灰 + 显示等待文案,提示现在还不能说话(2026-12-15 用户要求)。 */
+    fun loading(message: String) = main.post {
+        applyTone(Tone.Loading)
+        statusShowing = true
+        assistantBubble?.apply {
+            text = message
+            alpha = 1f
+            visibility = View.VISIBLE
+        }
+        wave?.mode = WaveView.Mode.Thinking
+    }
+
+    /** 加载/识别失败:浮层变红 + 显示错误文案。 */
+    fun error(message: String) = main.post {
+        applyTone(Tone.Error)
+        statusShowing = true
+        assistantBubble?.apply {
+            text = message
+            alpha = 1f
+            visibility = View.VISIBLE
+        }
+        wave?.mode = WaveView.Mode.Thinking
+    }
+
+    /** 已可对话但需要提示一句(如离线模型加载失败后切了系统识别):正常颜色 + 保留提示气泡。 */
+    fun notice(message: String) = main.post {
+        applyTone(Tone.Normal)
+        statusShowing = false
+        assistantBubble?.apply {
+            text = message
+            alpha = 1f
+            visibility = View.VISIBLE
+        }
+        wave?.mode = WaveView.Mode.Listening
+    }
+
+    /** 助理在等你说:波形快呼吸 + 涟漪;恢复正常蓝紫色,收起加载/错误状态文案。 */
+    fun listening() = main.post {
+        if (statusShowing) {
+            statusShowing = false
+            assistantBubble?.visibility = View.GONE
+        }
+        applyTone(Tone.Normal)
+        wave?.mode = WaveView.Mode.Listening
+    }
 
     /** 正在识别/思考:细脉冲。 */
     fun thinking() = main.post {
+        if (statusShowing) {
+            statusShowing = false
+            assistantBubble?.visibility = View.GONE
+        }
+        applyTone(Tone.Normal)
         wave?.mode = WaveView.Mode.Thinking
         userBubble?.alpha = 1f
     }
 
     /** 助理在说:大摆幅。 */
-    fun speaking() = main.post { wave?.mode = WaveView.Mode.Speaking }
+    fun speaking() = main.post {
+        applyTone(Tone.Normal)
+        wave?.mode = WaveView.Mode.Speaking
+    }
 
     /** 你说的话:[final=false] 时还在变(半透明),final 落定。 */
     fun user(text: String, final: Boolean) = main.post {
@@ -135,6 +193,29 @@ class WakeOverlay(private val context: Context) {
         userBubble?.visibility = View.GONE
         assistantBubble?.visibility = View.GONE
         wave?.mode = WaveView.Mode.Listening
+        statusShowing = false
+        applyTone(Tone.Normal)
+    }
+
+    private fun applyTone(value: Tone) {
+        tone = value
+        val (top, bottom, stroke) = when (value) {
+            Tone.Normal -> Triple(0xF0161822.toInt(), 0xE81C2438.toInt(), 0x2EFFFFFF)
+            Tone.Loading -> Triple(0xF03A3D46.toInt(), 0xE8484D5A.toInt(), 0x669AA3B2)
+            Tone.Error -> Triple(0xF04A1C22.toInt(), 0xE86B242C.toInt(), 0x99FF8A8A.toInt())
+        }
+        rootBackground?.apply {
+            colors = intArrayOf(top, bottom)
+            setStroke(dp(1), stroke)
+        }
+        val (bubbleA, bubbleB) = when (value) {
+            Tone.Normal -> 0xFF3B6EF3.toInt() to 0xFF2554C9.toInt()
+            Tone.Loading -> 0xFF5A5F6B.toInt() to 0xFF444852.toInt()
+            Tone.Error -> 0xFFB93A3A.toInt() to 0xFF8E2626.toInt()
+        }
+        assistantBackground?.colors = intArrayOf(bubbleA, bubbleB)
+        wave?.setTone(loading = value == Tone.Loading, error = value == Tone.Error)
+        root?.invalidate()
     }
 
     private fun layout(): WindowManager.LayoutParams {
@@ -176,28 +257,32 @@ class WakeOverlay(private val context: Context) {
             background = bubble(0x26FFFFFF, 16)
             visibility = View.GONE
         }
+        val assistantBg = GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat()
+            colors = intArrayOf(0xFF3B6EF3.toInt(), 0xFF2554C9.toInt())
+            orientation = GradientDrawable.Orientation.TL_BR
+        }
         val assistant = TextView(context).apply {
             setTextColor(Color.WHITE)
             textSize = 15f
             setPadding(dp(15), dp(11), dp(15), dp(11))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(16).toFloat()
-                colors = intArrayOf(0xFF3B6EF3.toInt(), 0xFF2554C9.toInt())
-                orientation = GradientDrawable.Orientation.TL_BR
-            }
+            background = assistantBg
             visibility = View.GONE
         }
+        val panelBg = GradientDrawable().apply {
+            cornerRadius = dp(26).toFloat()
+            colors = intArrayOf(0xF0161822.toInt(), 0xE81C2438.toInt())
+            orientation = GradientDrawable.Orientation.TL_BR
+            setStroke(dp(1), 0x2EFFFFFF)
+        }
+        rootBackground = panelBg
+        assistantBackground = assistantBg
         userBubble = user
         assistantBubble = assistant
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(16))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(26).toFloat()
-                colors = intArrayOf(0xF0161822.toInt(), 0xE81C2438.toInt())
-                orientation = GradientDrawable.Orientation.TL_BR
-                setStroke(dp(1), 0x2EFFFFFF)
-            }
+            background = panelBg
             elevation = dp(8).toFloat()
             addView(waveView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)))
             addView(user, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
@@ -231,11 +316,19 @@ class WakeOverlay(private val context: Context) {
 
         private var level = 0.12f
         private var levelSmooth = 0.12f
+        private var loadingTone = false
+        private var errorTone = false
         var mode: Mode = Mode.Listening
             set(value) {
                 field = value
                 postInvalidateOnAnimation()
             }
+
+        fun setTone(loading: Boolean, error: Boolean) {
+            loadingTone = loading
+            errorTone = error
+            postInvalidateOnAnimation()
+        }
 
         fun level(value: Float) {
             level = value
@@ -259,10 +352,15 @@ class WakeOverlay(private val context: Context) {
         /** 涟漪:两圈循环扩散,唤醒后一直有(低透明度,只做呼吸感)。 */
         private fun drawRipples(canvas: Canvas, w: Float, mid: Float, t: Double) {
             val maxR = w * 0.34f
+            val base = when {
+                errorTone -> 0xFF6B6B.toInt()
+                loadingTone -> 0x9AA3B2.toInt()
+                else -> 0x4C8DFF.toInt()
+            }
             for (i in 0 until 2) {
                 val phase = ((t + i * 0.75) % 1.5) / 1.5
                 ripplePaint.strokeWidth = dp(1.6f)
-                ripplePaint.color = fade(0x664C8DFF, (1 - phase).toFloat() * 0.5f)
+                ripplePaint.color = fade((0x66 shl 24) or base, (1 - phase).toFloat() * 0.5f)
                 canvas.drawCircle(w / 2f, mid, (phase * maxR).toFloat() + dp(6f), ripplePaint)
             }
         }
@@ -275,10 +373,20 @@ class WakeOverlay(private val context: Context) {
                 Mode.Speaking -> 0.34f to 6.2
             }
             val amplitude = ((base + levelSmooth * 0.9f) * h * 0.5).toFloat()
+            val c1 = when {
+                errorTone -> if (mainCurve) 0xFFFF6B6B.toInt() else 0xCCC94A4A.toInt()
+                loadingTone -> if (mainCurve) 0xFF9AA3B2.toInt() else 0xCC6F7785.toInt()
+                else -> if (mainCurve) 0xFF4C8DFF.toInt() else 0x667A5CF0.toInt()
+            }
+            val c2 = when {
+                errorTone -> if (mainCurve) 0xFFFFA08A.toInt() else 0x66C94A4A.toInt()
+                loadingTone -> if (mainCurve) 0xFFC3CAD6.toInt() else 0x667C8494.toInt()
+                else -> if (mainCurve) 0xFF9A6CFF.toInt() else 0x449A6CFF.toInt()
+            }
             val gradient = LinearGradient(
                 0f, mid - amplitude, w, mid + amplitude,
-                if (mainCurve) 0xFF4C8DFF.toInt() else 0x667A5CF0.toInt(),
-                if (mainCurve) 0xFF9A6CFF.toInt() else 0x449A6CFF.toInt(),
+                c1,
+                c2,
                 Shader.TileMode.CLAMP,
             )
             curvePaint.shader = gradient

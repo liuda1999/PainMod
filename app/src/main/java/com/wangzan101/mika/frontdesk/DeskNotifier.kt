@@ -74,6 +74,11 @@ class DeskNotifier(
             conversations.append(conversationId, Turn(userText = report.title, outcome = outcome, status = STATUS,
                 runId = DeskTurn.RUN_PREFIX + UUID.randomUUID(), deskTasks = listOf(event.taskId), miniapps = output.miniapps), output.files)
         }
+        // 纯语音口头确认(交付审计 2026-12-15 P0):任务卡在等用户同意时,对话活跃就口头问一句
+        // (同意说「同意」、不同意说「取消」),用户的口头回答经前台 answer_task 回到等待中的任务。
+        if (event is DeskEvent.NeedsAction && event.kind == ActionKind.Confirm) {
+            DeskSpeechPipe.say(tr(R.string.voice_confirm_ask, report.title))
+        }
         // 语音交付(痛苦模组 2026-12-10,问题 11/D5):对话活跃时收尾结果直接整条念出来,
         // 不落"发给你/去查看"——对话不在时 say() 返回 false,交给完成通知链(2026-12-14):
         // 主动开口→机主微信→落盘记录(下次对话开场念出)。

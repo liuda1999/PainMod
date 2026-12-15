@@ -2,6 +2,8 @@ package com.wangzan101.mika.task
 
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.action.ConfirmChoice
+import com.wangzan101.mika.core.action.VoiceConsent
+import com.wangzan101.mika.core.action.VoiceConsentRules
 import com.wangzan101.mika.core.agent.AgentLoop
 import com.wangzan101.mika.core.agent.GateReason
 import com.wangzan101.mika.core.agent.TaskState
@@ -71,13 +73,35 @@ internal class TaskRunControl(
     fun skip(waitKey: Int?) { takeover()?.let { t -> scope.launch { t.skip(waitKey) } } }
     fun putAside(waitKey: Int?) { takeover()?.let { t -> scope.launch { t.putAside(waitKey) } } }
 
-    /** 回答提问;已经不在等(超时后才答、已答过)时调 [tooLate] 告诉用户这条回答没用上。 */
+    /**
+     * 回答提问;已经不在等(超时后才答、已答过)时调 [tooLate] 告诉用户这条回答没用上。
+     * 交付审计 2026-12-15 P0:纯语音链路里敏感操作的确认也走这里——用户在唤醒对话里说的「同意/取消」
+     * 经前台 answer_task 核对原话后到达;这里只认用户原话本身(由 [VoiceConsentRules] 代码判定),
+     * 前台模型选的词不算数;判定成功落脱敏审计记录(voice-confirm.log),含糊的话不生效并回 tooLate。
+     */
     fun answer(text: String, tooLate: () -> Unit) {
         if (loop() == null) return
-        if (state._state.value is TaskState.WaitingInput) scope.launch {
-            if (inbox.send(RunInput.Answer(text)) != InputReceipt.Accepted) tooLate()
+        when (val waiting = state._state.value) {
+            is TaskState.WaitingInput -> scope.launch {
+                if (inbox.send(RunInput.Answer(text)) != InputReceipt.Accepted) tooLate()
+            }
+            is TaskState.WaitingConfirmation -> {
+                val consent = VoiceConsentRules.classify(text)
+                if (consent == null) {
+                    tooLate()
+                    return
+                }
+                val choice = if (consent == VoiceConsent.Approve) ConfirmChoice.Once else ConfirmChoice.Deny
+                scope.launch {
+                    if (inbox.send(RunInput.Confirm(choice)) == InputReceipt.Accepted) {
+                        service.auditVoiceConfirmation(conversationId, choice, waiting.request)
+                    } else {
+                        tooLate()
+                    }
+                }
+            }
+            else -> tooLate()
         }
-        else tooLate()
     }
 
     /** 渠道已经核对过提问编号；仍由同一个收件箱回答，避免绕过运行生命周期。 */

@@ -6,6 +6,8 @@ import com.wangzan101.mika.core.agent.GateReason
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.frontdesk.DispatchOutcome
+import com.wangzan101.mika.core.safety.gate.ConfirmationRequest
+import com.wangzan101.mika.core.safety.gate.IrrevAction
 import com.wangzan101.mika.task.TaskCapacity
 import com.wangzan101.mika.task.TaskCenterState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -173,6 +175,23 @@ class AppDeskTaskPortTest {
         assertEquals(TaskState.Succeeded("晴"), state.value)
         rig.runs.value = emptyList()
         assertFalse(rig.port.cancel(child))
+    }
+
+    // 交付审计 2026-12-15 P0:等待确认的任务接受口头明确同意/拒绝,含糊的话不转交。
+    @Test fun confirmationAcceptsOnlyExplicitSpokenConsent() = runTest {
+        val rig = Rig(this)
+        val child = (rig.port.dispatch("发条短信", "", "p") as DispatchOutcome.Started).taskId
+        rig.port.state(child)
+        val run = FakeRun(child, TaskState.Running(1, "打开短信"))
+        rig.runs.value = listOf(run)
+        runCurrent()
+        run.flow.value = TaskState.WaitingConfirmation(ConfirmationRequest(IrrevAction.send, "张三", "明天见", null, "com.chat"))
+        assertFalse(rig.port.answer(child, "这是发给谁的"))
+        assertTrue(run.answered.isEmpty())
+        assertTrue(rig.port.answer(child, "同意，发吧"))
+        assertEquals(listOf("同意，发吧"), run.answered)
+        assertTrue(rig.port.answer(child, "不同意"))
+        assertEquals(listOf("同意，发吧", "不同意"), run.answered)
     }
 
     @Test fun queuePositionFollowsServiceQueue() = runTest {

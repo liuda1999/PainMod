@@ -178,7 +178,7 @@ class WakeService : Service() {
             val version = WakeStore.configVersion(this@WakeService)
             if (version != seenVersion) {
                 seenVersion = version
-                Log.i("WakeEval", "engine sync; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$version")
+                Log.i("WakeEval", "engine sync; v=$version")
             }
             val eng = slot.forVersion(version)
             if (eng != null && slot.version != lastSwapped) {
@@ -204,7 +204,7 @@ class WakeService : Service() {
                 ready = true
                 setSpeechReady(true)
                 _speechReadiness.value = Readiness.Ready
-                Log.i("WakeEval", "listening started; keyword=\"${WakeStore.keyword(this@WakeService)}\" v=$version")
+                Log.i("WakeEval", "listening started; v=$version")
             }
             // 调参/排障用:每台引擎就绪后用 /sdcard/waketest*.wav 直接喂一遍,日志里能看到
             // 引擎到底听不听得出这个词(绕开麦克风与真人发音)。只在 debug 包里跑
@@ -244,7 +244,7 @@ class WakeService : Service() {
                     }
                     val hit = eng.feed(chunk)
                     if (hit != null) {
-                        Log.i("WakeEval", "barge-in wake word=\"$hit\"")
+                        Log.i("WakeEval", "barge-in wake word hit")
                         conversation.interruptFromWakeWord(hit)
                     }
                     conversation.reportMicLevel(chunk)
@@ -339,7 +339,7 @@ class WakeService : Service() {
             if (hit != null && System.currentTimeMillis() - lastTrigger > 1_500) {
                 lastTrigger = System.currentTimeMillis()
                 // 唤醒评估数据点(语音增强方案 §2.3):挂机统计命中率/误触,logcat 过滤 WakeEval
-                Log.i("WakeEval", "hit keyword=\"$hit\" at=${System.currentTimeMillis()}")
+                Log.i("WakeEval", "hit at=${System.currentTimeMillis()}")
                 triggerCall(hit)
             }
             // D6(2026-12-10):对话态把麦克风电平持续报给会话——播报打断判据的数据源
@@ -365,7 +365,7 @@ class WakeService : Service() {
                 hit = eng.feed(pcm.copyOfRange(i, end))
                 i = end
             }
-            Log.i("WakeEval", "selftest ${f.name} samples=${pcm.size} peak=$peak hit=$hit")
+            Log.i("WakeEval", "selftest ${f.name} samples=${pcm.size} peak=$peak hit=${hit != null}")
         }
     }
 

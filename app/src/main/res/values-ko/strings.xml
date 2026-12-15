@@ -159,6 +159,10 @@
     <string name="desk_report_started">시작했어요</string>
     <string name="desk_report_needs_answer">질문이 있어요: %1$s</string>
     <string name="desk_report_needs_confirm">휴대폰에서 확인해 주세요</string>
+    <string name="voice_confirm_ask">%1$s 작업에 동의가 필요합니다. 동의하면 “동의”, 거절하면 “취소”라고 말해 주세요.</string>
+    <string name="voice_incomplete_hint">마지막 몇 글자만 들렸어요. 문장 전체를 다시 말해 주세요.</string>
+    <string name="voice_model_loading_hint">음성 모델을 불러오는 중입니다. 잠시만 기다려 주세요…</string>
+    <string name="voice_model_load_failed_hint">음성 모델을 불러오지 못했습니다. 설정 › 모델 › 음성 입력에서 음성 팩을 다시 다운로드해 주세요.</string>
     <string name="desk_report_needs_takeover">휴대폰에서 이어받아 주세요</string>
     <string name="desk_report_needs_prerequisite">계속하려면 휴대폰에서 먼저 처리해 주세요</string>
     <string name="desk_report_succeeded">완료: %1$s</string>

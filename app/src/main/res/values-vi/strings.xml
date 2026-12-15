@@ -176,6 +176,10 @@
     <string name="desk_report_started">Đã bắt đầu</string>
     <string name="desk_report_needs_answer">Đang hỏi bạn: %1$s</string>
     <string name="desk_report_needs_confirm">Cần bạn xác nhận trên điện thoại</string>
+    <string name="voice_confirm_ask">%1$s cần bạn đồng ý cho một bước thao tác. Hãy nói đồng ý để cho phép hoặc hủy để từ chối.</string>
+    <string name="voice_incomplete_hint">Tôi chỉ nghe được vài chữ cuối. Hãy nói lại toàn bộ câu.</string>
+    <string name="voice_model_loading_hint">Đang tải mô hình giọng nói, vui lòng đợi…</string>
+    <string name="voice_model_load_failed_hint">Không tải được mô hình giọng nói. Vào Cài đặt › Mô hình › Nhập giọng nói và tải lại gói giọng nói.</string>
     <string name="desk_report_needs_takeover">Cần bạn tiếp quản trên điện thoại</string>
     <string name="desk_report_needs_prerequisite">Cần bạn xử lý một việc trên điện thoại trước</string>
     <string name="desk_report_succeeded">Xong: %1$s</string>

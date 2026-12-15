@@ -159,6 +159,10 @@
     <string name="desk_report_started">開始做了</string>
     <string name="desk_report_needs_answer">在問你：%1$s</string>
     <string name="desk_report_needs_confirm">要你在手機上確認一下</string>
+    <string name="voice_confirm_ask">「%1$s」有一項操作需要你同意。同意就說「同意」，不同意就說「取消」。</string>
+    <string name="voice_incomplete_hint">剛才只聽到後面幾個字，請再說一遍完整的話。</string>
+    <string name="voice_model_loading_hint">正在載入語音模型，請稍候…</string>
+    <string name="voice_model_load_failed_hint">語音模型載入失敗：請到 設定 › 模型 › 語音輸入 重新下載語音包。</string>
     <string name="desk_report_needs_takeover">要你在手機上接手一下</string>
     <string name="desk_report_needs_prerequisite">要你先在手機上處理一下才能接著做</string>
     <string name="desk_report_succeeded">辦好了：%1$s</string>

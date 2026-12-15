@@ -188,16 +188,16 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
         if (speechGuardActive) {
             val recent = synchronized(recentSpoken) { recentSpoken.toString() }
             if (isLikelyEchoForTest(hit, recent)) {
-                android.util.Log.i("WakeConv", "ignore echo wake-word hit during speech: $hit")
+                android.util.Log.i("WakeConv", "ignore echo wake-word hit during speech")
                 return
             }
             interruptedByUser = true
-            android.util.Log.i("WakeConv", "wake word barge-in during speech: $hit")
+            android.util.Log.i("WakeConv", "wake word barge-in during speech")
             return
         }
         val job = replyJobField
         if (job?.isActive == true) {
-            android.util.Log.i("WakeConv", "wake word barge-in during thinking: $hit")
+            android.util.Log.i("WakeConv", "wake word barge-in during thinking")
             job.cancel()
             return
         }
@@ -205,6 +205,15 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
 
     /** 最近一轮收听是否因识别服务失败而空手而归:失败轮不计入「用户没说话」的空轮关闭计数。 */
     @Volatile private var lastListenFailed = false
+
+    /** 最近一轮识别到的只是语气词/噪声(嗯、啊、咳嗽等),用户确实出声了:不计入空轮,也不触发自动关窗。 */
+    @Volatile private var lastHeardWasNoise = false
+
+    /** 最近一轮只拿到系统识别的残片(说了一长句只回最后几个字):不送给模型,提示重说一遍。 */
+    @Volatile private var lastListenIncomplete = false
+
+    /** 本场对话的 STT 临时覆盖:本机语音包加载失败时降级到系统识别,下一场再重新尝试本机模型。 */
+    @Volatile private var sessionSttOverride: VoiceModelRef? = null
 
     /** 语音模型不可用的引导提示已展示过(2026-12-15):识别/TTS 失败时各提示一次,不刷屏。 */
     @Volatile private var voiceHintShown = false
@@ -362,7 +371,10 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             ttsQueue.trySend(s)
         }
         try {
+            sessionSttOverride = null
             overlay.show()
+            // 2026-12-15 用户要求:模型加载期间浮层变灰并提示等待,失败变红,真正可对话时才恢复正常蓝紫。
+            overlay.loading(tr(com.wangzan101.mika.R.string.voice_model_loading_hint))
             val model = runCatching { deskModel(context) }.getOrNull()
             if (model == null) {
                 overlay.assistant("对话模型还没配置:打开应用,在模型设置里录入 DeepSeek 的 API Key 再叫我", final = true)
@@ -408,12 +420,32 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                     recordRequest = false,
                 )
                 brainPersonaKey = personaKey
-                android.util.Log.i("WakeConv", "brain (re)built; assistant=${persona.assistant}")
+                android.util.Log.i("WakeConv", "brain (re)built")
+            }
+            // 本机识别模型加载门禁(2026-12-15 实测):先等引擎真正就绪再放行收听,
+            // 期间保持灰色;加载失败/超时变红并降到系统识别,不再让用户对着卡死的窗口干等。
+            var sttFallbackNotice: String? = null
+            val sttForSession = sttRef()
+            if (sttForSession.serviceId == com.wangzan101.mika.voice.ondevice.OnDeviceCatalog.SERVICE_ID) {
+                val warmStart = System.currentTimeMillis()
+                val prepared = runCatching {
+                    VoiceModelEnvironment.get(context).stt.prepareOnDevice(sttForSession, 30_000L)
+                }.getOrNull()
+                android.util.Log.i("WakeConv", "on-device STT warmup result=$prepared in ${System.currentTimeMillis() - warmStart}ms")
+                if (prepared != true) {
+                    android.util.Log.w("WakeConv", "on-device STT warmup failed; fallback to system STT")
+                    sessionSttOverride = SttSelectionController.SYSTEM_STT_REF
+                    val failedText = tr(com.wangzan101.mika.R.string.voice_model_load_failed_hint)
+                    overlay.error(failedText)
+                    sttFallbackNotice = failedText
+                    delay(1_600)
+                }
             }
             // TTS speaker 预热(2026-12-11 用户实测):懒创建把首条回复的合成启动排到播放期,
             // 实测 26s 后才建 speaker,首句前后间隔被拉长成「两次回复」的观感;会话开始即后台预创建
             scope.launch { runCatching { ensureSpeaker(false) } }
             overlay.listening()
+            sttFallbackNotice?.let { overlay.notice(it) }
             // 流式播报(2026-12-09 重构):模型每生成完一句(句末标点)立刻合成播放,不再等全文。
             // 管道与播放协程声明在 run() 顶部(见上);每轮收听前等 pending 归零(见回复完成后)。
             // 压测修复(2026-12-10,资源异常实锤):SenseVoice 对静音/环境音输出幻觉标点「。」,
@@ -423,6 +455,9 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             // 识别服务失败(未听清/SystemFailed)单独计数:失败轮不算「用户没说话」,
             // 不再出现「连续说几句话遇识别抖动就被强制结束会话」;连续 5 次失败才收场。
             var failedTurns = 0
+            // 连续语气词/咳嗽轮次:不立刻关窗(避免一声「嗯」结束对话),但连续噪声也要有上限,
+            // 否则静音/环境音被识别成「嗯」时会每 12s 空转识别,耗电且屏幕常亮不释放(2026-12-15 日志核查)。
+            var noiseTurns = 0
             // 开场播报(2026-12-14):主动开口的任务结果,或上次无人收听的完成记录落盘——
             // 对话开始时先念一遍再收听,兑现「下次对话开始时主动告知」。
             val openingLine: String? = run {
@@ -455,17 +490,37 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                     heard = pendingInputs.removeFirst()
                     emptyTurns = 0
                     failedTurns = 0
-                    android.util.Log.i("WakeConv", "queued input processed: $heard")
+                    noiseTurns = 0
+                    android.util.Log.i("WakeConv", "queued input processed: len=${heard.length}")
                 } else {
                     val h = listenOnce() ?: break // 总静默:会话结束
                     // 来源门(2026-12-15 实机日志):收听本不该在播报态运行——listenOnce 期间播报重启
                     // (ttsQueue 残留/迟到的播报协程)意味着这轮「识别文本」极可能是扬声器自己的声音,
                     // 角色校验不通过,绝不进用户队列;丢掉这轮继续收听,不影响正常多轮。
                     if (speechGuardActive && h.isNotEmpty()) {
-                        android.util.Log.i("WakeConv", "drop: text arrived while speech guard active (echo safety): ${h.take(16)}")
+                        android.util.Log.i("WakeConv", "drop: text arrived while speech guard active (echo safety): len=${h.length}")
                         continue
                     }
                     if (h.isEmpty()) {
+                        // 系统识别只回了残片(说了长句只识别到最后几个字):不把这些字交给模型,
+                        // 上屏提示用户重说完整的话,也不推进空轮/失败计数(2026-12-15 实测截断)。
+                        if (lastListenIncomplete) {
+                            lastListenIncomplete = false
+                            overlay.assistant(tr(com.wangzan101.mika.R.string.voice_incomplete_hint), final = true)
+                            android.util.Log.i("WakeConv", "incomplete system-stt fragment rejected; asked user to repeat")
+                            continue
+                        }
+                        // 语气词/咳嗽/噪声(嗯、啊、咳等)不算「用户没说话」:只丢弃这一小段继续听,
+                        // 不推进空轮计数、不触发主动开口收场,避免一声「嗯」或咳嗽把对话结束掉(2026-12-15 实测)。
+                        if (lastHeardWasNoise) {
+                            lastHeardWasNoise = false
+                            if (++noiseTurns >= NOISE_TURNS_LIMIT) {
+                                android.util.Log.i("WakeConv", "conversation closed after $noiseTurns noise turns")
+                                break
+                            }
+                            android.util.Log.i("WakeConv", "noise/filler turn ignored (#$noiseTurns); session stays open")
+                            continue
+                        }
                         // 主动开口后用户没接话:一轮空轮就收场,不按常规等三次——
                         // 收场触发 onUnheard 回落渠道通知(任务完成通知链,2026-12-14)
                         if (openingAwait) break
@@ -490,7 +545,9 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                 }
                 emptyTurns = 0
                 failedTurns = 0
+                noiseTurns = 0
                 lastListenFailed = false
+                lastHeardWasNoise = false
                 // 用户真的接话了(主动开口场景):转正常对话,不再回落渠道通知
                 if (openingAwait) {
                     openingHeard = true
@@ -514,7 +571,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                         overlay.assistant(bye, final = true)
                         pending.incrementAndGet()
                         ttsQueue.trySend(bye)
-                        android.util.Log.i("WakeConv", "local farewell detected; ending once: $heard")
+                        android.util.Log.i("WakeConv", "local farewell detected; ending once: len=${heard.length}")
                         // 播完兜底上限 10s:player 正常时几秒归零;异常(如引擎死掉)时不至于卡死会话
                         var farewellWait = 0
                         while (coroutineContext.isActive && pending.get() > 0 && farewellWait < 10_000) {
@@ -545,6 +602,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                     interruptedByUser = false
                     val replyJob = scope.launch(Dispatchers.Default) {
                         try {
+                    val finished = withTimeoutOrNull(REPLY_TIMEOUT_MS) {
                     brain!!.reply(heard, object : ReplyContext {
                         override suspend fun say(delta: String) {
                             if (reply.isEmpty()) draftSeen = true
@@ -584,11 +642,19 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                          * 用户解锁后说"继续"即由模型重新派单接续)。
                          */
                         override suspend fun callTool(name: String, arguments: JsonObject): JsonObject? {
+                            android.util.Log.i("WakeConv", "tool call: $name")
                             // 语音休眠(2026-12-10 D7/D12):用户明确说退下/隐藏 → 本轮回完即结束对话态。
                             // 告别只此一条(2026-12-12 用户实测「睡下吧」后连听两条告别):模型常先说一句
                             // 「好的,我也睡下了」再调工具——它说过话就以那句为告别,这里只在模型什么都没说、
                             // 直接调了工具时才补一条;sleepAfterReply 会把模型后续的话静默(不重复 TTS)。
                             if (name == DeskTools.SLEEP) {
+                                // 用户最后一句话只是语气词/噪声/咳嗽时,模型可能误判成要退下:不让它结束对话。
+                                if (isMeaninglessForTest(saidLines.lastOrNull().orEmpty())) {
+                                    android.util.Log.i("WakeConv", "ignore sleep_mode: last utterance was filler/noise")
+                                    return buildJsonObject {
+                                        put("ok", true); put("status", "ignored_noise"); put("spoken", false)
+                                    }
+                                }
                                 sleepAfterReply = true
                                 if (!farewellSent) {
                                     if (reply.isBlank()) {
@@ -662,6 +728,19 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                             return exec.execute(name, arguments)
                         }
                     })
+                    true
+                    }
+                    if (finished == null) {
+                        android.util.Log.i("WakeConv", "reply timed out after ${REPLY_TIMEOUT_MS}ms")
+                        val msg = "模型响应超时了，请稍后再试。"
+                        overlay.assistant(msg, final = true)
+                        if (!sleepAfterReply) {
+                            pending.incrementAndGet()
+                            ttsQueue.trySend(msg)
+                        }
+                    } else {
+                        android.util.Log.i("WakeConv", "reply done len=${reply.length}")
+                    }
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (error: Exception) {
@@ -712,7 +791,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                         while (true) {
                             val t = back.tryReceive().getOrNull() ?: break
                             if (isEchoOfSpeechForTest(t, recent) || isLikelyEchoForTest(t, recent)) {
-                                android.util.Log.i("WakeConv", "drop backchannel echo: ${t.take(16)}")
+                                android.util.Log.i("WakeConv", "drop backchannel echo: len=${t.length}")
                                 continue
                             }
                             pendingInputs.addLast(t)
@@ -770,6 +849,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
      * 最后回退系统识别。所选来源起不来时由 [listenOnce] 再回退系统识别并落日志。
      */
     private fun sttRef(): VoiceModelRef {
+        sessionSttOverride?.let { return it }
         return runCatching {
             val snapshot = VoiceModelEnvironment.get(context).catalog.state.value
             val onDevice = snapshot.models.firstOrNull {
@@ -781,6 +861,10 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
 
     private suspend fun listenOnce(): String? {
         val env = VoiceModelEnvironment.get(context)
+        lastHeardWasNoise = false
+        lastListenIncomplete = false
+        var firstVoiceAt = 0L
+        var usedPartialFallback = false
         var lastVoice = System.currentTimeMillis()
         var lastPartialChange = System.currentTimeMillis()
         var lastPartial = ""
@@ -801,11 +885,18 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
         }
         // 真机实测数秒真空期(2026-12-10):识别会话启动耗时打点——真机日志看大头在哪个引擎/环节
         val sttStartAt = System.currentTimeMillis()
+        // 系统识别兼容路径(2026-12-15 实机日志):小米默认入口反复报 CLIENT/NO_MATCH 且出现
+        // 「startListening called while listening is in progress」;启用已验证机型的兼容路径,
+        // 才允许换点名服务/按持有会话重试,和按住说话(VoiceInput)保持一致。
+        val hooks = SttHooks(
+            prePcm = pre,
+            compatibility = com.wangzan101.mika.voice.SystemSpeech.serviceCompatibility(),
+        )
         val session: SpeechSession = runCatching {
-            env.stt.start(context, ref, "zh-CN", SttHooks(prePcm = pre))
+            env.stt.start(context, ref, "zh-CN", hooks)
         }.getOrElse {
             android.util.Log.w("WakeConv", "stt start failed for $ref, fallback to system", it)
-            env.stt.start(context, SttSelectionController.SYSTEM_STT_REF, "zh-CN", SttHooks(prePcm = pre))
+            env.stt.start(context, SttSelectionController.SYSTEM_STT_REF, "zh-CN", hooks)
         }
         android.util.Log.i("WakeConv", "listen timing: stt.start=${System.currentTimeMillis() - sttStartAt}ms (engine=$ref, pre=${pre.size})")
         try {
@@ -821,6 +912,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                             is SpeechEvent.Level -> {
                                 overlay.level(event.value)
                                 if (event.value > VOICE_LEVEL_GATE) {
+                                    if (firstVoiceAt == 0L) firstVoiceAt = System.currentTimeMillis()
                                     lastVoice = System.currentTimeMillis()
                                     liveVoiceMs += 50
                                     // 整段识别(ProviderSpeech)没有 partial 事件,电平过门限就是
@@ -831,13 +923,16 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                             }
                             is SpeechEvent.Partial -> {
                                 heard = true
-                                val text = (event.stable + event.tail).trim()
-                                if (text != lastPartial) {
-                                    lastPartial = text
+                                if (firstVoiceAt == 0L) firstVoiceAt = System.currentTimeMillis()
+                                val piece = (event.stable + event.tail).trim()
+                                val merged = preferPartialForTest(lastPartial, piece)
+                                if (merged != lastPartial) {
+                                    lastPartial = merged
                                     lastPartialChange = System.currentTimeMillis()
+                                    android.util.Log.i("WakeConv", "partial len=${merged.length}")
                                 }
                                 lastVoice = System.currentTimeMillis()
-                                overlay.user(text, final = false)
+                                overlay.user(lastPartial, final = false)
                             }
                             is SpeechEvent.Final -> finalText = event.text
                             is SpeechEvent.Failed -> failure = event
@@ -881,11 +976,18 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                 if (isEchoOfSpeechForTest(t, recent) || isLikelyEchoForTest(t, recent)) return null
                 return t
             }
+            val systemStt = ref.serviceId == SttSelectionController.SYSTEM_STT_REF.serviceId
+            fun voiceMs() = if (firstVoiceAt > 0L) System.currentTimeMillis() - firstVoiceAt else 0L
             failure?.let {
                 android.util.Log.w("WakeConv", "listen failed: ${it.why}")
                 val rescued = rescueFromPartial()
                 if (rescued != null) {
-                    android.util.Log.i("WakeConv", "rescued text from failed listen: $rescued")
+                    if (isTruncatedSystemFragmentForTest(rescued, partialFallback = true, speechMs = voiceMs(), systemStt = systemStt)) {
+                        android.util.Log.i("WakeConv", "incomplete fragment after failed listen len=${rescued.length} ms=${voiceMs()}; not sent to model")
+                        lastListenIncomplete = true
+                        return ""
+                    }
+                    android.util.Log.i("WakeConv", "rescued text from failed listen: len=${rescued.length}")
                     lastListenFailed = false
                     return rescued
                 }
@@ -905,15 +1007,24 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             if (partialText.length > text.length && !isMeaninglessForTest(partialText)) {
                 android.util.Log.i("WakeConv", "final shorter than partial; keep partial (${text.length} -> ${partialText.length})")
                 text = partialText
+                usedPartialFallback = true
             }
             // 等待超时且云端始终没回 Final(RESULT_WAIT 上限):partial 已转写出有效内容时同样救回,
             // 避免「说完半天没反应」——识别慢不代表内容无效。
             if (text.isEmpty() && heard) {
                 val rescued = rescueFromPartial()
                 if (rescued != null) {
-                    android.util.Log.i("WakeConv", "rescued text after result timeout: $rescued")
+                    android.util.Log.i("WakeConv", "rescued text after result timeout: len=${rescued.length}")
                     text = rescued
+                    usedPartialFallback = true
                 }
+            }
+            // 系统识别(小米云端)在长句里偶发只回最后几个字:用户说了几秒,结果只有一个残片;
+            // 不能把这个碎片当完整指令交给模型(否则模型只能反问"什么趋势"),上屏提示重说一遍。
+            if (usedPartialFallback && isTruncatedSystemFragmentForTest(text, partialFallback = true, speechMs = voiceMs(), systemStt = systemStt)) {
+                android.util.Log.i("WakeConv", "incomplete system-stt fragment len=${text.length} ms=${voiceMs()}; rejected")
+                lastListenIncomplete = true
+                return ""
             }
             // 第 1/2 层(漏洞 1 修复,压测 2026-12-10):电平持续 <400ms 丢弃短促尖峰/环境噪声——
             // 只对整段引擎(!live,Level 由 PcmRecorder 逐块可靠发出)生效;流式引擎(系统识别等)
@@ -921,23 +1032,37 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             // 2026-12-11 用户实测修复:电平表会早切(软语音尾音低于门限),「没事了。」(实测 350ms)
             // 这类多字有效文本被误杀后智能体失聪——识别已产出 ≥2 个字/数字时以文本为准放行,
             // 语气词黑名单与回声过滤仍会兜底;纯标点/单字尖峰照旧丢弃
+            // 真正没听到任何字(静音/超时)按沉默计数,三次后自动关窗,不能当成语气词无限续命。
+            if (text.isBlank()) return ""
+            // 语气词/咳嗽/噪声先标记(不推进空轮计数):「嗯」「咳咳」这类识别结果是用户出了声,
+            // 不能当成沉默把对话累计到自动关闭(2026-12-15 实测)。
+            if (isMeaningless(text)) {
+                lastHeardWasNoise = true
+                return ""
+            }
             if (!session.live && liveVoiceMs < 400 && !rescueShortVoice(text)) {
-                android.util.Log.d("WakeConv", "drop: voice too short (${liveVoiceMs}ms) text=${text.take(12)}")
+                android.util.Log.d("WakeConv", "drop: voice too short (${liveVoiceMs}ms) len=${text.length}")
+                lastHeardWasNoise = true
                 return ""
             }
             if (!session.live && liveVoiceMs < 400) {
                 android.util.Log.i("WakeConv", "rescue: level ${liveVoiceMs}ms below gate but text is meaningful, accept")
             }
-            if (isMeaningless(text)) return ""
             // 回声过滤(问题 2):识别文本含最近播报的 ≥12 字连续片段 → 播报尾音回声,丢弃
             val recent = synchronized(recentSpoken) { recentSpoken.toString() }
-            if (isEchoOfSpeechForTest(text, recent)) return ""
+            if (isEchoOfSpeechForTest(text, recent)) {
+                lastHeardWasNoise = true
+                return ""
+            }
             // 短回声(2026-12-14):12 字滑窗对短播报(「现在六点」「好的,办妥了」)是盲区——
             // 系统识别路径播报期间没有并行收听,播报文本的云端 Final 常在播后静默窗结束、
             // 主循环开麦后才回传,短回声直通就被当成用户输入,模型重复回答自己内容的循环。
             // recent 非空=本轮尚在播后链上(确认真实输入才清窗),与最近播报互含的短文本不放行;
             // 用户正常应答不受影响:真实输入确认后滑窗即清空,后续轮次 recent 为空、不做此检查。
-            if (recent.isNotEmpty() && isLikelyEchoForTest(text, recent)) return ""
+            if (recent.isNotEmpty() && isLikelyEchoForTest(text, recent)) {
+                lastHeardWasNoise = true
+                return ""
+            }
             return text
         } finally {
             session.cancel()
@@ -967,7 +1092,8 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
             return
         }
         while (coroutineContext.isActive) {
-            val session = runCatching { env.stt.start(context, sttRef(), "zh-CN", SttHooks()) }.getOrNull() ?: return
+            val hooks = SttHooks(compatibility = com.wangzan101.mika.voice.SystemSpeech.serviceCompatibility())
+            val session = runCatching { env.stt.start(context, sttRef(), "zh-CN", hooks) }.getOrNull() ?: return
             var sawActivity = false
             try {
                 // 每 4 秒一片:静默片段就地重开会话,避免长会话积累状态;有活动就继续在本片里收
@@ -992,7 +1118,7 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                                 // 不是回声的就是用户在播报期间抢着说的话,打断播报立即收录。
                                 val recent = synchronized(recentSpoken) { recentSpoken.toString() }
                                 if (isEchoOfSpeechForTest(text, recent) || isLikelyEchoForTest(text, recent)) return@collect
-                                android.util.Log.i("WakeConv", "backchannel captured: $text")
+                                android.util.Log.i("WakeConv", "backchannel captured: len=${text.length}")
                                 overlay.user(text, final = true)
                                 interruptedByUser = true // 打断当前播报,让位给用户的下一轮
                                 back.trySend(text)
@@ -1278,6 +1404,12 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
         const val SLOW_HINT_MS = 10_000L
 
         /** 慢提示观察的上限(超过后不再刷提示,等模型/请求自己收场)。 */
+        /** 单轮模型回复总时限:模型/工具卡死时不让「思考中」无限悬挂,到点取消并语音提示(2026-12-15)。 */
+        const val REPLY_TIMEOUT_MS = 45_000L
+
+        /** 连续语气词/噪声轮次上限:允许几句「嗯/咳嗽」不结束对话,但长时间只有噪声时收场释放资源。 */
+        const val NOISE_TURNS_LIMIT = 8
+
         const val THINKER_WATCH_MS = 120_000L
 
         /** 说过话后等识别结果的上限:小米云端识别(上传+往返+回传)正常 5~8s,网络慢时放宽到 15s——
@@ -1311,6 +1443,9 @@ internal fun isFarewellCommandForTest(text: String, names: List<String> = emptyL
     val punctuation = Regex("[\\s。,，.、!！?？~～…—\\-]+")
     var t = text.trim().replace(punctuation, "")
     if (t.isEmpty()) return false
+    // 「先这样吧/就这样吧」这类整体说法照旧算结束;单独的「这样」太容易被转写噪声/咳嗽击中,
+    // 不再放进通配收尾词里(2026-12-15 实测误结束)。
+    if (t in setOf("先这样", "先这样吧", "先这样了", "就这样", "就这样吧", "就这样了")) return true
     // 允许「琪亚娜你先退下」「退下吧飞轮」:称呼只在句首/句尾出现，不能夹在任务内容里。
     for (raw in names) {
         val name = raw.trim().replace(punctuation, "")
@@ -1324,15 +1459,37 @@ internal fun isFarewellCommandForTest(text: String, names: List<String> = emptyL
         t = t.replace(word, "")
     }
     if (t.isEmpty()) return false
-    val farewell = Regex("(?:没有事|没事|不需要|不用|结束|退下|睡下|隐藏|这样|到此为止|辛苦|谢谢|感谢|再见|拜拜){1,3}")
+    val farewell = Regex("(?:没有事|没事|不需要|不用|结束|退下|睡下|隐藏|到此为止|辛苦|谢谢|感谢|再见|拜拜){1,3}")
     return farewell.matches(t)
 }
 
-/** 无意义/语气词判定:黑名单精确命中、单字符语气字、纯标点空白一律丢弃。 */
+/**
+ * 系统云端识别残片判定(2026-12-15 实测):用的是系统识别、结果来自 partial 兜底、文本只有最后几个字,
+ * 而用户实际说了至少 2 秒——几乎可以肯定是截断的尾片,不能当完整指令送模型。
+ */
+internal fun isTruncatedSystemFragmentForTest(text: String, partialFallback: Boolean, speechMs: Long, systemStt: Boolean): Boolean =
+    systemStt && partialFallback && text.trim().length <= 6 && speechMs >= 2_000L
+
+/** 部分识别结果合并:识别服务偶发回一个更短的尾部窗口/重排片段时,保留已有的更完整文本(2026-12-15 截断实测)。 */
+internal fun preferPartialForTest(old: String, new: String): String {
+    if (new.isEmpty()) return old
+    if (old.isEmpty()) return new
+    if (new == old) return old
+    if (new.length >= old.length) return new
+    if (old.contains(new) || old.endsWith(new)) return old
+    if (new.length * 2 < old.length) return old
+    return new
+}
+
+/** 连续语气词/咳嗽/拟声(嗯嗯嗯、咳咳、啊…、hmm 等):整句只有这些字符时按噪声处理(2026-12-15)。 */
+private val NOISE_ONLY = Regex("^(?:[嗯啊哦呃噢诶欸哎哈嘿喂咳呵哼唔额]+|h+m+|a+h?|u+h?|[ue]?m+|u+m+|o+h?|e+r+)$", RegexOption.IGNORE_CASE)
+
+/** 无意义/语气词判定:黑名单精确命中、语气/咳嗽噪声、单字符语气字、纯标点空白一律丢弃。 */
 internal fun isMeaninglessForTest(text: String): Boolean {
     val t = text.replace(Regex("[\\s。,，.、!！?？~…]+$"), "").trim()
     if (t.isEmpty()) return true
     if (t in MEANINGLESS_WORDS) return true
+    if (NOISE_ONLY.matches(t)) return true
     // 单字符:保留数字/英文字母/汉字数字(如"三"可能是数量指令),其余单字一律视为语气词丢弃
     if (t.length == 1) {
         val c = t[0]

@@ -159,6 +159,10 @@
     <string name="desk_report_started">開始しました</string>
     <string name="desk_report_needs_answer">質問があります：%1$s</string>
     <string name="desk_report_needs_confirm">スマホで確認してください</string>
+    <string name="voice_confirm_ask">「%1$s」の操作にはあなたの同意が必要です。同意するなら「同意」、断るなら「キャンセル」と言ってください。</string>
+    <string name="voice_incomplete_hint">最後の数文字しか聞き取れませんでした。もう一度、文全体を言ってください。</string>
+    <string name="voice_model_loading_hint">音声モデルを読み込み中です。お待ちください…</string>
+    <string name="voice_model_load_failed_hint">音声モデルの読み込みに失敗しました。設定 › モデル › 音声入力 から音声パックを再ダウンロードしてください。</string>
     <string name="desk_report_needs_takeover">スマホで操作を引き継いでください</string>
     <string name="desk_report_needs_prerequisite">続けるにはスマホでの対応が必要です</string>
     <string name="desk_report_succeeded">完了：%1$s</string>

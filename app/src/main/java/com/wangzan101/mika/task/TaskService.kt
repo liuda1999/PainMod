@@ -276,6 +276,23 @@ class TaskService : Service() {
     }
 
     /**
+     * 纯语音链路的敏感操作确认审计(交付审计 2026-12-15):只记时间、任务、决定、操作类型和所在包名,
+     * 不记对象、正文、金额等敏感内容;同时写 logcat 与 filesDir/audit/voice-confirm.log(超过 512KB 轮转)。
+     */
+    internal fun auditVoiceConfirmation(taskId: String, choice: ConfirmChoice, request: com.wangzan101.mika.core.safety.gate.ConfirmationRequest) {
+        val decision = if (choice.approved) "approve" else "deny"
+        val line = "${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())}" +
+            "\ttask=$taskId\tdecision=$decision\taction=${request.action.name}\tapp=${request.app}\tsource=voice"
+        Log.i("VoiceConfirm", line)
+        runCatching {
+            val dir = java.io.File(filesDir, "audit").apply { mkdirs() }
+            val file = java.io.File(dir, "voice-confirm.log")
+            if (file.length() > 512 * 1024) file.delete()
+            file.appendText(line + "\n")
+        }.onFailure { Log.w(TAG, "voice confirm audit failed", it) }
+    }
+
+    /**
      * 按此刻的状态重画通知。多个协程都会调用,串行并在锁内取最新状态:
      * 否则拿着旧状态的一方可能在新状态撤掉通知之后又把它发出来。
      */

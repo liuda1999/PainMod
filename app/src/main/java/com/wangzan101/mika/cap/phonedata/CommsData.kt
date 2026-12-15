@@ -131,7 +131,10 @@ internal class CommsData(private val context: Context, private val shell: ShellB
     suspend fun send(to: String, text: String, sim: String?): JsonObject {
         val manager = run {
             val base = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(SmsManager::class.java) else @Suppress("DEPRECATION") SmsManager.getDefault()
-            sim?.toIntOrNull()?.let { base.createForSubscriptionId(it) } ?: base
+            // createForSubscriptionId 是 API 31 起的公开接口(旧系统上 SmsManager.getDefault 也不支持按卡选择);
+            // 交付审计 2026-12-15:补上系统版本守卫,消除 lint NewApi 报错。
+            val sub = sim?.toIntOrNull()
+            if (sub != null && Build.VERSION.SDK_INT >= 31) base.createForSubscriptionId(sub) else base
         }
         val parts = manager.divideMessage(text)
         val action = "com.wangzan101.mika.SMS_SENT.${seq.incrementAndGet()}"

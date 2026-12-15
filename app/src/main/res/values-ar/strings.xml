@@ -159,6 +159,10 @@
     <string name="desk_report_started">بدأت</string>
     <string name="desk_report_needs_answer">تسألك: %1$s</string>
     <string name="desk_report_needs_confirm">تحتاج إلى تأكيدك على الهاتف</string>
+    <string name="voice_confirm_ask">تتطلب مهمة «%1$s» إذنك لخطوة واحدة. قل نعم للموافقة أو إلغاء للرفض.</string>
+    <string name="voice_incomplete_hint">لم أسمع سوى آخر بضع كلمات. يرجى قول الجملة كاملة مرة أخرى.</string>
+    <string name="voice_model_loading_hint">جارٍ تحميل نموذج الصوت، يرجى الانتظار…</string>
+    <string name="voice_model_load_failed_hint">تعذر تحميل نموذج الصوت. اذهب إلى الإعدادات › النماذج › إدخال الصوت وأعد تنزيل حزمة الصوت.</string>
     <string name="desk_report_needs_takeover">تحتاج أن تتولى الأمر على الهاتف</string>
     <string name="desk_report_needs_prerequisite">تحتاج أن تُنهي أمرًا على الهاتف لتتابع</string>
     <string name="desk_report_succeeded">تمت: %1$s</string>

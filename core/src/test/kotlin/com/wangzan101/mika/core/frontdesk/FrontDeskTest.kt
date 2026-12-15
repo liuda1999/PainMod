@@ -274,6 +274,15 @@ class FrontDeskTest {
         runCurrent()
         assertEquals(DeskNeed("要你本人确认付款", action = ActionKind.Takeover), desk.active.value.single().need)
 
+        // 交付审计 2026-12-15 P0:等用户同意的操作必须把「要同意什么」列进前台任务板,口头确认才有对象。
+        state.value = TaskState.WaitingConfirmation(confirmation())
+        runCurrent()
+        val confirmNeed = desk.active.value.single().need
+        assertEquals(ActionKind.Confirm, confirmNeed?.action)
+        val confirmBoard = DeskBoard.render(desk.active.value)!!
+        assertTrue(confirmBoard, "waiting on the user for: confirm order" in confirmBoard)
+        assertTrue(confirmBoard, "target=会议室" in confirmBoard && "content=十点" in confirmBoard)
+
         state.value = TaskState.Succeeded("x".repeat(DESK_RESULT_MAX_CHARS + 5))
         runCurrent()
         val done = desk.active.value.single()

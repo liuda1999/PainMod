@@ -185,9 +185,20 @@ class AppDeskTaskPort(
 
     override fun answer(taskId: String, words: String): Boolean {
         val run = live(taskId) ?: return false
-        if (run.state.value !is TaskState.WaitingInput) return false
-        run.answer(words)
-        return true
+        return when (val state = run.state.value) {
+            is TaskState.WaitingInput -> {
+                run.answer(words)
+                true
+            }
+            // 交付审计 2026-12-15 P0:等用户同意的敏感操作也能用口头原话回答(纯语音链路);
+            // 只有原话本身是明确的同意或拒绝才收下,含糊的话交给前台继续问。
+            is TaskState.WaitingConfirmation -> {
+                if (com.wangzan101.mika.core.action.VoiceConsentRules.classify(words) == null) return false
+                run.answer(words)
+                true
+            }
+            else -> false
+        }
     }
 
     override fun cancel(taskId: String): Boolean {

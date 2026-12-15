@@ -8,6 +8,30 @@ import org.junit.Test
 /** 播后静默窗口分级与后台收听残留的回声过滤(2026-12-14 防自录修复)。 */
 class WakeEchoGuardTest {
 
+    /** 2026-12-15 实测:服务偶发回更短的尾部片段时,不能用它覆盖已有完整中间结果。 */
+    @Test
+    fun shorterPartialFragmentDoesNotOverwriteLongerText() {
+        val full = "帮我查询最近三年的黄金价格波动与趋势变化"
+        assertEquals(full, preferPartialForTest(full, "趋势变化"))
+        assertEquals(full, preferPartialForTest(full, "波动与趋势变化"))
+        assertEquals("帮我查询最近3年", preferPartialForTest("帮我查询最近三年", "帮我查询最近3年"))
+        assertEquals("查天气", preferPartialForTest("", "查天气"))
+        assertEquals("查天气", preferPartialForTest("查天气", ""))
+    }
+
+    /** 2026-12-15 实测:小米系统识别把长句截成最后一个残片时,不能当完整指令送模型。 */
+    @Test
+    fun truncatedSystemFragmentIsRejected() {
+        // 说了 3 秒以上只识别到 4 个字的尾片 → 判定不完整
+        assertTrue(isTruncatedSystemFragmentForTest("趋势变化", partialFallback = true, speechMs = 3_500, systemStt = true))
+        assertTrue(isTruncatedSystemFragmentForTest("用语趋势变化", partialFallback = true, speechMs = 2_000, systemStt = true))
+        // 完整识别、本机识别、非 partial 兜底、说得很快的短指令都放行
+        assertFalse(isTruncatedSystemFragmentForTest("帮我查询最近三年的黄金价格波动与趋势变化", true, 4_000, true))
+        assertFalse(isTruncatedSystemFragmentForTest("趋势变化", true, 3_500, systemStt = false))
+        assertFalse(isTruncatedSystemFragmentForTest("趋势变化", partialFallback = false, speechMs = 3_500, systemStt = true))
+        assertFalse(isTruncatedSystemFragmentForTest("查天气", true, 1_000, true))
+    }
+
     @Test
     fun guardWindowIsShortForOnDeviceParallelListening() {
         assertEquals(POST_SPEAK_GUARD_MS, postSpeakGuardMsForTest(onDeviceListening = true))

@@ -159,6 +159,10 @@
     <string name="desk_report_started">Começou</string>
     <string name="desk_report_needs_answer">Está te perguntando: %1$s</string>
     <string name="desk_report_needs_confirm">Precisa da sua confirmação no celular</string>
+    <string name="voice_confirm_ask">%1$s precisa da sua permissão para uma etapa. Diga sim para aprovar ou cancelar para recusar.</string>
+    <string name="voice_incomplete_hint">Só ouvi as últimas palavras. Diga a frase inteira novamente.</string>
+    <string name="voice_model_loading_hint">Carregando o modelo de voz, aguarde…</string>
+    <string name="voice_model_load_failed_hint">Falha ao carregar o modelo de voz. Vá em Configurações › Modelos › Entrada de voz e baixe o pacote de voz novamente.</string>
     <string name="desk_report_needs_takeover">Precisa que você assuma o controle no celular</string>
     <string name="desk_report_needs_prerequisite">Precisa que você resolva algo no celular para continuar</string>
     <string name="desk_report_succeeded">Pronto: %1$s</string>

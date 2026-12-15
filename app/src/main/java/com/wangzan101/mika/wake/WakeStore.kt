@@ -53,7 +53,7 @@ object WakeStore {
         val editor = prefs.edit().putString(KEY_KEYWORD, trimmed)
         if (!unchanged) editor.putInt(KEY_VERSION, prefs.getInt(KEY_VERSION, 0) + 1)
         val ok = editor.commit()
-        if (!ok) android.util.Log.w("WakeStore", "setKeyword commit failed: $trimmed")
+        if (!ok) android.util.Log.w("WakeStore", "setKeyword commit failed (len=${trimmed.length})")
         return null
     }
 
@@ -98,15 +98,15 @@ object WakeStore {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getString(KEY_KEYWORD, null) == name) return true
         if (!keywordUsable(context, name)) {
-            android.util.Log.i("WakeStore", "persona nickname not usable as a wake word: $name")
+            android.util.Log.i("WakeStore", "persona nickname not usable as a wake word (len=${name.length})")
             return false
         }
         val ok = prefs.edit().putString(KEY_KEYWORD, name)
             .putInt(KEY_VERSION, prefs.getInt(KEY_VERSION, 0) + 1).commit()
         if (ok) {
-            android.util.Log.i("WakeStore", "wake word synced from persona: $name")
+            android.util.Log.i("WakeStore", "wake word synced from persona (len=${name.length})")
         } else {
-            android.util.Log.w("WakeStore", "syncFromPersona commit failed: $name")
+            android.util.Log.w("WakeStore", "syncFromPersona commit failed (len=${name.length})")
         }
         return ok
     }
@@ -121,7 +121,7 @@ object WakeStore {
         if (name.isEmpty()) return false
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (prefs.getString(KEY_KEYWORD, null) == name) return false
-        android.util.Log.i("WakeStore", "reconcile: wake word follows persona nickname \"$name\"")
+        android.util.Log.i("WakeStore", "reconcile: wake word follows persona nickname (len=${name.length})")
         return syncFromPersona(context, name)
     }
 
@@ -149,7 +149,7 @@ object WakeStore {
         if (problem != null || content.isEmpty()) {
             // 少见但必须留痕:用户存了词、模型却读不出来时,运行时只能回退内置词表——
             // 不写日志的话表现就是「新词怎么喊都不应」,又回到盲查
-            android.util.Log.w("WakeEval", "custom keyword \"$kw\" unsupported by model tokens: $problem")
+            android.util.Log.w("WakeEval", "custom keyword unsupported by model tokens (len=${kw.length})")
             return null
         }
         val dir = File(context.cacheDir, "wake").apply { mkdirs() }

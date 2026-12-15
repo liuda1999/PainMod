@@ -6,6 +6,7 @@ import com.wangzan101.mika.voice.SpeechEngineSpec
 import com.wangzan101.mika.voice.SpeechSession
 import com.wangzan101.mika.voice.PcmRecorder
 import com.wangzan101.mika.voice.ProviderSpeech
+import com.wangzan101.mika.voice.model.adapters.OnDeviceSttAdapter
 import com.wangzan101.mika.voice.model.adapters.SttHooks
 import com.wangzan101.mika.voice.model.adapters.UtteranceTranscribe
 import com.wangzan101.mika.voice.model.adapters.categorizedSession
@@ -53,6 +54,17 @@ class SttSelectionController(private val environment: VoiceModelEnvironment) {
     fun spec(ref: VoiceModelRef): SpeechEngineSpec = spec(requireModel(ref))
 
     internal fun spec(model: ResolvedVoiceModel): SpeechEngineSpec = environment.registry.stt(model).spec(model)
+
+    /**
+     * 本机语音模型预加载(唤醒浮层用):返回 null=不是本机模型;true=引擎已就绪可说话;false=加载失败/超时。
+     * 只等模型加载,不录音;失败由调用方决定降级到系统识别或提示重下语音包。
+     */
+    suspend fun prepareOnDevice(ref: VoiceModelRef, timeoutMs: Long = 30_000L): Boolean? {
+        val model = runCatching { requireModel(ref) }.getOrNull() ?: return null
+        if (model.model.stt?.protocol != SttProtocol.OnDevice) return null
+        val adapter = environment.registry.stt(model) as? OnDeviceSttAdapter ?: return null
+        return adapter.warmUp(model, timeoutMs)
+    }
 
     /**
      * 开一次识别。[backups] 是这一次的备援链(运行时由调用方传 [backupsFor],试听/测试不传,只试选中的那个)。

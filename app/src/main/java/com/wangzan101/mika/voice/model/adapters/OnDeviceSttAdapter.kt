@@ -69,6 +69,24 @@ class OnDeviceSttAdapter(
         engines.prewarm(pack)
     }
 
+    /**
+     * 唤醒浮层的「准备中」门禁:真正把引擎加载完再放行,加载失败/超时明确返回 false。
+     * 之前是录音跑完才懒加载,模型坏了要等每轮识别失败 (~5s) 反复重试,用户只看到窗口一直卡着。
+     */
+    suspend fun warmUp(model: ResolvedVoiceModel, timeoutMs: Long = 30_000L): Boolean {
+        val pack = runCatching { installed(entry(packId(model))) }.getOrNull() ?: return false
+        return try {
+            withTimeoutOrNull(timeoutMs) {
+                engines.engine(pack)
+                true
+            } ?: false
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Throwable) {
+            false
+        }
+    }
+
     override fun utterance(context: Context, model: ResolvedVoiceModel, language: String?): UtteranceTranscribe {
         val packId = packId(model)
         return { wav ->

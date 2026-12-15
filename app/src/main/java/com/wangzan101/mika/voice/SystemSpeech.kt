@@ -257,6 +257,8 @@ class SystemSpeechSession(
     private var restartPending = false
     /** 当前识别器回过话没有(决定收尾方式);错误不据此记为下次优先使用的服务。 */
     private var answered = false
+    /** 上一次 partial 的长度(只用于日志,观察服务是否只回片段;不记录正文)。 */
+    private var lastPartialLen = -1
     /** 当前识别器已经报过 [onAnswered];每个识别器只报一次,切换后再记,免得每个音量回调都写设置。 */
     private var reported = false
     /** 这次会话已经因为不响应记过一次。松开后的等待和静默计时可能先后到,不能记成两次。 */
@@ -366,6 +368,7 @@ class SystemSpeechSession(
         teardown()
         answered = false
         reported = false
+        lastPartialLen = -1
         val thisGeneration = generation
         val local = if (preferOnDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull()
@@ -569,6 +572,7 @@ class SystemSpeechSession(
         main.removeCallbacks(askTimeout)
         asking = false
         restartPending = false
+        lastPartialLen = -1
         val rec = recognizer
         recognizer = null
         // 先摘掉再 destroy:destroy 里可能同步回调 onError,这时不能再换引擎,否则会在失败处理里嵌套重开
@@ -607,6 +611,10 @@ class SystemSpeechSession(
             heard()
             val text = firstText(partialResults)
             if (text.isBlank()) return
+            if (text.length != lastPartialLen) {
+                lastPartialLen = text.length
+                android.util.Log.i(TAG, "partial len=${text.length}")
+            }
             restarts.onSpeech()
             out.send(Segments.split(segments.partial(text)))
         }
@@ -615,7 +623,10 @@ class SystemSpeechSession(
             if (!current()) return
             heard()
             val text = firstText(results)
-            segments.segmentDone(text)
+            android.util.Log.i(TAG, "results len=${text.length}")
+            // 空结果不清空已有 partial:小米 AIVS 偶发在给出 partial 后回一个空结果,
+            // 以前会把 pending 抹掉、最终只剩空串,上层只能拿旧的碎片去问模型(2026-12-15 实测截断)。
+            if (text.isNotBlank()) segments.segmentDone(text)
             if (holding) {
                 // 识别服务觉得一句说完了,但手还按着:接着听下一段
                 if (text.isBlank()) {
