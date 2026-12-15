@@ -180,7 +180,7 @@
     <string name="voice_confirm_ask">%1$s needs your permission for a step. Say yes to approve, or cancel to decline.</string>
     <string name="voice_incomplete_hint">I only caught the last few words. Please say the whole sentence again.</string>
     <string name="voice_model_loading_hint">Loading speech model, please wait…</string>
-    <string name="voice_model_load_failed_hint">Speech model failed to load. Go to Settings › Models › Voice input and download the voice pack again.</string>
+    <string name="voice_model_load_failed_hint">Speech model failed to load. Go to Settings › Model › Voice input and download the voice pack again.</string>
     <string name="desk_report_needs_takeover">Needs you to take over on the phone</string>
     <string name="desk_report_needs_prerequisite">Needs you to sort something out on the phone first</string>
     <string name="desk_report_succeeded">Done: %1$s</string>

@@ -162,7 +162,7 @@
     <string name="voice_confirm_ask">%1$s necesita tu permiso para un paso. Di sí para aprobar o cancelar para rechazar.</string>
     <string name="voice_incomplete_hint">Solo escuché las últimas palabras. Vuelve a decir la frase completa.</string>
     <string name="voice_model_loading_hint">Cargando el modelo de voz, espera…</string>
-    <string name="voice_model_load_failed_hint">No se pudo cargar el modelo de voz. Ve a Ajustes › Modelos › Entrada de voz y descarga el paquete de voz de nuevo.</string>
+    <string name="voice_model_load_failed_hint">No se pudo cargar el modelo de voz. Ve a Ajustes › Modelo › Entrada de voz y descarga el paquete de voz de nuevo.</string>
     <string name="desk_report_needs_takeover">Necesita que tomes el control en el teléfono</string>
     <string name="desk_report_needs_prerequisite">Necesita que resuelvas algo en el teléfono para seguir</string>
     <string name="desk_report_succeeded">Listo: %1$s</string>

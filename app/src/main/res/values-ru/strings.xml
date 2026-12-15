@@ -162,7 +162,7 @@
     <string name="voice_confirm_ask">Для действия в задаче «%1$s» нужно ваше разрешение. Скажите «да», чтобы разрешить, или «отмена», чтобы отклонить.</string>
     <string name="voice_incomplete_hint">Я расслышал только последние несколько слов. Повторите фразу целиком.</string>
     <string name="voice_model_loading_hint">Загрузка голосовой модели, подождите…</string>
-    <string name="voice_model_load_failed_hint">Не удалось загрузить голосовую модель. Откройте Настройки › Модели › Голосовой ввод и скачайте голосовой пакет заново.</string>
+    <string name="voice_model_load_failed_hint">Не удалось загрузить голосовую модель. Откройте Настройки › Модель › Голосовой ввод и скачайте голосовой пакет заново.</string>
     <string name="desk_report_needs_takeover">Нужно, чтобы вы взяли управление на телефоне</string>
     <string name="desk_report_needs_prerequisite">Чтобы продолжить, нужно кое-что сделать на телефоне</string>
     <string name="desk_report_succeeded">Готово: %1$s</string>
