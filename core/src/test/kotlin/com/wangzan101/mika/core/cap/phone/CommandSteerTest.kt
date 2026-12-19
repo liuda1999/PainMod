@@ -32,6 +32,12 @@ class CommandSteerTest {
         assertEquals(CommandSteer.Purpose.Share, CommandSteer.purpose("am start -a SEND -t text/plain --es android.intent.extra.TEXT hi"))
         assertEquals(CommandSteer.Purpose.Launch, CommandSteer.purpose("am start -a android.intent.action.SENDTO -d smsto:10086"))
         assertEquals(CommandSteer.Purpose.Launch, CommandSteer.purpose("am start -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM content://x/1"))
+        // 截屏:不带 -d 会截到用户主屏,带 -d 在任务虚拟屏上失败,都该改用 phone_screenshot
+        assertEquals(CommandSteer.Purpose.Screencap, CommandSteer.purpose("screencap -p /sdcard/x.png"))
+        assertEquals(CommandSteer.Purpose.Screencap, CommandSteer.purpose("screencap -d 7 -p /sdcard/x.png"))
+        assertEquals(CommandSteer.Purpose.Screencap, CommandSteer.purpose("sleep 1; screencap -p /sdcard/x.png"))
+        // 截屏之外含 screen 字样的查询命令不误伤
+        assertNull(CommandSteer.purpose("dumpsys window | grep mCurrentFocus"))
         // 查询类命令照常
         assertNull(CommandSteer.purpose("pm list packages"))
         assertNull(CommandSteer.purpose("dumpsys input_method | grep mInputShown"))
@@ -95,6 +101,16 @@ class CommandSteerTest {
         assertEquals("use_phone_tool", r.error())
         val hint = r.hint()!!
         assertTrue(hint, Feedback["system_command.use_share"] in hint && "phone_share_text" in hint)
+        assertTrue(screen.ran.isEmpty())
+    }
+
+    @Test fun screencapIsAlwaysPointedToTheScreenshotTool() = runTest {
+        val screen = Counting()
+        val r = toolDispatcher(screen).run("screencap -p /sdcard/x.png")
+        assertFalse(r.ok())
+        assertEquals("use_phone_tool", r.error())
+        val hint = r.hint()!!
+        assertTrue(hint, Feedback["system_command.use_screenshot"] in hint && "phone_screenshot" in hint)
         assertTrue(screen.ran.isEmpty())
     }
 

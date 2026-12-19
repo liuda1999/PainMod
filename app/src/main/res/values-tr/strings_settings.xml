@@ -51,6 +51,8 @@
     <string name="settings_live_task_updates">Canlı görev güncellemeleri</string>
     <string name="settings_live_task_updates_detail">Çalışan görevlerinizin durum çubuğunda gösterilip gösterilmeyeceğini seçin</string>
     <string name="settings_keep_on">Ekranı açık tut</string>
+    <string name="settings_freedive_exec">Freedive hareket motoru</string>
+    <string name="settings_freedive_exec_sub">Kaydırmalar önce kapanma ve güvenli koridor planıyla yapılır; uygulanmazsa standart yol.</string>
     <string name="settings_mute">Kullanılan uygulamayı sessize al</string>
     <string name="settings_animations_off">Çalışırken sistem animasyonlarını kapat</string>
     <string name="settings_animations_off_summary">Ekranlar daha hızlı geçer, ancak görevler sürerken kullandığınız uygulamalar dahil tüm telefonda animasyonlar kapanır; görevler bitince ayarlarınız geri yüklenir</string>

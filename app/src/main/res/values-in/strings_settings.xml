@@ -49,6 +49,8 @@
     <string name="settings_live_task_updates">Pembaruan tugas langsung</string>
     <string name="settings_live_task_updates_detail">Pilih apakah tugas yang sedang berjalan ditampilkan di bilah status</string>
     <string name="settings_keep_on">Biarkan layar menyala</string>
+    <string name="settings_freedive_exec">Mesin gestur Freedive</string>
+    <string name="settings_freedive_exec_sub">Geser direncanakan lewat penutupan dan koridor aman; bila tidak berlaku, jalur standar.</string>
     <string name="settings_mute">Bisukan aplikasi yang dipakai</string>
     <string name="settings_animations_off">Matikan animasi sistem saat bekerja</string>
     <string name="settings_animations_off_summary">Layar berpindah lebih cepat, tetapi animasi mati di seluruh ponsel selama tugas berjalan, termasuk di aplikasi yang Anda pakai; pengaturan dipulihkan saat tugas selesai</string>

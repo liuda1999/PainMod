@@ -50,6 +50,7 @@ import com.wangzan101.mika.device.ui.DeviceAccessSection
 @Composable
 fun DuringWorkScreen(
     keepScreenOn: Boolean, onKeepScreenOn: (Boolean) -> Unit,
+    freediveExec: Boolean = true, onFreediveExec: ((Boolean) -> Unit)? = null,
     muteTarget: Boolean, onMuteTarget: (Boolean) -> Unit,
     parallel: ParallelSetting, onParallelMax: (Int) -> Unit, onBack: () -> Unit,
     pocketGuard: Boolean = false, onPocketGuard: (Boolean) -> Unit = {},
@@ -96,6 +97,15 @@ fun DuringWorkScreen(
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.KEEP_SCREEN_ON),
             ) {
                 MikaSwitch(keepScreenOn, onKeepScreenOn, Modifier.testTag("work-keep-screen-on"))
+            }
+            onFreediveExec?.let { change ->
+                val label = stringResource(R.string.settings_freedive_exec)
+                ListRow(MikaIcons.Sun, label,
+                    note = stringResource(R.string.settings_freedive_exec_sub),
+                    onClick = { change(!freediveExec) },
+                ) {
+                    MikaSwitch(freediveExec, change, Modifier.testTag("work-freedive-exec"))
+                }
             }
             val pocketAvailable = remember { com.wangzan101.mika.pocket.PocketGuardManager.sensorsAvailable(context) }
             ListRow(

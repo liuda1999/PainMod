@@ -49,6 +49,8 @@
     <string name="settings_live_task_updates">실시간 작업 알림</string>
     <string name="settings_live_task_updates_detail">진행 중인 작업을 상태 표시줄에 표시할지 선택하세요</string>
     <string name="settings_keep_on">화면 켜 두기</string>
+    <string name="settings_freedive_exec">Freedive 제스처 엔진</string>
+    <string name="settings_freedive_exec_sub">스와이프는 먼저 가림 영역과 안전 경로를 확인하고, 적용 불가하면 기존 방식으로 진행합니다.</string>
     <string name="settings_mute">사용 중인 앱 음소거</string>
     <string name="settings_animations_off">작업 중 시스템 애니메이션 끄기</string>
     <string name="settings_animations_off_summary">화면 전환이 빨라지지만, 작업 중에는 사용 중인 앱을 포함해 휴대폰 전체의 애니메이션이 꺼집니다. 작업이 끝나면 원래 설정으로 되돌립니다</string>

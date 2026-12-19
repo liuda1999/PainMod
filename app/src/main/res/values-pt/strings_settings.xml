@@ -53,6 +53,8 @@
     <string name="settings_live_task_updates">Atualizações de tarefas em tempo real</string>
     <string name="settings_live_task_updates_detail">Escolha se as tarefas em andamento aparecem na barra de status</string>
     <string name="settings_keep_on">Manter a tela ligada</string>
+    <string name="settings_freedive_exec">Motor de gestos Freedive</string>
+    <string name="settings_freedive_exec_sub">Os deslizes são planejados com oclusões e corredores seguros; se não se aplicar, usa o caminho padrão.</string>
     <string name="settings_mute">Silenciar o app em uso</string>
     <string name="settings_animations_off">Desativar animações durante o trabalho</string>
     <string name="settings_animations_off_summary">As telas mudam mais rápido, mas as animações param no celular inteiro durante as tarefas, inclusive nos apps que você usa; suas configurações voltam ao terminar</string>

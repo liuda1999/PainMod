@@ -59,6 +59,8 @@
     <string name="settings_live_task_updates">إشعارات المهام المباشرة</string>
     <string name="settings_live_task_updates_detail">اختر ما إذا كنت تريد عرض المهام الجارية في شريط الحالة</string>
     <string name="settings_keep_on">إبقاء الشاشة قيد التشغيل</string>
+    <string name="settings_freedive_exec">محرّك حركات Freedive</string>
+    <string name="settings_freedive_exec_sub">تُخطَّط التمريرات وفق الحجب والممرات الآمنة؛ وعند عدم الانطباع يُستخدم المسار القياسي.</string>
     <string name="settings_mute">كتم التطبيق المستخدم</string>
     <string name="settings_animations_off">إيقاف الرسوم المتحركة أثناء العمل</string>
     <string name="settings_animations_off_summary">تتبدّل الشاشات أسرع، لكن الرسوم المتحركة تتوقف في الهاتف كله أثناء المهام، حتى في التطبيقات التي تستخدمها؛ وتُستعاد إعداداتك عند انتهاء المهام</string>

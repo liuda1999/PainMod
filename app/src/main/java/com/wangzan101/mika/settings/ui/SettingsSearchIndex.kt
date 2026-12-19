@@ -68,6 +68,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("during_work", Page(SettingsPage.DuringWork), R.string.settings_during_work, listOf(ACTIONS)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.AUTONOMOUS, R.string.dev_autonomy, listOf(ACTIONS, R.string.settings_during_work)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.KEEP_SCREEN_ON, R.string.settings_keep_on, listOf(ACTIONS, R.string.settings_during_work)),
+        pageItem(SettingsPage.DuringWork, SettingsFocusKey.FREEDIVE_EXEC, R.string.settings_freedive_exec, listOf(ACTIONS, R.string.settings_during_work)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.POCKET_GUARD, R.string.pocket_guard_title, listOf(ACTIONS, R.string.settings_during_work)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.POCKET_COMPLETION_LOCK, R.string.pocket_completion_lock_title, listOf(ACTIONS, R.string.settings_during_work)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.MUTE_TARGET, R.string.settings_mute, listOf(ACTIONS, R.string.settings_during_work)),

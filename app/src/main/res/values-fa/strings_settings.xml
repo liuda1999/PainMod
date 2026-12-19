@@ -62,6 +62,8 @@
     <string name="settings_live_task_updates">اعلان زندهٔ کارها</string>
     <string name="settings_live_task_updates_detail">انتخاب کنید که کارهای در حال اجرا در نوار وضعیت نمایش داده شوند یا نه</string>
     <string name="settings_keep_on">روشن نگه داشتن صفحه</string>
+    <string name="settings_freedive_exec">موتور حرکت Freedive</string>
+    <string name="settings_freedive_exec_sub">کشیدن‌ها ابتدا با پوشش‌ها و مسیرهای ایمن برنامه‌ریزی می‌شود؛ در غیر این صورت مسیر استاندارد.</string>
     <string name="settings_mute">بی‌صدا کردن برنامهٔ در حال استفاده</string>
     <string name="settings_animations_off">خاموش کردن پویانمایی‌ها هنگام کار</string>
     <string name="settings_animations_off_summary">صفحه‌ها سریع‌تر عوض می‌شوند، اما در حین کار پویانمایی در کل گوشی خاموش است، حتی در برنامه‌هایی که خودتان استفاده می‌کنید؛ تنظیمات شما پس از پایان کار برمی‌گردد</string>

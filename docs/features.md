@@ -2,7 +2,9 @@
 
 简体中文 | [English](features.en.md)
 
-你用一句话交代一件事，PainMod 在手机上替你办。这里是 [README](readme/README.zh-CN.md) 里「能做什么」每一项的细节。
+> **本定制版（PainMod）差异提示**：本文沿用上游功能说明。PainMod 已移除悬浮胶囊（扇形入口与胶囊设置页），空对话首页为「设备 / 性能 / 今日用量 / 待处理任务 / 定时任务」仪表盘；设置为五类目：模型 / 行动 / 技能 / 人格 / 高级——文中「设置 › 偏好 › …」「设置 › 能力 › …」等旧路径按此映射。模块与架构见 [dev/painmod-modules.md](dev/painmod-modules.md)。
+
+你用一句话交代一件事，PainMod 在手机上替你办。这里是 [README](../README.md) 里「能做什么」每一项的细节。
 
 ## 常用任务
 
@@ -159,7 +161,7 @@
 
 没有任何说明，PainMod 也能看着屏幕把事办成。有些 App 和网站另外写了使用知识（入口在哪、常见做法、要注意什么），PainMod 用到时自动查阅，少走弯路。比如进了聊天 App 直接知道怎么找联系人、翻聊天记录；打开招聘网站知道怎么筛岗位、打招呼。另有几类事情的通用做法。
 
-已经写了使用知识的 App 和网站，清单见 [README](readme/README.zh-CN.md) 里「能做什么」下面的折叠段（没写到的照样能用）。知识持续增加，人人可以补充：它们是放在 [`core/src/main/resources/knowledge/`](../core/src/main/resources/knowledge/) 和 [`core/src/main/resources/skills/`](../core/src/main/resources/skills/) 下的纯文本文件，[欢迎补充](../.github/CONTRIBUTING.zh-CN.md)。
+已经写了使用知识的 App 和网站，清单见 [README](../README.md) 里「能做什么」下面的折叠段（没写到的照样能用）。知识持续增加，人人可以补充：它们是放在 [`core/src/main/resources/knowledge/`](../core/src/main/resources/knowledge/) 和 [`core/src/main/resources/skills/`](../core/src/main/resources/skills/) 下的纯文本文件，[欢迎补充](../.github/CONTRIBUTING.zh-CN.md)。
 
 ## 成批的事
 

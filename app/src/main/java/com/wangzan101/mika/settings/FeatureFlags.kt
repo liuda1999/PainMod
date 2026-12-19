@@ -141,6 +141,16 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     /** 干活时屏幕保持常亮;默认开,用户可以关。 */
     fun keepScreenOn(): Boolean = prefs.getBoolean(KEEP_SCREEN_ON, true)
 
+    /**
+     * Freedive 执行前端(动作级优先):滑动先经它的遮挡计算与走廊规划,不适用回退原链。默认开。
+     * 改编自 Freedive(MIT),见 licenses/THIRD_PARTY_NOTICES.md。
+     */
+    fun freediveExec(): Boolean = prefs.getBoolean(FREEDIVE_EXEC, true)
+
+    fun setFreediveExec(on: Boolean) {
+        prefs.edit().putBoolean(FREEDIVE_EXEC, on).commit()
+    }
+
     fun setKeepScreenOn(on: Boolean) {
         prefs.edit().putBoolean(KEEP_SCREEN_ON, on).commit()
     }
@@ -458,6 +468,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val TASK_TOKEN_BUDGET = "task_token_budget"
         private const val PROACTIVE_DAILY_TOKEN_BUDGET = "proactive_daily_token_budget"
         private const val KEEP_SCREEN_ON = "keep_screen_on"
+        private const val FREEDIVE_EXEC = "freedive_exec"
         private const val EXCLUDE_FROM_RECENTS = "exclude_from_recents"
         private const val KEEP_RUN_SCREENS = "keep_run_screens"
         private const val SHOW_TASK_COST = "show_task_cost"

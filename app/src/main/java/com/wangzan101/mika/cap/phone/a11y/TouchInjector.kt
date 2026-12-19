@@ -6,6 +6,9 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import com.wangzan101.mika.cap.phone.a11y.AndroidScreen.Companion.WEB_VIEW
 import com.wangzan101.mika.cap.phone.a11y.AndroidScreen.EventClock
+import com.wangzan101.mika.cap.phone.freedive.freediveFallbackBlocked
+import com.wangzan101.mika.cap.phone.freedive.freediveSwipePreferred
+import com.wangzan101.mika.core.screen.uistate.UiStates
 import com.wangzan101.mika.core.cap.phone.GesturePacing
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -31,7 +34,15 @@ internal fun AndroidScreen.clickNodeAt(x: Int, y: Int, clock: EventClock): Boole
         rect.intersect(0, 0, screenWidth, screenHeight) && rect.contains(x, y)
     }
     if (hitEntries.isEmpty()) return false
-    if (hitEntries.any { ClickFallback.mayBeOutward(it.element.name, it.locator.resourceId, clickable = it.element.clickable) }) return false
+    if (hitEntries.any { entry ->
+            ClickFallback.mayBeOutward(entry.element.name, entry.locator.resourceId, clickable = entry.element.clickable) ||
+                freediveFallbackBlocked(
+                    entry.element.name, entry.locator.resourceId,
+                    editor = entry.element.editable,
+                    checked = if (UiStates.CHECKED in entry.element.states) true else null,
+                )
+        }
+    ) return false
     val seen = HashSet<AccessibilityNodeInfo>()
     val candidates = mutableListOf<ClickFallback.Candidate<AccessibilityNodeInfo>>()
     for (entry in hitEntries) {
@@ -81,10 +92,13 @@ internal suspend fun AndroidScreen.touch(at: Pair<Int, Int>): Boolean {
 }
 
 /**
- * 一根手指沿 [points] 滑动。有节奏时按 [GesturePacing.stroke] 排好每个点的时刻,由内置助手逐点注入(App 看到先快后慢的真实速度);
- * 助手注不了时退回无障碍手势沿同一条弧线走(系统按路径匀速走,只少了快慢)。不加节奏时和以前一样:无障碍手势按给定时长匀速走折线。
+ * 一根手指沿 [points] 滑动。先试 Freedive 前端(遮挡+走廊判定后注入,见 FreediveExec);
+ * 不适用或失败回退原链:有节奏时按 [GesturePacing.stroke] 排好每个点的时刻,由内置助手逐点注入
+ * (App 看到先快后慢的真实速度);助手注不了时退回无障碍手势沿同一条弧线走(系统按路径匀速走,只少了快慢)。
+ * 不加节奏时和以前一样:无障碍手势按给定时长匀速走折线。
  */
 internal suspend fun AndroidScreen.drag(points: List<Pair<Int, Int>>, durationMs: Long, bow: Boolean): Boolean {
+    if (!bow && points.size == 2 && freediveSwipePreferred(points, durationMs)) return true
     if (!pacing.paced) return a11y.gesture(displayId, pathOf(points), durationMs)
     delay(pacing.approach())
     val stroke = pacing.stroke(points.map { it.first.toDouble() to it.second.toDouble() }, durationMs, bow, screenWidth to screenHeight)

@@ -614,3 +614,38 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
 CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 ```
+
+## Freedive(屏幕动作判别层)
+
+- Source: https://github.com/LarryWg/freedive(MIT License,Copyright LarryWg)
+- License: MIT
+- Usage: `app/src/main/java/com/wangzan101/mika/cap/phone/freedive/` 的敏感控件词表
+  (`FreediveGuard.kt`:protectedLabel/consequential/externalAction/stateChange/verification 等)、
+  手势可注入区域与滑动走廊规划(`FreediveOcclusion.kt`:injectedRegion/routeSwipe)改编自
+  Freedive 的 AgentScreen.kt、AgentGesture.kt、ControlPlan.kt、ControlTarget.kt(上游文件,不在本仓库);
+  按本项目屏幕模型(UiElement/AccessibilityWindowInfo)重写,坐标域与 displayId 语义已适配。
+- License text:
+
+```
+MIT License
+
+Copyright (c) LarryWg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

@@ -49,6 +49,8 @@
     <string name="settings_live_task_updates">Cập nhật tác vụ trực tiếp</string>
     <string name="settings_live_task_updates_detail">Chọn có hiện các tác vụ đang chạy của bạn trên thanh trạng thái hay không</string>
     <string name="settings_keep_on">Giữ màn hình bật</string>
+    <string name="settings_freedive_exec">Cơ chế cử chỉ Freedive</string>
+    <string name="settings_freedive_exec_sub">Vuốt được lập kế hoạch theo vùng che và hành lang an toàn; nếu không áp dụng thì dùng đường cũ.</string>
     <string name="settings_mute">Tắt tiếng ứng dụng đang dùng</string>
     <string name="settings_animations_off">Tắt hiệu ứng hệ thống khi làm việc</string>
     <string name="settings_animations_off_summary">Chuyển màn hình nhanh hơn, nhưng khi đang làm việc thì toàn bộ điện thoại tắt hiệu ứng, kể cả ứng dụng bạn đang dùng; cài đặt được khôi phục khi xong việc</string>

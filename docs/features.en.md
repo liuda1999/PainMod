@@ -2,6 +2,8 @@
 
 [简体中文](features.md) | English
 
+> **PainMod fork note**: this page follows the upstream feature write-up. PainMod has removed the floating capsule (arc shortcuts and its settings page); the empty-conversation home is a dashboard (device / performance / today's usage / pending tasks / scheduled tasks); Settings has five top categories — Models / Actions / Skills / Persona / Advanced — so legacy paths like "Settings › Preferences › …" or "Settings › Capabilities › …" map onto those. Module map: [dev/painmod-modules.md](dev/painmod-modules.md).
+
 Tell PainMod what you want in one sentence, and it gets it done on your phone. This page has the details behind each item under "What it can do" in the [README](../README.md).
 
 ## Saved tasks

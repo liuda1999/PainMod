@@ -55,6 +55,8 @@
     <string name="settings_live_task_updates">Уведомления о ходе задач</string>
     <string name="settings_live_task_updates_detail">Выберите, показывать ли текущие задачи в строке состояния</string>
     <string name="settings_keep_on">Не выключать экран</string>
+    <string name="settings_freedive_exec">Движок жестов Freedive</string>
+    <string name="settings_freedive_exec_sub">Смахивания сначала планируются с учётом перекрытий и безопасных коридоров; иначе обычный путь.</string>
     <string name="settings_mute">Отключать звук используемого приложения</string>
     <string name="settings_animations_off">Отключать анимации во время работы</string>
     <string name="settings_animations_off_summary">Экраны переключаются быстрее, но пока идёт задача, анимации выключены на всём телефоне, в том числе в приложениях, которыми вы пользуетесь; настройки восстанавливаются после задачи</string>

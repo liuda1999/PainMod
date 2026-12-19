@@ -11,6 +11,7 @@ object SettingsFocusKey {
     // 任务运行
     const val AUTONOMOUS = "autonomous"
     const val KEEP_SCREEN_ON = "keep_screen_on"
+    const val FREEDIVE_EXEC = "freedive_exec"
     const val POCKET_GUARD = "pocket_guard"
     const val POCKET_COMPLETION_LOCK = "pocket_completion_lock"
     const val MUTE_TARGET = "mute_target"
@@ -68,6 +69,7 @@ object SettingsFocusKey {
         PERSONAL_START,
         AUTONOMOUS,
         KEEP_SCREEN_ON,
+        FREEDIVE_EXEC,
         POCKET_GUARD,
         POCKET_COMPLETION_LOCK,
         MUTE_TARGET,

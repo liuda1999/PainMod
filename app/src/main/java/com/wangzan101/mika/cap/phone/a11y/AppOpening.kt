@@ -198,8 +198,14 @@ internal class AppOpening(private val screen: AndroidScreen) {
             (user == null || screen.userOf(runCatching { screen.shell.topTaskId(screen.displayId) }.getOrDefault(-1)).let { it < 0 || it == user })
         fun picker(): String? = if (sharing) screen.systemPickerOf(packageName, before) else null
         val deadline = SystemClock.uptimeMillis() + AndroidScreen.LAUNCH_WAIT_MS
-        // 系统先问打开哪一个时 App 不会自己到前台:看到选择框就不再干等
-        while (!launched() && screen.chooserOf(packageName, before) == null && picker() == null && SystemClock.uptimeMillis() < deadline) delay(AndroidScreen.POLL_MS)
+        // 分享时目标 App 本来就可能停在顶层(比如正停在它的聊天页):只认包名会把「分享页根本没弹」误判成打开(#专测 2026-12-20)。
+        // 分享要看到页面证据(树变了)或出现选择器才算;系统先问打开哪一个时 App 不会自己到前台:看到选择框就不再干等
+        while (SystemClock.uptimeMillis() < deadline) {
+            if (screen.chooserOf(packageName, before) != null) break
+            if (picker() != null) break
+            if (launched() && (!sharing || screen.treeHash() != beforeTree)) break
+            delay(AndroidScreen.POLL_MS)
+        }
         screen.waitStable(AndroidScreen.SETTLE_CAP_MS)
         val onTop = launched()
         val task = if (onTop) screen.shell.topTaskId(screen.displayId) else -1
@@ -225,6 +231,13 @@ internal class AppOpening(private val screen: AndroidScreen) {
         if (!onTop) picker()?.let { pkg ->
             screen.chooserPackage = pkg
             return screen.ok(hint = AndroidScreen.HINT_SHARE_PICKER).copy(appSwitched = null, switchedByTarget = false)
+        }
+        // 分享页没弹出来(目标 App 本来就在顶层,树也没变):照实失败,不把「还在原页面」当成功
+        if (sharing && onTop && screen.treeHash() == beforeTree) {
+            clearGuardIfUnchanged()
+            return ActionResult.Failed("share_page_not_opened",
+                hint = "The app stayed on its current page; no share sheet appeared. " +
+                    "Use the app's own share entry instead (e.g., the attach/plus button or the photo picker inside the chat).")
         }
         // 没打开就照实说,并说清此刻最上面的是什么,不报成功
         if (!onTop) {

@@ -64,6 +64,8 @@
     <string name="settings_live_task_updates">Live task updates</string>
     <string name="settings_live_task_updates_detail">Choose whether to show your running tasks in the status bar</string>
     <string name="settings_keep_on">Keep screen on</string>
+    <string name="settings_freedive_exec">Freedive gestures</string>
+    <string name="settings_freedive_exec_sub">Plan swipes through occlusion and safe corridors first; falls back to the standard path when it does not apply.</string>
     <string name="settings_mute">Mute the app being used</string>
     <string name="settings_animations_off">Turn off animations while working</string>
     <string name="settings_animations_off_summary">Faster page switching, but animations stop on the whole phone while tasks run, including the apps you are using; restored when tasks end</string>

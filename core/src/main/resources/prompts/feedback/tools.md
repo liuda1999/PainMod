@@ -330,8 +330,11 @@ Starting activities through the shell skips the launch checks (whether it reache
 ## system_command.use_share
 Share intents through the shell skip the launch checks. Use phone_share_text with the app's package: it opens that app's share screen with the text on PainMod's screen; pick the recipient and confirm sending there.
 
+## system_command.use_screenshot
+screencap cannot capture PainMod's task display (it fails or it grabs the user's own screen instead). Use phone_screenshot: it saves a PNG under /workspace/out/images/ and returns the path; to make it visible to phone-gallery apps call share_file with that path first.
+
 ## system_command.refused
-Not run: after the first such hint, shell commands that tap, type, press keys or launch are refused in this task, and text shares always are. {{use}} Do not rewrite the command another way.
+Not run: after the first such hint, shell commands that tap, type, press keys or launch are refused in this task, and text shares and screencap always are. {{use}} Do not rewrite the command another way.
 
 ## system_command.failed_again
 Shell commands have now failed more than once in a row. Stop trying variations: use the dedicated phone tool for the step, or end_not_done if none can do it.

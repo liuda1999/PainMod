@@ -11,12 +11,12 @@ package com.wangzan101.mika.core.cap.phone
 internal object CommandSteer {
     enum class Purpose(val feedbackKey: String) {
         Gesture("system_command.use_tap"), Type("system_command.use_type"), Key("system_command.use_key"), Launch("system_command.use_launch"),
-        Share("system_command.use_share"),
+        Share("system_command.use_share"), Screencap("system_command.use_screenshot"),
     }
 
-    /** [purpose] 的命令这回不执行:分享一律不执行;其余在本任务已提醒过([steered])之后不执行——打字([Type])例外,允许多次。 */
+    /** [purpose] 的命令这回不执行:分享与截屏一律不执行;其余在本任务已提醒过([steered])之后不执行——打字([Type])例外,允许多次。 */
     fun refuses(purpose: Purpose?, steered: Boolean): Boolean =
-        purpose == Purpose.Share || (purpose != null && purpose != Purpose.Type && steered)
+        purpose == Purpose.Share || purpose == Purpose.Screencap || (purpose != null && purpose != Purpose.Type && steered)
 
     /** 命令里每一段 `input …` 的子命令(前面可带输入源和 -d 屏号)。 */
     private val INPUT = Regex("""(?:^|[;&|(\s])input\s+(?:(?:touchscreen|touchpad|keyboard|mouse|stylus|trackball|dpad|gamepad|joystick|rotaryencoder|touchnavigation)\s+)?(?:-d\s+\S+\s+)?([a-z]+)""")
@@ -26,6 +26,8 @@ internal object CommandSteer {
     private val SHARE = Regex("""(?:android\.intent\.action\.SEND|-a\s+["']?SEND)(?![A-Za-z_])""")
     /** 分享的是文件(带 STREAM):分享文字的工具做不了,按一般的启动算。 */
     private const val STREAM = "android.intent.extra.STREAM"
+    /** 截屏:任务虚拟屏截不到(Status -2),不带 -d 又会截到用户正在用的主屏。 */
+    private val SCREENCAP = Regex("""(?:^|[;&|(\s])screencap(?:\s|$)""")
 
     /**
      * 命令在模仿哪一类专门工具;都不是为 null。打字和点同在一条命令里时按打字算(要说的是打字该用什么);
@@ -36,6 +38,7 @@ internal object CommandSteer {
         val launches = LAUNCH.containsMatchIn(command)
         return when {
             launches && SHARE.containsMatchIn(command) && STREAM !in command -> Purpose.Share
+            SCREENCAP.containsMatchIn(command) -> Purpose.Screencap
             "text" in subs -> Purpose.Type
             subs.any { it in GESTURES } -> Purpose.Gesture
             subs.any { it == "keyevent" || it == "keycombination" } -> Purpose.Key
