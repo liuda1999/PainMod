@@ -458,10 +458,10 @@ fun SettingsScreen(
         SettingsPage.Notifications -> NotificationsScreen(status, onFix = ::fix, onBack = back)
         SettingsPage.DuringWork -> DuringWorkScreen(
             keepScreenOn, onKeepScreenOn = { flags.setKeepScreenOn(it); keepScreenOn = it },
+            muteTarget = muteTarget, onMuteTarget = { flags.setMuteTarget(it); muteTarget = it },
+            parallel = parallel, onParallelMax = { flags.setParallelMax(it); parallelMax = it }, onBack = back,
             freediveExec = freediveExec,
             onFreediveExec = { flags.setFreediveExec(it); freediveExec = it },
-            muteTarget, onMuteTarget = { flags.setMuteTarget(it); muteTarget = it },
-            parallel, onParallelMax = { flags.setParallelMax(it); parallelMax = it }, onBack = back,
             autonomous = autonomous, onAutonomous = onAutonomous,
             animationsOff = animationsOff, onAnimationsOff = { flags.setAnimationsOffInTasks(it); animationsOff = it },
             operatingPace = operatingPace, onOperatingPace = { flags.setOperatingPace(it); operatingPace = it },

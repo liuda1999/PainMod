@@ -50,7 +50,6 @@ import com.wangzan101.mika.device.ui.DeviceAccessSection
 @Composable
 fun DuringWorkScreen(
     keepScreenOn: Boolean, onKeepScreenOn: (Boolean) -> Unit,
-    freediveExec: Boolean = true, onFreediveExec: ((Boolean) -> Unit)? = null,
     muteTarget: Boolean, onMuteTarget: (Boolean) -> Unit,
     parallel: ParallelSetting, onParallelMax: (Int) -> Unit, onBack: () -> Unit,
     pocketGuard: Boolean = false, onPocketGuard: (Boolean) -> Unit = {},
@@ -71,6 +70,7 @@ fun DuringWorkScreen(
     tokenBudget: Long? = null, onTokenBudget: (Long?) -> Unit = {},
     showTaskCost: Boolean = false, onShowTaskCost: (Boolean) -> Unit = {},
     deviceAccess: DeviceAccessSettings? = null,
+    freediveExec: Boolean = true, onFreediveExec: ((Boolean) -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val context = LocalContext.current
