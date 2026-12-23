@@ -165,7 +165,11 @@ class VoiceprintManager private constructor(
                     ),
                 )
                 val prefs = context.getSharedPreferences("voiceprint", Context.MODE_PRIVATE)
-                VoiceprintManager(extractor, prefs).also { instance = it }
+                VoiceprintManager(extractor, prefs).also {
+                    // 用户校准过的阈值随单例创建一起装载:进程重启后不回落默认值
+                    it.threshold = VoiceprintPrefs.threshold(context) ?: DEFAULT_THRESHOLD
+                    instance = it
+                }
             }
         }
     }

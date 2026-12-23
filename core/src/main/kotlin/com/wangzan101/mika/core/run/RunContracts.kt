@@ -30,6 +30,8 @@ data class RunSpec(
     val miniappScope: String? = null,
     /** 数据来源的 Run 是为 [miniappScope] 里哪条数据来源跑的：写进去的行来源记成 `feed:<id>`（设计稿 §6），和通知类数据来源直接写的一样。 */
     val miniappFeed: String? = null,
+    /** 运行记录(RunStore)里这次运行的目录编号,查本次轨迹用(见 nav_trace);记录没开成为 null。 */
+    val recordId: String? = null,
 ) {
     init {
         require(goal.isNotBlank() && threadId.isNotBlank())

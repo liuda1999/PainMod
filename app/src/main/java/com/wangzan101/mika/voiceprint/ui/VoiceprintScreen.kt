@@ -74,7 +74,9 @@ fun VoiceprintScreen(onBack: () -> Unit) {
                     else {
                         listen = next
                         com.wangzan101.mika.voiceprint.VoiceprintPrefs.setListen(context, next)
-                        if (next) WakeService.ensureStarted(context) else WakeService.stop(context)
+                        // 两路监听共用一条常驻服务:唤醒词还开着就别停服务
+                        if (next) WakeService.ensureStarted(context)
+                        else if (!com.wangzan101.mika.wake.WakeStore.enabled(context)) WakeService.stop(context)
                     }
                 },
             ) {
@@ -109,7 +111,7 @@ fun VoiceprintScreen(onBack: () -> Unit) {
                             if (listen) {
                                 listen = false
                                 com.wangzan101.mika.voiceprint.VoiceprintPrefs.setListen(context, false)
-                                WakeService.stop(context)
+                                if (!com.wangzan101.mika.wake.WakeStore.enabled(context)) WakeService.stop(context)
                             }
                             message = tr(R.string.voiceprint_deleted)
                         }

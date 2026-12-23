@@ -3,7 +3,9 @@ package com.wangzan101.mika.voiceprint
 import android.content.Context
 
 /**
- * 声纹监听的开关与阈值。开关默认关:常驻持麦耗电且敏感,用户在设置里显式打开才生效;
+ * 声纹监听的开关与阈值。常驻监听默认开:被动服务随应用启动自动加载、常驻后台、始终等待触发
+ * (与唤醒词共用同一常驻服务,任一路命中都进免提对话);用户在设置里显式关掉才停。
+ * 还没录入声纹时验证一律返回 NotEnrolled,静默不触发,录入后自动生效。
  * 阈值交给 [VoiceprintManager.threshold],这里只存用户改过的值。
  */
 object VoiceprintPrefs {
@@ -21,9 +23,9 @@ object VoiceprintPrefs {
         recordingPaused = value
     }
 
-    /** 常驻监听开关(默认关)。 */
+    /** 常驻监听开关(默认开:随应用启动自动加载,始终等待触发)。 */
     fun listen(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_LISTEN, false)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_LISTEN, true)
 
     fun setListen(context: Context, value: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

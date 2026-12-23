@@ -50,6 +50,8 @@ class WakeService : Service() {
     /** 监听循环的引擎槽(引擎与配置版本绑定);服务收场时从这里关。 */
     private var slots: WakeEngineSlot<OnDeviceKws>? = null
     private var chunksJob: kotlinx.coroutines.Job? = null
+    /** 进前台的重试协程:重试期间再收到 onStartCommand(如 onResume 的补拉)就取消它并立即重试。 */
+    private var promoteJob: kotlinx.coroutines.Job? = null
     private var lastTrigger = 0L
     /** 录音连续失败计数(自愈重试);恢复成功清零。 */
     private var micFails = 0
@@ -113,35 +115,51 @@ class WakeService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            promoteJob?.cancel()
+            promoteJob = null
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        val promoted = enterForeground(
+        // 再收到一次启动(如 onResume 的补拉):取消等待中的重试,立刻按当前状态重试进前台
+        promoteJob?.cancel()
+        promoteJob = null
+        if (promote()) {
+            startListening()
+            return START_STICKY
+        }
+        // Android 15 的麦克风前台服务要求「应用此刻可访问(TOP)」:进程冷启动时 Application.onCreate
+        // 抢先拉起,界面还没 resume,startForeground 会吃 SecurityException。在系统 5 秒 startForeground
+        // 窗口内分几次重试撑到界面就绪(3 x 1.5s = 4.5s);同时 onResume 的 ensureStarted 看到还没进前台
+        // 会再发一次启动,这里立即重试。仍不行才收场并复位 running(下一次 ensureStarted 还能拉起)。
+        Log.w("WakeEval", "enter foreground deferred; retry within startForeground window")
+        promoteJob = scope.launch {
+            repeat(PROMOTE_RETRIES) { i ->
+                delay(PROMOTE_RETRY_DELAY_MS)
+                if (!running.get()) return@launch
+                if (promote()) {
+                    Log.i("WakeEval", "enter foreground succeeded on retry ${i + 1}")
+                    startListening()
+                    return@launch
+                }
+            }
+            Log.w("WakeEval", "enter foreground retries exhausted; releasing service so a later start can try again")
+            promoteJob = null
+            running.set(false)
+            stopSelf()
+        }
+        return START_STICKY
+    }
+
+    /** 进前台(麦克风型);成功置 [promoted],失败留给调用方决定重试。 */
+    private fun promote(): Boolean {
+        val ok = enterForeground(
             NOTIFICATION_ID,
             type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
             typeSince = Build.VERSION_CODES.R,
-            onFailure = { Log.w("WakeEval", "enter foreground failed; service will stop", it) },
+            onFailure = { Log.w("WakeEval", "enter foreground failed", it) },
         ) { notification() }
-        if (!promoted) {
-            // Android 15 的麦克风前台服务要求「应用处于可访问状态」:onResume 刚拉起时 TOP 状态
-            // 可能还没传播到服务侧,第一次 startForeground 会吃 SecurityException(随机复现)。
-            // 在系统 5 秒 startForeground 窗口内等 2.5 秒重试一次;再不行才收场
-            // (running 必须复位,否则 onResume 的补拉会被 compareAndSet 挡住,服务死透且永不自愈)。
-            Log.w("WakeEval", "enter foreground deferred; retry in 2.5s (state propagation race)")
-            scope.launch {
-                delay(2_500)
-                val ok = enterForeground(
-                    NOTIFICATION_ID,
-                    type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
-                    typeSince = Build.VERSION_CODES.R,
-                    onFailure = { Log.w("WakeEval", "enter foreground retry failed; service will stop", it) },
-                ) { notification() }
-                if (ok) startListening() else { running.set(false); stopSelf() }
-            }
-            return START_STICKY
-        }
-        startListening()
-        return START_STICKY
+        if (ok) promoted.set(true)
+        return ok
     }
 
     /** 单循环自愈:先解析模型(后台线程,可能要建语音环境),录音器没了就重开,被静音就退让,持续喂唤醒引擎;
@@ -176,6 +194,13 @@ class WakeService : Service() {
             close = { runCatching { it.close() } },
         )
         slots = slot
+        // 启动即加载声纹模型(常驻预加载,零等待):监听开着就在起循环前把 CAM++ 引擎建好,别等第一段语音才加载
+        if (VoiceprintPrefs.listen(this@WakeService)) {
+            runCatching {
+                val vp = VoiceprintManager.getInstance(this@WakeService)
+                Log.i("WakeEval", "voiceprint model preloaded; ready=${vp.ready} enrolled=${vp.isEnrolled()}")
+            }.onFailure { Log.w("WakeEval", "voiceprint preload failed", it) }
+        }
         var seenVersion = Int.MIN_VALUE
         var ready = false
         var lastMissingNotice = 0L
@@ -466,12 +491,15 @@ class WakeService : Service() {
     override fun onDestroy() {
         WakeBridge.detach(conversation)
         conversation.stop()
+        promoteJob?.cancel()
+        promoteJob = null
         chunksJob?.cancel()
         chunksJob = null
         recorder?.cancel()
         recorder = null
         slots?.closeCurrent()
         slots = null
+        promoted.set(false)
         running.set(false)
         scope.cancel()
         super.onDestroy()
@@ -500,17 +528,30 @@ class WakeService : Service() {
 
         /** 声纹触发冷却:段切分器自己的静音收尾已去重,这里再挡连续误触发的连发。 */
         private const val VP_COOLDOWN_MS = 6_000L
+        /** 进前台失败后的重试次数与间隔:3 次 × 1.5s = 4.5s,留在系统 5 秒 startForeground 窗口内。 */
+        private const val PROMOTE_RETRIES = 3
+        private const val PROMOTE_RETRY_DELAY_MS = 1_500L
         private val running = AtomicBoolean(false)
+        /** 服务已成功进前台(麦克风型);onDestroy 复位。ensureStarted 据此判断要不要补发一次启动。 */
+        private val promoted = AtomicBoolean(false)
 
         /** 前台时调用:唤醒词或声纹监听任一开着就起;模型没就位会在服务里提示并自愈 */
         fun ensureStarted(context: android.content.Context) {
             if (!WakeStore.enabled(context) && !VoiceprintPrefs.listen(context)) return
-            if (!running.compareAndSet(false, true)) return
-            try {
-                context.startForegroundService(Intent(context, WakeService::class.java))
-            } catch (e: Exception) {
-                running.set(false)
-                android.util.Log.w("WakeEval", "start wake service failed", e)
+            if (running.compareAndSet(false, true)) {
+                try {
+                    context.startForegroundService(Intent(context, WakeService::class.java))
+                } catch (e: Exception) {
+                    running.set(false)
+                    android.util.Log.w("WakeEval", "start wake service failed", e)
+                }
+                return
+            }
+            // 已在起/在重试里但还没真正进前台(进程冷启动时 Application.onCreate 抢跑被拒):
+            // 此时界面已 resume,补发一次启动让 onStartCommand 立即重试进前台。
+            if (!promoted.get()) {
+                runCatching { context.startForegroundService(Intent(context, WakeService::class.java)) }
+                    .onFailure { android.util.Log.w("WakeEval", "re-kick wake service failed", it) }
             }
         }
 

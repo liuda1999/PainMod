@@ -48,7 +48,9 @@ fun WakeKeywordCard(withSwitch: Boolean, modifier: Modifier = Modifier, tag: Str
                 MikaSwitch(switchOn, { on ->
                     switchOn = on
                     WakeStore.setEnabled(context, on)
-                    if (on) WakeService.ensureStarted(context) else WakeService.stop(context)
+                    // 两路监听共用一条常驻服务:只在另一路也关着时才停服务
+                    if (on) WakeService.ensureStarted(context)
+                    else if (!com.wangzan101.mika.voiceprint.VoiceprintPrefs.listen(context)) WakeService.stop(context)
                 }, Modifier.testTag("$tag-switch"))
             }
             ListRow(

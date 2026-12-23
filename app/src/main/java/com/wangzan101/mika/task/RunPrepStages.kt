@@ -212,6 +212,8 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
         provenance, if (conditionCheck) setOf("web", "sandbox") else null, readOnly = conditionCheck,
         stepBudget = stepLimit, tokenBudget = tokenBudget, preauthorizedCallNumber = preauthorizedCallNumber,
         // 条件检查只读、不装小应用,限定只给写入的那一次
-        miniappScope = miniappScope.takeIf { !conditionCheck }, miniappFeed = miniappFeed.takeIf { !conditionCheck })
+        miniappScope = miniappScope.takeIf { !conditionCheck }, miniappFeed = miniappFeed.takeIf { !conditionCheck },
+        // 运行记录的目录编号(assembleRecord 先于本步打开,已就位);nav_trace 靠它查本次轨迹
+        recordId = a.record?.runId)
     return RunPrompt(userScreens, basePrompt, personaLabel, runSpec)
 }

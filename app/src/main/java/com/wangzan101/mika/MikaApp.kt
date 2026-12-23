@@ -757,9 +757,11 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override fun onCreate() {
         super.onCreate()
         // 痛苦模组:进程拉起即预加载语音模型(SenseVoice 进常驻流程,开口就是满速)。
-        // 唤醒监听不在这里拉起:Android 14+ 的麦克风前台服务只能在应用前台启动,
-        // 进程 onCreate 时抢跑必被 SecurityException 拒掉,还会和 onResume 的补拉撞上
-        // running 标志(竞态曾让服务死透)——拉起点只留 MainActivity.onResume。
+        // 监听服务(唤醒词+声纹共用一条常驻持麦链路)在这里就试拉:任一开关开着都算数。
+        // 应用进程 onCreate 时可能还在后台,Android 14+ 的麦克风前台服务会被系统拒——
+        // ensureStarted 把异常吞掉并复位 running 标志,UI 打开时 onResume 的补拉照常生效;
+        // 杀进程靠 START_STICKY 重生,重启手机靠 BootReceiver,全部失败路径都不会把服务留在死态。
+        com.wangzan101.mika.wake.WakeService.ensureStarted(this)
         scope.launch(Dispatchers.IO) {
             runCatching {
                 val voice = com.wangzan101.mika.voice.model.VoiceModelEnvironment.get(this@MikaApp)

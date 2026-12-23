@@ -344,7 +344,8 @@ internal object NavGroup {
 private fun navBase(ctx: ToolContext): Triple<NavGraphStore, com.wangzan101.mika.core.run.record.RunRecords, String>? {
     val store = ctx.config.navGraph ?: return null
     val records = ctx.config.runRecords ?: return null
-    val runId = ctx.config.runSpec?.id?.value ?: return null
+    // 本次运行记录(RunStore 目录编号);没带时退回 RunSpec.id(单测里的假记录用它当键)
+    val runId = ctx.config.runSpec?.recordId ?: ctx.config.runSpec?.id?.value ?: return null
     return Triple(store, records, runId)
 }
 
