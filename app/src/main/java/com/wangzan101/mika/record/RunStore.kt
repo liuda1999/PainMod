@@ -81,10 +81,12 @@ class RunStore internal constructor(
         runCatching { RunEvent.json.decodeFromString(RunSummary.serializer(), File(d, RUN_JSON).readText()) }.getOrNull()
     }
 
-    /** 只读地交给核心(查这个对话之前几轮的记录,见 history_read);在 IO 线程上读。 */
+    /** 只读地交给核心(查这个对话之前几轮的记录,见 history_read;导航图回看截图,见 nav_view_screens);在 IO 线程上读。 */
     fun reader(): RunRecords = object : RunRecords {
         override suspend fun summary(runId: String) = withContext(Dispatchers.IO) { this@RunStore.summary(runId) }
         override suspend fun events(runId: String) = withContext(Dispatchers.IO) { this@RunStore.events(runId) }
+        override suspend fun media(runId: String, mediaId: Int) =
+            withContext(Dispatchers.IO) { screen(runId, mediaId)?.readBytes() }
     }
 
     fun events(runId: String): List<RunEvent> {

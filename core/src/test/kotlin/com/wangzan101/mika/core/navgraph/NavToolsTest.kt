@@ -1,0 +1,158 @@
+package com.wangzan101.mika.core.navgraph
+
+import com.wangzan101.mika.core.assembly.toolDispatcher
+import com.wangzan101.mika.core.model.Part
+import com.wangzan101.mika.core.run.RunId
+import com.wangzan101.mika.core.run.RunSpec
+import com.wangzan101.mika.core.run.record.RunRecords
+import com.wangzan101.mika.core.run.record.RunSummary
+import com.wangzan101.mika.core.tool.ActionPass
+import com.wangzan101.mika.core.tool.FakeScreen
+import com.wangzan101.mika.core.tool.ToolDispatcher
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class NavToolsTest {
+    private class FakeRecords : RunRecords {
+        override suspend fun summary(runId: String) = RunSummary(runId, "buy coffee", startedAtMs = 1)
+        override suspend fun events(runId: String): List<com.wangzan101.mika.core.run.record.RunEvent> = NavFixtures.traceEvents()
+        override suspend fun media(runId: String, mediaId: Int): ByteArray? = when (mediaId) {
+            1 -> byteArrayOf(1); 2 -> byteArrayOf(2); 3 -> byteArrayOf(3)
+            else -> null
+        }
+    }
+
+    private fun store(): NavGraphStore = NavGraphStore(
+        java.nio.file.Files.createTempDirectory("navtools").toFile(), TEST_DECODER)
+
+    private fun tools(s: NavGraphStore?): ToolDispatcher = toolDispatcher(
+        FakeScreen(), runSpec = RunSpec(RunId("r1"), "buy coffee", "thread"), runRecords = FakeRecords(), navGraph = s)
+
+    private fun call(d: ToolDispatcher, name: String, args: String = "{}"): JsonObject = runBlocking {
+        d.execute(Part.ToolCall("h", name, args), ActionPass())
+    }.content
+
+    private fun builtId(s: NavGraphStore): String {
+        val r = call(tools(s), "nav_build", """{"navJson": ${NavFixtures.SUBMISSION_JSON}}""")
+        assertTrue(r["ok"]!!.jsonPrimitive.boolean)
+        return r["navId"]!!.jsonPrimitive.content
+    }
+
+    @Test fun offeredOnlyWithNavGraph() {
+        val names = { d: ToolDispatcher -> d.definitions().map { it.name } }
+        val s = store()
+        assertTrue(names(tools(s)).containsAll(listOf("nav_trace", "nav_build", "nav_match", "nav_replay_plan", "nav_delete")))
+        assertFalse(names(tools(null)).any { it.startsWith("nav_") })
+    }
+
+    @Test fun traceSummarizesThisRun() {
+        val s = store()
+        val r = call(tools(s), "nav_trace")
+        assertTrue(r["ok"]!!.jsonPrimitive.boolean)
+        assertEquals("buy coffee", r["goal"]!!.jsonPrimitive.content)
+        assertEquals("com.example.shop", r["targetId"]!!.jsonPrimitive.content)
+        val steps = r["steps"]!!.jsonArray
+        assertEquals(2, steps.size)
+        assertEquals("phone_launch_app", (steps[0] as JsonObject)["tool"]!!.jsonPrimitive.content)
+        assertEquals("launch_app", (steps[0] as JsonObject)["action"]!!.jsonPrimitive.content)
+        assertEquals(listOf(1, 2, 3), r["screenshots"]!!.jsonArray.map { it.jsonPrimitive.int })
+    }
+
+    @Test fun buildTwoPhaseStoresThenMatchesAndPlans() {
+        val s = store()
+        // 第一阶段:不带 navJson 拿轨迹
+        val phase1 = call(tools(s), "nav_build")
+        assertTrue(phase1["ok"]!!.jsonPrimitive.boolean)
+        assertTrue("steps" in phase1)
+        // 第二阶段:交三阶段产物
+        val navId = builtId(s)
+        // 先类后事:意图 → 目标 → 类内清单 → 匹配
+        val resolve = call(tools(s), "nav_resolve", """{"intent":"在 shop 买杯咖啡 buy coffee"}""")
+        assertEquals("com.example.shop", (resolve["targets"]!!.jsonArray[0] as JsonObject)["targetId"]!!.jsonPrimitive.content)
+        val list = call(tools(s), "nav_list_navigations", """{"targetId":"com.example.shop"}""")
+        assertEquals(navId, (list["navigations"]!!.jsonArray[0] as JsonObject)["navId"]!!.jsonPrimitive.content)
+        val match = call(tools(s), "nav_match", """{"intent":"buy coffee","targetId":"com.example.shop"}""")
+        assertEquals(navId, match["navId"]!!.jsonPrimitive.content)
+        // 回放计划:打开 App 打头,然后宏里的点按
+        val plan = call(tools(s), "nav_replay_plan", """{"navId":"$navId"}""")
+        val steps = plan["steps"]!!.jsonArray
+        assertEquals(2, steps.size)
+        val launch = steps[0] as JsonObject
+        assertEquals("launch_app", launch["action"]!!.jsonPrimitive.content)
+        assertEquals("com.example.shop", (launch["args"]!!.jsonPrimitive.content.let { kotlinx.serialization.json.Json.parseToJsonElement(it).jsonObject })["package"]!!.jsonPrimitive.content)
+        val tap = steps[1] as JsonObject
+        assertEquals("tap", tap["action"]!!.jsonPrimitive.content)
+        assertEquals("Coffee", tap["elementText"]!!.jsonPrimitive.content)
+        assertEquals("Coffee list", tap["verifyText"]!!.jsonPrimitive.content)
+        assertEquals(3, tap["sourceScreenshot"]!!.jsonPrimitive.int)
+        assertEquals("fast", plan["lane"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun reportsLearnAndStale() {
+        val s = store()
+        val navId = builtId(s)
+        val ok = call(tools(s), "nav_report_step", """{"navId":"$navId","step":1,"ok":true,"final":true}""")
+        assertEquals(1, ok["heat"]!!.jsonPrimitive.int)
+        assertFalse(ok["stale"]!!.jsonPrimitive.boolean)
+        val fail1 = call(tools(s), "nav_report_step", """{"navId":"$navId","step":1,"ok":false,"final":true}""")
+        assertEquals(1, fail1["consecutiveFailRuns"]!!.jsonPrimitive.int)
+        val fail2 = call(tools(s), "nav_report_step", """{"navId":"$navId","step":1,"ok":false,"final":true,"note":"按钮挪位了"}""")
+        assertTrue(fail2["stale"]!!.jsonPrimitive.boolean)
+        // stale 之后计划带重学提示,车道是 learn
+        val plan = call(tools(s), "nav_replay_plan", """{"navId":"$navId"}""")
+        assertEquals("learn", plan["lane"]!!.jsonPrimitive.content)
+        assertTrue("staleNote" in plan)
+    }
+
+    @Test fun buildRejectsInvalidPayloadWithProblems() {
+        val s = store()
+        val broken = NavFixtures.SUBMISSION_JSON.replace("\"entryPageId\": \"p1\"", "\"entryPageId\": \"pX\"")
+        val r = call(tools(s), "nav_build", """{"navJson": $broken}""")
+        assertFalse(r["ok"]!!.jsonPrimitive.boolean)
+        assertEquals("nav_invalid", r["error"]!!.jsonPrimitive.content)
+        assertTrue(r["message"]!!.jsonPrimitive.content.contains("entryPageId"))
+    }
+
+    @Test fun viewScreensAttachesImages() {
+        val result = runBlocking { tools(store()).execute(Part.ToolCall("h", "nav_view_screens", """{"ids":[1,9]}"""), ActionPass()) }
+        val r = result.content
+        assertFalse(r["ok"]!!.jsonPrimitive.boolean)
+        assertEquals(1, result.images.size)
+        assertEquals(listOf(1), r["screenshots"]!!.jsonArray.map { (it as JsonObject)["id"]!!.jsonPrimitive.int })
+        assertEquals(listOf(9), r["missing"]!!.jsonArray.map { it.jsonPrimitive.int })
+        val clean = call(tools(store()), "nav_view_screens", """{"ids":[2]}""")
+        assertTrue(clean["ok"]!!.jsonPrimitive.boolean)
+    }
+
+    @Test fun deleteRemovesThenTargetsEmpty() {
+        val s = store()
+        val navId = builtId(s)
+        val r = call(tools(s), "nav_delete", """{"navId":"$navId"}""")
+        assertTrue(r["ok"]!!.jsonPrimitive.boolean)
+        // 删的是导航:目标条目还在,名下清单空了
+        val targets = call(tools(s), "nav_targets")
+        val t = targets["targets"]!!.jsonArray.single() as JsonObject
+        assertEquals("com.example.shop", t["targetId"]!!.jsonPrimitive.content)
+        assertEquals(0, t["navigations"]!!.jsonPrimitive.int)
+        // 两个都给、或都没给 → 拒
+        val bad = call(tools(s), "nav_delete", """{"navId":"x","targetId":"y"}""")
+        assertEquals("invalid_arguments", bad["error"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun resolveSaysWhatToDoWhenNothingStored() {
+        val r = call(tools(store()), "nav_resolve", """{"intent":"buy coffee"}""")
+        assertTrue("message" in r)
+    }
+}

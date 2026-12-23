@@ -1,0 +1,1 @@
+Delete one navigation (navId) or a whole target with all its navigations (targetId); pass exactly one. Deleting is permanent — prefer re-learning a stale path (do the task, then nav_build) over deleting it, unless the task itself is no longer wanted.

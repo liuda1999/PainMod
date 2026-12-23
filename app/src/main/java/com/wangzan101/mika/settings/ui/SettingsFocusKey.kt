@@ -12,6 +12,7 @@ object SettingsFocusKey {
     const val AUTONOMOUS = "autonomous"
     const val KEEP_SCREEN_ON = "keep_screen_on"
     const val FREEDIVE_EXEC = "freedive_exec"
+    const val VOICEPRINT = "voiceprint"
     const val POCKET_GUARD = "pocket_guard"
     const val POCKET_COMPLETION_LOCK = "pocket_completion_lock"
     const val MUTE_TARGET = "mute_target"

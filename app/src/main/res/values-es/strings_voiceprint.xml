@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">Voz del propietario</string>
+    <string name="voiceprint_listen">Escucha de voz del propietario</string>
+    <string name="voiceprint_listen_sub">El propietario habla y el chat manos libres empieza al instante; otras voces se ignoran. Mantener el micrófono gasta más batería</string>
+    <string name="voiceprint_enroll_group">Registro</string>
+    <string name="voiceprint_enroll_action">Registrar mi voz</string>
+    <string name="voiceprint_enrolled">Registrada · toca para volver a grabar</string>
+    <string name="voiceprint_enroll_sub">Graba 3 clips cortos (5 segundos cada uno) con contenido distinto; la plantilla nunca sale del dispositivo</string>
+    <string name="voiceprint_recording_step">Grabando clip %1$d de 3…</string>
+    <string name="voiceprint_delete">Eliminar la voz</string>
+    <string name="voiceprint_deleted">Voz eliminada</string>
+    <string name="voiceprint_enroll_first">Primero graba tu voz y luego activa la escucha</string>
+    <string name="voiceprint_enroll_ok">Voz registrada</string>
+    <string name="voiceprint_enroll_failed">Error al grabar: no se oyó voz útil, inténtalo de nuevo</string>
+    <string name="voiceprint_need_mic">Se necesita permiso de micrófono para grabar</string>
+    <string name="voiceprint_threshold_group">Calibración</string>
+    <string name="voiceprint_threshold">Umbral de similitud</string>
+    <string name="voiceprint_threshold_sub">Puntuación mínima para aceptar al propietario; más alto es más estricto. Calibra con tu propia voz</string>
+</resources>

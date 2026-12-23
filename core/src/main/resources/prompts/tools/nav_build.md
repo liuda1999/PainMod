@@ -1,0 +1,12 @@
+Organize this run's operation trace into a navigation and store it (screenshot navigation layer). Without navJson: returns this run's trace (steps, screenshot ids, target app) — study the screens with nav_view_screens first. With navJson: validates and stores a three-phase submission. When the same target already has a navigation whose goal matches closely, it is re-learned: the old graph is replaced (version +1) and the diff is returned; otherwise a new navigation is added under the same target.
+
+The screen is split only into target regions (the elements this task actually used; modeled per element) and other regions (everything else; one aggregate bbox placeholder, no details, no names). When a later task needs an element that lives in an other region, do not extend this navigation — build a separate one for that task.
+
+navJson fields (camelCase):
+- targetId, label, goal, title: optional; targetId is the package name or web:domain (defaults to the app the trace happened in), goal defaults to the run goal.
+- drafts: one PageDraft per screenshot used, at most 200. draftId; sourceImage = the screenshot id from the trace; pageIdentity {title, stableFeatures}; regions[] {regionId, role target|other, bbox [x,y,w,h], elements[] {elementId, role, text, bbox}} — other regions carry no elements; uiTree[] {id, role, text, bbox} covering exactly the target-region elements (same ids, same texts); interactionClues [{elementId, action}], navigationClues [{elementId, intent}], mergeClues, subpageClues, overlayClues, stateClues, uncertainElements as string lists or clue lists.
+- mergedPages: one per page, at most 500. pageId; title; draftIds (every draft must land in exactly one page); uiTree; frameBlocks, interactions, stateVariants, overlays, visualStyleHints, implementationHints, blockLayoutHints as needed.
+- mergeIndex: groups[] {pageId, draftIds, relation same_page|state_variant|overlay|standalone}.
+- design: entryPageId; pageHierarchy[] {pageId, depth 0-8, parentId} covering exactly the merged pages; transitions[] {fromPage, action (the same action names the trace's steps report — for example tap, input, swipe, scroll, back, wait), elementId (must exist on the from page), toPage, status confirmed|uncertain|local_state_change} in trace order (replay args come from the trace); globalGraph {nodes, edges} optional.
+
+Invalid submissions come back with a problem list — fix and resubmit the whole navJson. A stored navigation is replayed later via nav_match and nav_replay_plan and refined by nav_report_step.

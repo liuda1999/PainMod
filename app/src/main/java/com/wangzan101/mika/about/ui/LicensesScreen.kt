@@ -85,6 +85,7 @@ object Licenses {
         Entry("Whisper(离线识别语音包)", "MIT", "不随安装包发布,下载语音包后存在手机上。Copyright (c) 2022 OpenAI. https://github.com/openai/whisper"),
         Entry("models.dev", "MIT", "内置的模型资料(上下文、看图、工具调用、思考)由它的数据生成。Copyright (c) 2025 models.dev. https://models.dev"),
         Entry("Freedive(屏幕动作判别层)", "MIT", "滑动动作的敏感控件词表、可注入区域与安全走廊规划改编自 Freedive。Copyright LarryWg. https://github.com/LarryWg/freedive"),
+        Entry("CAM++ 声纹模型(离线)", "Apache-2.0", "机主声纹确认用的说话人验证模型 3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx,来自 3D-Speaker(阿里巴巴达摩院)。不随安装包发布,打包时放进 assets。https://github.com/modelscope/3D-Speaker"),
     )
 }
 

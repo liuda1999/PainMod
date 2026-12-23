@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">صوت المالك</string>
+    <string name="voiceprint_listen">الاستماع لصوت المالك</string>
+    <string name="voiceprint_listen_sub">يتحدث المالك فيبدأ الحوار الصوتي فورًا؛ الأصوات الأخرى تُتجاهل. استمرار الميكروفون يستهلك بطارية إضافية</string>
+    <string name="voiceprint_enroll_group">التسجيل</string>
+    <string name="voiceprint_enroll_action">تسجيل صوتي</string>
+    <string name="voiceprint_enrolled">مسجّل · انقر لإعادة التسجيل</string>
+    <string name="voiceprint_enroll_sub">سجّل 3 مقاطع قصيرة (5 ثوان لكل منها) بمحتوى مختلف؛ القالب لا يخرج من الجهاز</string>
+    <string name="voiceprint_recording_step">جارٍ تسجيل المقطع %1$d من 3…</string>
+    <string name="voiceprint_delete">حذف الصوت</string>
+    <string name="voiceprint_deleted">تم حذف الصوت</string>
+    <string name="voiceprint_enroll_first">سجّل صوتك أولاً ثم شغّل الاستماع</string>
+    <string name="voiceprint_enroll_ok">تم تسجيل الصوت</string>
+    <string name="voiceprint_enroll_failed">فشل التسجيل: لم يُسمع صوت قابل للاستخدام، أعد المحاولة</string>
+    <string name="voiceprint_need_mic">يلزم إذن الميكروفون لتسجيل الصوت</string>
+    <string name="voiceprint_threshold_group">المعايرة</string>
+    <string name="voiceprint_threshold">حد التشابه</string>
+    <string name="voiceprint_threshold_sub">أدنى درجة لقبول المالك؛ الأعلى أكثر صرامة. عايِر بصوتك</string>
+</resources>

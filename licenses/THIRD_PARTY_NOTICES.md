@@ -649,3 +649,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## CAM++ 声纹模型(离线)
+
+- Source: https://github.com/modelscope/3D-Speaker (阿里巴巴达摩院 3D-Speaker)
+- License: Apache-2.0(模型权重;经 sherpa-onnx 官方 release 打包分发)
+- Usage: `app/src/main/assets/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx`,
+  机主声纹确认(1:1 speaker verification)的说话人嵌入模型;不随源码仓库分发,打包时下载放进 assets。
+- License text: Apache License 2.0,全文见本页顶部 [Apache-2.0](Apache-2.0.txt) 同款文本。

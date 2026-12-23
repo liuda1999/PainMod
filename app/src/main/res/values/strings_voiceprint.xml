@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">Owner voiceprint</string>
+    <string name="voiceprint_listen">Owner voiceprint listening</string>
+    <string name="voiceprint_listen_sub">Owner speaks and the hands-free chat starts right away; other voices are ignored. Keeping the mic on uses extra battery</string>
+    <string name="voiceprint_enroll_group">Enrollment</string>
+    <string name="voiceprint_enroll_action">Enroll my voiceprint</string>
+    <string name="voiceprint_enrolled">Enrolled · tap to re-enroll</string>
+    <string name="voiceprint_enroll_sub">Record 3 short clips (5 seconds each), different content each time; the template never leaves this device</string>
+    <string name="voiceprint_recording_step">Recording clip %1$d of 3…</string>
+    <string name="voiceprint_delete">Delete voiceprint</string>
+    <string name="voiceprint_deleted">Voiceprint deleted</string>
+    <string name="voiceprint_enroll_first">Enroll your voiceprint first, then turn on listening</string>
+    <string name="voiceprint_enroll_ok">Voiceprint enrolled</string>
+    <string name="voiceprint_enroll_failed">Enroll failed: no usable speech heard, try again</string>
+    <string name="voiceprint_need_mic">Microphone permission is needed to enroll</string>
+    <string name="voiceprint_threshold_group">Calibration</string>
+    <string name="voiceprint_threshold">Similarity threshold</string>
+    <string name="voiceprint_threshold_sub">Minimum score to accept the owner; higher is stricter, lower is looser. Calibrate with your own voice</string>
+</resources>

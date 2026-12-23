@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">机主声纹</string>
+    <string name="voiceprint_listen">声纹常驻监听</string>
+    <string name="voiceprint_listen_sub">机主一开口就进入免提对话；非机主静默忽略。常驻持麦会多耗一些电</string>
+    <string name="voiceprint_enroll_group">注册</string>
+    <string name="voiceprint_enroll_action">录入我的声纹</string>
+    <string name="voiceprint_enrolled">已注册 · 点按重新录入</string>
+    <string name="voiceprint_enroll_sub">录 3 段短语音(每段 5 秒)，内容各不相同；模板只存在本机</string>
+    <string name="voiceprint_recording_step">正在录制第 %1$d / 3 段…</string>
+    <string name="voiceprint_delete">删除声纹</string>
+    <string name="voiceprint_deleted">声纹已删除</string>
+    <string name="voiceprint_enroll_first">先录入声纹，再打开监听</string>
+    <string name="voiceprint_enroll_ok">声纹录入完成</string>
+    <string name="voiceprint_enroll_failed">录入失败：没听到有效语音，重试一次</string>
+    <string name="voiceprint_need_mic">需要麦克风权限才能录入声纹</string>
+    <string name="voiceprint_threshold_group">校准</string>
+    <string name="voiceprint_threshold">相似度阈值</string>
+    <string name="voiceprint_threshold_sub">判定「是机主」的最低分数；调高更严，调低更松。用你自己的语音校准</string>
+</resources>

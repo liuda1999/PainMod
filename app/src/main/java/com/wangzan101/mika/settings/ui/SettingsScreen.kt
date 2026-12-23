@@ -383,6 +383,7 @@ fun SettingsScreen(
             onOpenNotifications = { page = SettingsPage.Notifications },
             onOpenAppAccess = { page = SettingsPage.AppAccess },
             onOpenSmsLogin = { page = SettingsPage.SmsLogin },
+            onOpenVoiceprint = { page = SettingsPage.Voiceprint },
             onBack = back,
             scrollState = pageScrolls.of(SettingsPage.Actions),
         )
@@ -424,6 +425,7 @@ fun SettingsScreen(
             scrollState = pageScrolls.of(SettingsPage.AdvancedCategory),
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = back)
+        SettingsPage.Voiceprint -> com.wangzan101.mika.voiceprint.ui.VoiceprintScreen(onBack = back)
         SettingsPage.SmsLogin -> SmsLoginSettingsScreen(onBack = back)
         SettingsPage.MessagingChannels -> MessagingChannelsScreen(
             wechatState = wechatState,
@@ -750,6 +752,7 @@ internal fun ActionsCategoryScreen(
     onOpenNotifications: () -> Unit = {},
     onOpenAppAccess: () -> Unit = {},
     onOpenSmsLogin: () -> Unit = {},
+    onOpenVoiceprint: () -> Unit = {},
     onBack: () -> Unit,
     scrollState: ScrollState = rememberScrollState(),
 ) {
@@ -774,6 +777,7 @@ internal fun ActionsCategoryScreen(
         }
         GroupCard {
             AssistantRoleRow()
+            ListRow(MikaIcons.Mic, stringResource(R.string.voiceprint_title), onClick = onOpenVoiceprint) { RowChevron() }
         }
         GroupCard {
             ListRow(MikaIcons.Shield, stringResource(R.string.appaccess_title), first = true, onClick = onOpenAppAccess) { RowChevron() }

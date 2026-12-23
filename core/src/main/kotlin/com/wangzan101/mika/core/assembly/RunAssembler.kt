@@ -29,7 +29,9 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
             // 子任务只读:小应用也只剩 miniapp_open、miniapp_query(设计稿 §10.1);要 SpawnAgent 把它放进 capabilities 才有
             (!child || it.id in setOf("web", "sandbox", com.wangzan101.mika.core.miniapp.MINIAPP)) }
             .mapNotNull { it.open(spec) }
-        val general = GeneralGroup.tools.filterNot { (spec.readOnly || child) && it.verb == Verb.MemoryEdit }
+        // 通用工具 + 截图导航图的 nav_*(给了存处才登记;都是只读风险,只读运行里也保留)
+        val general = (GeneralGroup.tools + (config.navGraph?.let { com.wangzan101.mika.core.navgraph.NavGroup.tools } ?: emptyList()))
+            .filterNot { (spec.readOnly || child) && it.verb == Verb.MemoryEdit }
             .filterNot { spec.provenance.attendance == Attendance.Unattended &&
             it.verb in setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser, Verb.ScheduleTask, Verb.ProfileEdit, Verb.SkillSave, Verb.SkillImport, Verb.MemoryEdit) }
             .filterNot { spec.provenance.origin == RunOrigin.Child && it.verb in setOf(Verb.SpawnAgent, Verb.MemorySave, Verb.MemoryEdit, Verb.ProfileEdit, Verb.ScheduleTask, Verb.SkillSave, Verb.SkillImport,

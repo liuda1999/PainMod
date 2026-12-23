@@ -15,6 +15,11 @@ import com.wangzan101.mika.enterForeground
 import com.wangzan101.mika.ui.MainActivity
 import com.wangzan101.mika.voice.ondevice.OnDeviceKws
 import com.wangzan101.mika.voice.PcmRecorder
+import com.wangzan101.mika.voiceprint.VoiceprintGate
+import com.wangzan101.mika.voiceprint.VoiceprintManager
+import com.wangzan101.mika.voiceprint.VoiceprintPrefs
+import com.wangzan101.mika.voiceprint.VerifyResult
+import com.wangzan101.mika.voiceprint.toFloatArray
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,6 +55,12 @@ class WakeService : Service() {
     private var micFails = 0
     /** 「麦克风被限制」通知只发一次,恢复后重置。 */
     private var micFailNotified = false
+
+    /** 声纹监听:段检测器与上次触发时刻;开关在 [VoiceprintPrefs],与唤醒词并行判定。 */
+    private var voiceprintGate: VoiceprintGate? = null
+    private var lastVoiceprintTrigger = 0L
+    /** 声纹模型没就位时只提示一次,恢复后重置。 */
+    private var vpMissingNotified = false
 
     /** 引擎是否已就位;前台通知按它说「在听」还是「待就绪」,不谎报。 */
     @Volatile private var speechReady = false
@@ -186,19 +197,17 @@ class WakeService : Service() {
                 Log.i("WakeEval", "engine swapped -> v=${slot.version}")
             }
             if (eng == null) {
-                // 模型没就位(语音包没下、开发目录没文件):提示一次,歇一会儿再来。
-                // 以前这里直接停服务,装上包之后用户也等不到唤醒;现在会自己好
+                // 唤醒词模型没就位(语音包没下、开发目录没文件):提示一次,歇一会儿再试解析。
+                // 声纹监听(开关独立)照常在下面跑——模型缺失不再挡住整条循环,只少唤醒词这一路
                 ready = false
                 setSpeechReady(false)
                 _speechReadiness.value = Readiness.MissingModel
-                Log.w("WakeEval", "engine resolve failed; model missing, retry in 15s")
+                Log.w("WakeEval", "engine resolve failed; kws disabled, voiceprint still listening")
                 val now = System.currentTimeMillis()
                 if (now - lastMissingNotice > 60_000) {
                     lastMissingNotice = now
                     notifyModelMissing()
                 }
-                delay(15_000)
-                continue
             }
             if (!ready) {
                 ready = true
@@ -208,7 +217,7 @@ class WakeService : Service() {
             }
             // 调参/排障用:每台引擎就绪后用 /sdcard/waketest*.wav 直接喂一遍,日志里能看到
             // 引擎到底听不听得出这个词(绕开麦克风与真人发音)。只在 debug 包里跑
-            if (testedEngine !== eng) {
+            if (eng != null && testedEngine !== eng) {
                 testedEngine = eng
                 if (com.wangzan101.mika.BuildConfig.DEBUG) runVoiceSelfTest(eng)
             }
@@ -242,7 +251,7 @@ class WakeService : Service() {
                         delay(500)
                         continue
                     }
-                    val hit = eng.feed(chunk)
+                    val hit = eng?.feed(chunk)
                     if (hit != null) {
                         Log.i("WakeEval", "barge-in wake word hit")
                         conversation.interruptFromWakeWord(hit)
@@ -264,7 +273,7 @@ class WakeService : Service() {
             }
             if (conversation.endedAt != resetEndedAt) {
                 resetEndedAt = conversation.endedAt
-                eng.reset()
+                eng?.reset()
             }
             val sinceEnd = System.currentTimeMillis() - conversation.endedAt
             if (conversation.endedAt > 0 && sinceEnd in 0..POST_CONVERSATION_GUARD_MS) {
@@ -333,7 +342,7 @@ class WakeService : Service() {
             while (preBufferSamples > preBufferMaxSamples && preBuffer.isNotEmpty()) {
                 preBufferSamples -= preBuffer.removeFirst().size
             }
-            val hit = eng.feed(chunk)
+            val hit = eng?.feed(chunk)
             // 冷却只用于挡同一次呼唤的重复命中(引擎 reset 后仍可能补命中),20s 会把用户紧接着的
             // 第二次唤醒也挡掉——这正是「要连说五次才有反应」的原因之一;1.5s 足够去重。
             if (hit != null && System.currentTimeMillis() - lastTrigger > 1_500) {
@@ -341,6 +350,30 @@ class WakeService : Service() {
                 // 唤醒评估数据点(语音增强方案 §2.3):挂机统计命中率/误触,logcat 过滤 WakeEval
                 Log.i("WakeEval", "hit at=${System.currentTimeMillis()}")
                 triggerCall(hit)
+            }
+            // 声纹监听(开关独立于唤醒词):同一块 PCM 喂给段检测器,攒成一段话就验证是不是机主;
+            // 命中动作与唤醒词完全一致(conversation.start 带整段 PCM,零等待进入免提对话)。
+            // CAM++ 单段验证百毫秒级,内联 suspend 会短暂让出 chunk 消费,可接受
+            if (VoiceprintPrefs.listen(this@WakeService)) {
+                val gate = voiceprintGate ?: VoiceprintGate().also { voiceprintGate = it }
+                gate.paused = VoiceprintPrefs.recordingPaused
+                val chunkMs = chunk.size * 1000L / VoiceprintGate.SAMPLE_RATE
+                val segment = gate.feed(chunk, chunkMs)
+                if (segment != null && System.currentTimeMillis() - lastVoiceprintTrigger > VP_COOLDOWN_MS) {
+                    val vp = runCatching { VoiceprintManager.getInstance(this@WakeService) }.getOrNull()
+                    val result = if (vp != null && vp.isEnrolled())
+                        runCatching { vp.verify(segment.toFloatArray()) }.getOrNull() ?: VerifyResult.NotEnrolled
+                    else VerifyResult.NotEnrolled
+                    Log.i("WakeEval", "voiceprint segment verified: $result")
+                    if (result is VerifyResult.Owner) {
+                        lastVoiceprintTrigger = System.currentTimeMillis()
+                        triggerVoiceprint(segment)
+                    }
+                }
+            } else if (voiceprintGate != null) {
+                // 开关关掉:清掉半截段,下次打开从头攒
+                voiceprintGate?.reset()
+                voiceprintGate = null
             }
             // D6(2026-12-10):对话态把麦克风电平持续报给会话——播报打断判据的数据源
             if (conversation.active) conversation.reportMicLevel(chunk)
@@ -375,6 +408,12 @@ class WakeService : Service() {
         // 预缓冲随命中交给对话(T2.1):数据侧先打通,ASR 会话注入接口下轮接入
         val pre = synchronized(preBuffer) { preBuffer.flatMap { it.asIterable() }.toShortArray() }
         conversation.start(pre)
+    }
+
+    /** 声纹命中:亮屏 + 同一个免提对话浮层;整段话已经说完,PCM 全量带入(声纹判定耗时含在段内),零等待。 */
+    private fun triggerVoiceprint(pcm: ShortArray) {
+        wakeScreen()
+        conversation.start(pcm)
     }
 
     /** 息屏时命中唤醒词:点亮屏幕(不解锁),让反馈胶囊可见;5 秒后自动回息屏 */
@@ -458,11 +497,14 @@ class WakeService : Service() {
 
         /** 对话结束后不把扬声器尾音喂给 KWS 的保护窗;正常用户紧接着再唤醒不受长期冷却影响。 */
         private const val POST_CONVERSATION_GUARD_MS = 1_500L
+
+        /** 声纹触发冷却:段切分器自己的静音收尾已去重,这里再挡连续误触发的连发。 */
+        private const val VP_COOLDOWN_MS = 6_000L
         private val running = AtomicBoolean(false)
 
-        /** 前台时调用:开关开着才起;模型没就位会在服务里提示并收场 */
+        /** 前台时调用:唤醒词或声纹监听任一开着就起;模型没就位会在服务里提示并自愈 */
         fun ensureStarted(context: android.content.Context) {
-            if (!WakeStore.enabled(context)) return
+            if (!WakeStore.enabled(context) && !VoiceprintPrefs.listen(context)) return
             if (!running.compareAndSet(false, true)) return
             try {
                 context.startForegroundService(Intent(context, WakeService::class.java))

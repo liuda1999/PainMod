@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">オーナーの声紋</string>
+    <string name="voiceprint_listen">声紋常駐リスニング</string>
+    <string name="voiceprint_listen_sub">オーナーが話すとすぐハンズフリー会話を開始します。他人の声は無視します。常時マイク使用で電池を余分に消費します</string>
+    <string name="voiceprint_enroll_group">登録</string>
+    <string name="voiceprint_enroll_action">自分の声紋を登録</string>
+    <string name="voiceprint_enrolled">登録済み · タップで再登録</string>
+    <string name="voiceprint_enroll_sub">短い音声を3本(各5秒)録音します。内容はそれぞれ変えてください。テンプレートは端末内だけに保存されます</string>
+    <string name="voiceprint_recording_step">録音中 %1$d / 3 本目…</string>
+    <string name="voiceprint_delete">声紋を削除</string>
+    <string name="voiceprint_deleted">声紋を削除しました</string>
+    <string name="voiceprint_enroll_first">まず声紋を登録してからリスニングをオンにしてください</string>
+    <string name="voiceprint_enroll_ok">声紋を登録しました</string>
+    <string name="voiceprint_enroll_failed">登録に失敗しました:有効な音声が聞こえませんでした。もう一度お試しください</string>
+    <string name="voiceprint_need_mic">声紋登録にはマイク権限が必要です</string>
+    <string name="voiceprint_threshold_group">キャリブレーション</string>
+    <string name="voiceprint_threshold">類似度しきい値</string>
+    <string name="voiceprint_threshold_sub">「オーナー」と判定する最低スコア。上げると厳しく、下げると緩くなります。自分の声で調整してください</string>
+</resources>

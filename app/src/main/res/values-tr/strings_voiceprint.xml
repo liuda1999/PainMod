@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">Sesli imza</string>
+    <string name="voiceprint_listen">Sürekli ses tanıma</string>
+    <string name="voiceprint_listen_sub">Sahibi konuşur konuşmaz eller serbest sohbet başlar; başkalarının sesi yok sayılır. Sürekli mikrofon pil tüketir</string>
+    <string name="voiceprint_enroll_group">Kayıt</string>
+    <string name="voiceprint_enroll_action">Sesimi kaydet</string>
+    <string name="voiceprint_enrolled">Kayıtlı · yeniden kaydetmek için dokun</string>
+    <string name="voiceprint_enroll_sub">3 kısa kayıt yapın (her biri 5 saniye), içerikleri farklı olsun; şablon cihazdan çıkmaz</string>
+    <string name="voiceprint_recording_step">%1$d / 3. kayıt yapılıyor…</string>
+    <string name="voiceprint_delete">Sesli imzayı sil</string>
+    <string name="voiceprint_deleted">Sesli imza silindi</string>
+    <string name="voiceprint_enroll_first">Önce sesinizi kaydedin, sonra tanımayı açın</string>
+    <string name="voiceprint_enroll_ok">Ses kaydedildi</string>
+    <string name="voiceprint_enroll_failed">Kayıt başarısız: kullanılabilir konuşma duyulmadı, tekrar deneyin</string>
+    <string name="voiceprint_need_mic">Kayıt için mikrofon izni gerekiyor</string>
+    <string name="voiceprint_threshold_group">Kalibrasyon</string>
+    <string name="voiceprint_threshold">Benzerlik eşiği</string>
+    <string name="voiceprint_threshold_sub">Sahibi kabul etmek için en düşük puan; yüksekse daha katıdır. Kendi sesinizle ayarlayın</string>
+</resources>

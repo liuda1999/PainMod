@@ -1,0 +1,1 @@
+List the target directory of the screenshot navigation layer: every target (app or site) that has navigations, with its label, navigation count, total heat and last use. Use it when no intent matches and you want to see what is stored at all.

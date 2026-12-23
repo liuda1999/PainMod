@@ -8,7 +8,7 @@ package com.wangzan101.mika.settings.ui
 internal enum class SettingsPage {
     Home, Actions, Skills, PersonaCategory, AdvancedCategory,
     AppAccess, SmsLogin, PhoneOps, MessagingChannels, Wechat, Telegram, Discord, Slack,
-    DuringWork, AppPace, Language, Notifications, Recommendations,
+    DuringWork, AppPace, Language, Notifications, Recommendations, Voiceprint,
     Checklists, Workflows, Sandbox, Plugins, EnvVars, Recovery, SelfCheck, ComputerAccess,
     McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, Backup, Pause,
 }
@@ -20,9 +20,9 @@ internal enum class SettingsPage {
 internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.Home -> SettingsPage.Home
     SettingsPage.Actions, SettingsPage.Skills, SettingsPage.PersonaCategory, SettingsPage.AdvancedCategory -> SettingsPage.Home
-    // 行动类:手机操作、定时任务、消息渠道、主动能力、任务运行、通知、应用访问、短信验证码登录
+    // 行动类:手机操作、定时任务、消息渠道、主动能力、任务运行、通知、应用访问、短信验证码登录、机主声纹
     SettingsPage.PhoneOps, SettingsPage.MessagingChannels, SettingsPage.Proactive, SettingsPage.DuringWork,
-    SettingsPage.Notifications, SettingsPage.AppAccess, SettingsPage.SmsLogin -> SettingsPage.Actions
+    SettingsPage.Notifications, SettingsPage.AppAccess, SettingsPage.SmsLogin, SettingsPage.Voiceprint -> SettingsPage.Actions
     // 技能类:任务推荐、插件、电脑访问/MCP、沙箱与环境变量(小应用走 Activity 的 Route.MiniApps)
     SettingsPage.Recommendations, SettingsPage.Sandbox, SettingsPage.Plugins, SettingsPage.EnvVars,
     SettingsPage.ComputerAccess, SettingsPage.McpServers -> SettingsPage.Skills

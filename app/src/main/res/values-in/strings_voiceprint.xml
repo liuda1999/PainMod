@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">Suara pemilik</string>
+    <string name="voiceprint_listen">Pendengaran suara pemilik</string>
+    <string name="voiceprint_listen_sub">Pemilik berbicara dan obrolan bebas genggam langsung dimulai; suara lain diabaikan. Mikrofon aktif memakai daya lebih</string>
+    <string name="voiceprint_enroll_group">Pendaftaran</string>
+    <string name="voiceprint_enroll_action">Daftarkan suara saya</string>
+    <string name="voiceprint_enrolled">Terdaftar · ketuk untuk daftar ulang</string>
+    <string name="voiceprint_enroll_sub">Rekam 3 klip pendek (masing-masing 5 detik) dengan isi berbeda; templat tidak pernah keluar dari perangkat</string>
+    <string name="voiceprint_recording_step">Merekam klip %1$d dari 3…</string>
+    <string name="voiceprint_delete">Hapus suara</string>
+    <string name="voiceprint_deleted">Suara dihapus</string>
+    <string name="voiceprint_enroll_first">Daftarkan suara Anda dulu, lalu nyalakan pendengaran</string>
+    <string name="voiceprint_enroll_ok">Suara berhasil didaftarkan</string>
+    <string name="voiceprint_enroll_failed">Gagal: suara yang bisa dipakai tidak terdengar, coba lagi</string>
+    <string name="voiceprint_need_mic">Perlu izin mikrofon untuk mendaftarkan suara</string>
+    <string name="voiceprint_threshold_group">Kalibrasi</string>
+    <string name="voiceprint_threshold">Ambang kemiripan</string>
+    <string name="voiceprint_threshold_sub">Skor minimum untuk mengenali pemilik; lebih tinggi lebih ketat. Kalibrasi dengan suara Anda</string>
+</resources>

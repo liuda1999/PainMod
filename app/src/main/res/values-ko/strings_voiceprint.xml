@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">소유자 음성 지문</string>
+    <string name="voiceprint_listen">상시 음성 지문 감지</string>
+    <string name="voiceprint_listen_sub">소유자가 말하면 즉시 핸즈프리 대화를 시작합니다. 타인의 말은 무시합니다. 상시 마이크 사용은 배터리를 더 소모합니다</string>
+    <string name="voiceprint_enroll_group">등록</string>
+    <string name="voiceprint_enroll_action">내 음성 지문 등록</string>
+    <string name="voiceprint_enrolled">등록됨 · 눌러서 다시 등록</string>
+    <string name="voiceprint_enroll_sub">짧은 음성 3개(각 5초)를 녹음하세요. 내용은 서로 다르게 합니다. 템플릿은 기기에만 저장됩니다</string>
+    <string name="voiceprint_recording_step">%1$d / 3번째 녹음 중…</string>
+    <string name="voiceprint_delete">음성 지문 삭제</string>
+    <string name="voiceprint_deleted">음성 지문이 삭제되었습니다</string>
+    <string name="voiceprint_enroll_first">먼저 음성 지문을 등록한 뒤 감지를 켜세요</string>
+    <string name="voiceprint_enroll_ok">음성 지문 등록 완료</string>
+    <string name="voiceprint_enroll_failed">등록 실패: 유효한 음성이 들리지 않았습니다. 다시 시도하세요</string>
+    <string name="voiceprint_need_mic">음성 지문 등록에는 마이크 권한이 필요합니다</string>
+    <string name="voiceprint_threshold_group">보정</string>
+    <string name="voiceprint_threshold">유사도 임계값</string>
+    <string name="voiceprint_threshold_sub">「소유자」로 판정하는 최소 점수입니다. 높이면 엄격, 낮추면 관대해집니다. 자신의 목소리로 조정하세요</string>
+</resources>

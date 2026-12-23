@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">صدای مالک</string>
+    <string name="voiceprint_listen">گوش‌دادن دائمی صدا</string>
+    <string name="voiceprint_listen_sub">صاحب دستگاه حرف می‌زند و گفت‌وگوی بدون دست بلافاصله شروع می‌شود؛ صدای دیگران نادیده گرفته می‌شود. روشن‌ماندن میکروفون باتری بیشتری مصرف می‌کند</string>
+    <string name="voiceprint_enroll_group">ثبت‌نام</string>
+    <string name="voiceprint_enroll_action">ثبت صدای من</string>
+    <string name="voiceprint_enrolled">ثبت شده · برای ثبت دوباره ضربه بزنید</string>
+    <string name="voiceprint_enroll_sub">۳ کلیپ کوتاه (هرکدام ۵ ثانیه) با محتوای متفاوت ضبط کنید؛ قالب فقط روی همین دستگاه می‌ماند</string>
+    <string name="voiceprint_recording_step">در حال ضبط کلیپ %1$d از 3…</string>
+    <string name="voiceprint_delete">حذف صدا</string>
+    <string name="voiceprint_deleted">صدا حذف شد</string>
+    <string name="voiceprint_enroll_first">ابتدا صدای خود را ثبت کنید، سپس گوش‌دادن را روشن کنید</string>
+    <string name="voiceprint_enroll_ok">صدای شما ثبت شد</string>
+    <string name="voiceprint_enroll_failed">ثبت ناموفق بود: صدای قابل استفاده شنیده نشد، دوباره تلاش کنید</string>
+    <string name="voiceprint_need_mic">برای ثبت صدا به مجوز میکروفون نیاز است</string>
+    <string name="voiceprint_threshold_group">کالیبراسیون</string>
+    <string name="voiceprint_threshold">آستانه شباهت</string>
+    <string name="voiceprint_threshold_sub">حداقل نمره برای پذیرش مالک؛ بالاتر سخت‌گیرانه‌تر است. با صدای خود تنظیم کنید</string>
+</resources>

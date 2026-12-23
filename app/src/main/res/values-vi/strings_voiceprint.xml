@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">Giọng chủ sở hữu</string>
+    <string name="voiceprint_listen">Lắng nghe giọng chủ</string>
+    <string name="voiceprint_listen_sub">Chủ nói là trò chuyện rảnh tay bắt đầu ngay; giọng người khác bị bỏ qua. Giữ mic liên tục tốn thêm pin</string>
+    <string name="voiceprint_enroll_group">Đăng ký</string>
+    <string name="voiceprint_enroll_action">Ghi giọng của tôi</string>
+    <string name="voiceprint_enrolled">Đã ghi · chạm để ghi lại</string>
+    <string name="voiceprint_enroll_sub">Ghi 3 đoạn ngắn (mỗi đoạn 5 giây), nội dung khác nhau; mẫu chỉ lưu trên máy</string>
+    <string name="voiceprint_recording_step">Đang ghi đoạn %1$d / 3…</string>
+    <string name="voiceprint_delete">Xoá giọng đã ghi</string>
+    <string name="voiceprint_deleted">Đã xoá giọng đã ghi</string>
+    <string name="voiceprint_enroll_first">Ghi giọng trước, rồi bật lắng nghe</string>
+    <string name="voiceprint_enroll_ok">Đã ghi giọng thành công</string>
+    <string name="voiceprint_enroll_failed">Thất bại: không nghe thấy giọng nói hợp lệ, thử lại</string>
+    <string name="voiceprint_need_mic">Cần quyền micrô để ghi giọng</string>
+    <string name="voiceprint_threshold_group">Hiệu chỉnh</string>
+    <string name="voiceprint_threshold">Ngưỡng tương đồng</string>
+    <string name="voiceprint_threshold_sub">Điểm tối thiểu để chấp nhận chủ; cao hơn thì nghiêm ngặt hơn. Hiệu chỉnh bằng giọng của bạn</string>
+</resources>

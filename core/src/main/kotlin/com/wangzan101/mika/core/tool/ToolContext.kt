@@ -60,6 +60,8 @@ internal class ToolConfig(
     val skillFetch: com.wangzan101.mika.core.learn.skills.SkillFetch? = null,
     /** 不开浏览器把一页取成文字;为空时不提供 web_fetch,只能用浏览器读页面。 */
     val webFetch: com.wangzan101.mika.core.search.WebFetch? = null,
+    /** 截图导航图的存处;为空时不提供 nav_* 工具(事后整理与复用层)。 */
+    val navGraph: com.wangzan101.mika.core.navgraph.NavGraphStore? = null,
 )
 
 /** 一个任务里按规矩不收的记忆写入,到这么多条为止不计入连续失败;再多就照常计(见 [ToolContext.noteMemoryRefusal])。 */

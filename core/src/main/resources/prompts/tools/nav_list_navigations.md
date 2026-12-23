@@ -1,0 +1,1 @@
+List the navigations stored under one target (package or web:domain), each with its goal, title, version, page and step counts, confidence, heat, stale mark and lane. This is the second level of the two-level lookup, after nav_resolve located the target.

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 机主声纹模块(声纹识别交付包):设置页与录入流程文案。 -->
+<resources>
+    <string name="voiceprint_title">Голос владельца</string>
+    <string name="voiceprint_listen">Фоновое распознавание голоса</string>
+    <string name="voiceprint_listen_sub">Владелец говорит — и сразу начинается разговор без рук; чужие голоса игнорируются. Постоянный микрофон расходует батарею</string>
+    <string name="voiceprint_enroll_group">Регистрация</string>
+    <string name="voiceprint_enroll_action">Записать мой голос</string>
+    <string name="voiceprint_enrolled">Записан · нажмите, чтобы перезаписать</string>
+    <string name="voiceprint_enroll_sub">Запишите 3 коротких фрагмента (по 5 секунд) с разным содержанием; шаблон не покидает устройство</string>
+    <string name="voiceprint_recording_step">Запись фрагмента %1$d из 3…</string>
+    <string name="voiceprint_delete">Удалить голос</string>
+    <string name="voiceprint_deleted">Голос удалён</string>
+    <string name="voiceprint_enroll_first">Сначала запишите голос, затем включите прослушивание</string>
+    <string name="voiceprint_enroll_ok">Голос записан</string>
+    <string name="voiceprint_enroll_failed">Не удалось записать: полезной речи не слышно, попробуйте снова</string>
+    <string name="voiceprint_need_mic">Для записи голоса нужно разрешение на микрофон</string>
+    <string name="voiceprint_threshold_group">Калибровка</string>
+    <string name="voiceprint_threshold">Порог сходства</string>
+    <string name="voiceprint_threshold_sub">Минимальный балл, чтобы признать владельца; выше — строже. Откалибруйте своим голосом</string>
+</resources>

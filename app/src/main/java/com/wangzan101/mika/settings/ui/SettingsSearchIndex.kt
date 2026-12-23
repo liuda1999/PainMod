@@ -47,6 +47,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("calls_settings", SettingsDestination.Calls, R.string.calls_title, listOf(MODEL), SettingsRequirement.CallsSettings),
 
         SettingsSearchEntry("actions", Page(SettingsPage.Actions), ACTIONS),
+        SettingsSearchEntry("voiceprint", Page(SettingsPage.Voiceprint), R.string.voiceprint_title, listOf(ACTIONS, R.string.assistant_role_title)),
         SettingsSearchEntry("phone_ops", Page(SettingsPage.PhoneOps), R.string.settings_phone_ops, listOf(ACTIONS)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.ACCESSIBILITY, R.string.settings_a11y, listOf(ACTIONS, R.string.settings_phone_ops)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SHIZUKU, R.string.phone_shizuku_group, listOf(ACTIONS, R.string.settings_phone_ops), SettingsRequirement.Recovery),
