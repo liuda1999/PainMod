@@ -26,6 +26,10 @@ import com.wangzan101.mika.chat.AutoArchive
 import com.wangzan101.mika.chat.ConversationDeleter
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.CurrentChat
+import com.wangzan101.mika.chat.DailySessionRuntime
+import com.wangzan101.mika.chat.DailySessionStore
+import com.wangzan101.mika.chat.MaterialArchiveService
+import com.wangzan101.mika.chat.MaterialStore
 import com.wangzan101.mika.chat.ProjectDeleter
 import com.wangzan101.mika.chat.ProjectEnvStore
 import com.wangzan101.mika.chat.ProjectStore
@@ -476,6 +480,39 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /** 长期个人主会话与其独立任务，由进程持有。 */
     val personal by lazy { com.wangzan101.mika.personal.PersonalRuntime(this) }
 
+    /** 共享材料存档库:任何对话发来的长文/报告自动存成文件,可跨对话检索引用。 */
+    val materials: MaterialStore by lazy { MaterialStore(java.io.File(filesDir, "materials")) }
+
+    /** 每日主会话与子会话索引运行时:每天一个主会话(对话列表标「主对话」),任务在子会话执行,只回写一行概要与状态。 */
+    val daily: DailySessionRuntime by lazy {
+        DailySessionRuntime(
+            conversations,
+            DailySessionStore(java.io.File(filesDir, "daily")),
+            titleOf = { date -> tr(R.string.daily_main_title, date) },
+            openingOf = { date -> tr(R.string.daily_main_opening, date) },
+        )
+    }
+
+    /** 聊天发送侧的共享材料存档入口:长内容立即回执并存档,新存档同时写一条长期记忆(联动)。 */
+    private val materialArchive: MaterialArchiveService by lazy {
+        MaterialArchiveService(materials, onArchived = { m, raw, conversationId, now ->
+            rememberMaterial(m, raw, conversationId, now)
+        })
+    }
+
+    private fun rememberMaterial(m: com.wangzan101.mika.core.materials.MaterialBrief, raw: String, conversationId: String?, now: Long) {
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                if (!memory.settings().switches.value.useMemory) return@launch
+                val content = "材料《${m.title}》已存档 ${m.id}：${m.summary}".take(200)
+                val source = com.wangzan101.mika.core.learn.memory.MemorySource(
+                    "user_said", quote = raw.trim().take(120), conversationId = conversationId, atMs = now,
+                )
+                memory.store().add(com.wangzan101.mika.core.learn.memory.MemoryKind.fact, content, m.tags.take(8), source)
+            }
+        }
+    }
+
     /** PainMod 自己的界面此刻看不看得见。 */
     val foreground = AppForeground()
 
@@ -741,6 +778,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     }
                 },
             ),
+            // 长内容发送时立即回执并存进共享材料库(其他对话可检索引用)
+            materials = materialArchive,
+            // 当天主会话:界面还没有当前对话时默认打开它
+            todayMain = { daily.ensureTodayMain() },
         )
     }
 
@@ -846,6 +887,12 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         if (!quit) scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@MikaApp); TriggerRuntime.rearm(this@MikaApp) } }
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
         if (!quit) autoArchiveNow()
+        // 每天新建主会话:启动时确保今天的主会话存在(首次创建时设为当前对话,作为当天总入口)
+        if (!quit) runCatching {
+            val had = daily.store.todayMainId()
+            val main = daily.ensureTodayMain()
+            if (had == null && conversations.currentChat() !is CurrentChat.Open) conversations.setCurrent(CurrentChat.Open(main))
+        }.onFailure { Log.w("MikaDaily", "ensure today's main session failed", it) }
         // 给电脑跑的「经 USB 连接」脚本;顺带清掉上次开机留下的 USB 连接信息
         scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { Log.w("MikaMcp", "cannot write USB script", it) } }
         // 上次导出写到一半被杀留下的空壳条目

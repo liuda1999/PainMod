@@ -160,6 +160,8 @@ fun ChatWithDrawer(
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(open, permanent) {
+        // 打开侧栏时补建当天主会话(跨午夜后打开侧栏也有一眼能认出的「主对话」)
+        if (open) vm.ensureTodayMain()
         if (open && !permanent) {
             focus.clearFocus()
             keyboard?.hide()

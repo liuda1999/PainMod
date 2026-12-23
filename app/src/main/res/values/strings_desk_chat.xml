@@ -28,4 +28,11 @@
     <string name="desk_tray_detail">See the full process ›</string>
     <string name="chat_menu_tasks">Tasks in this chat</string>
     <string name="desk_tasks_empty">No tasks have been handed off in this chat yet.</string>
+
+    <!-- 共享材料存档回执 / 当天主会话与「主对话」标记 -->
+    <string name="material_receipt">Got it — I have seen the full text (%1$d characters). Archived as material #%2$s “%3$s”, so any conversation can find and quote it; starting now.</string>
+    <string name="material_receipt_existing">Got it — I have seen the full text (%1$d characters). This same material was already archived as #%2$s “%3$s”, so any conversation can find and quote it; starting now.</string>
+    <string name="drawer_main_chat">Main chat</string>
+    <string name="daily_main_title">Main chat · %1$s</string>
+    <string name="daily_main_opening">Main session for %1$s\nTask list:\n(no tasks yet today; each task started here runs in its own sub-session, and only a one-line summary and status are kept here)</string>
 </resources>

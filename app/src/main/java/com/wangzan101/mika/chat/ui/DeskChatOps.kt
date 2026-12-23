@@ -227,6 +227,7 @@ internal class DeskChatOps(
         remember(text)
         vm.flushPendingMainModel(conversationId)
         name(text)
+        val receipt = archiveReceipt(text)
         val runId = newRunId()
         val startedAt = vm.clock()
         val row = Exchange(
@@ -236,7 +237,7 @@ internal class DeskChatOps(
             live = true,
             runId = runId,
             startedAt = startedAt,
-            deskReply = "",
+            deskReply = receipt.orEmpty(),
             editHistory = editHistory,
         )
         _ui.update {
@@ -253,11 +254,11 @@ internal class DeskChatOps(
                         // 模型仍在原来的可取消上下文里运行。
                         withContext(replyContext) {
                             answering = true
-                            answer(brain, text, runId, startedAt)
+                            answer(brain, text, runId, startedAt, receipt)
                         }
                     } catch (e: CancellationException) {
                         if (!answering) {
-                            persist(Turn(text, "", DeskTurn.STATUS, runId = runId, atMs = startedAt))
+                            persist(Turn(text, receipt.orEmpty(), DeskTurn.STATUS, runId = runId, atMs = startedAt))
                         }
                         throw e
                     }
@@ -427,7 +428,22 @@ internal class DeskChatOps(
         return true
     }
 
-    private suspend fun answer(brain: DeskBrain, text: String, runId: String, startedAt: Long) {
+    /**
+     * 长内容(报告/长文)在发送时立即回执并自动存档到共享材料库,返回回执文字(短内容或没接存档入口时为 null)。
+     * 回执先占住这一轮的回话位马上显示;前台开始说话后由它自己的话接替,模型没说出话时保留回执。
+     */
+    private fun archiveReceipt(text: String): String? {
+        val archiver = vm.materials ?: return null
+        val raw = UserWords.saidToDesk(text).ifBlank { text }.trim()
+        val result = runCatching { archiver.archive(raw, conversationId, vm.store.title(conversationId)) }.getOrNull() ?: return null
+        val m = result.material
+        return runCatching {
+            if (result.deduped) tr(R.string.material_receipt_existing, m.chars, m.id, m.title)
+            else tr(R.string.material_receipt, m.chars, m.id, m.title)
+        }.getOrNull()
+    }
+
+    private suspend fun answer(brain: DeskBrain, text: String, runId: String, startedAt: Long, receipt: String? = null) {
         val reply = StringBuilder()
         val tasks = mutableListOf<String>()
         var failure: String? = null
@@ -441,20 +457,22 @@ internal class DeskChatOps(
             current = null
             // 被停下:已经说出来的留着,这一轮收尾
             val spoken = reply.toString()
-            update(runId) { it.copy(deskReply = spoken, status = ExchangeStatus.Done(spoken, null)) }
+            val shown = spoken.ifBlank { receipt.orEmpty() }
+            update(runId) { it.copy(deskReply = shown, status = ExchangeStatus.Done(shown, null)) }
             // 派出去的任务得记进这一轮,下次打开会话才接得回来
-            withContext(NonCancellable) { persist(Turn(text, reply.toString(), DeskTurn.STATUS, runId = runId, atMs = startedAt, deskTasks = tasks)) }
+            withContext(NonCancellable) { persist(Turn(text, shown, DeskTurn.STATUS, runId = runId, atMs = startedAt, deskTasks = tasks)) }
             throw e
         } catch (e: Exception) {
             failure = e.message ?: e::class.simpleName ?: "error"
         }
         current = null
         val spoken = reply.toString()
+        val shown = spoken.ifBlank { receipt.orEmpty() }
         update(runId) {
-            it.copy(deskReply = spoken, status = failure?.let(ExchangeStatus::Failed) ?: ExchangeStatus.Done(spoken, null))
+            it.copy(deskReply = shown, status = failure?.let(ExchangeStatus::Failed) ?: ExchangeStatus.Done(shown, null))
         }
         autoRead(runId)
-        persist(Turn(text, spoken, DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks))
+        persist(Turn(text, shown, DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks))
     }
 
     private fun context(runId: String, reply: StringBuilder, tasks: MutableList<String>, exec: DeskToolExecutor) = object : ReplyContext {

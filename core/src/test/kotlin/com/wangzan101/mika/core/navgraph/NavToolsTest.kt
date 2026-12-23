@@ -18,6 +18,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -116,6 +117,56 @@ class NavToolsTest {
         assertTrue("staleNote" in plan)
     }
 
+    @Test fun reportRejectsOutOfRangeStep() {
+        val s = store()
+        val navId = builtId(s)
+        // 计划共 2 步(打开 App + 点按):不存在的步号直接拒,不静默接受
+        val bad = call(tools(s), "nav_report_step", """{"navId":"$navId","step":99,"ok":true}""")
+        assertFalse(bad["ok"]!!.jsonPrimitive.boolean)
+        assertEquals("step_not_found", bad["error"]!!.jsonPrimitive.content)
+        val zero = call(tools(s), "nav_report_step", """{"navId":"$navId","step":0,"ok":true}""")
+        assertFalse(zero["ok"]!!.jsonPrimitive.boolean)
+        val ok = call(tools(s), "nav_report_step", """{"navId":"$navId","step":2,"ok":true,"final":true}""")
+        assertTrue(ok["ok"]!!.jsonPrimitive.boolean)
+    }
+
+    @Test fun navJsonAcceptsStringAndReportsPreciseErrors() {
+        val s = store()
+        // navJson 也可以传 JSON 字符串(常见于把三阶段产物整体序列化后再传)
+        val asString = Json.encodeToString(kotlinx.serialization.json.JsonPrimitive.serializer(), kotlinx.serialization.json.JsonPrimitive(NavFixtures.SUBMISSION_JSON))
+        val r = call(tools(s), "nav_build", """{"navJson": $asString}""")
+        assertTrue(r["ok"]!!.jsonPrimitive.boolean)
+        // 字符串里语法坏了:指明是 JSON 语法错误(带解析器给的偏移),而不是笼统的「must be a JSON object」
+        val broken = call(tools(s), "nav_build", """{"navJson": "{\"drafts\": [}"}""")
+        assertFalse(broken["ok"]!!.jsonPrimitive.boolean)
+        assertEquals("nav_json_syntax", broken["error"]!!.jsonPrimitive.content)
+        assertTrue(broken["message"]!!.jsonPrimitive.content.contains("navJson is a string but not valid JSON"))
+        // 是合法 JSON 但不是对象:指明实际类型
+        val arr = call(tools(s), "nav_build", """{"navJson": "[]"}""")
+        assertEquals("nav_json_invalid", arr["error"]!!.jsonPrimitive.content)
+        assertTrue(arr["message"]!!.jsonPrimitive.content.contains("an array"))
+        val num = call(tools(s), "nav_build", """{"navJson": 7}""")
+        assertEquals("nav_json_invalid", num["error"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun targetsAndListCarryTimestamps() {
+        val s = store()
+        val navId = builtId(s)
+        val list = call(tools(s), "nav_list_navigations", """{"targetId":"com.example.shop"}""")
+        val brief = list["navigations"]!!.jsonArray[0] as JsonObject
+        val created = brief["createdAtMs"]!!.jsonPrimitive.long
+        val updated = brief["updatedAtMs"]!!.jsonPrimitive.long
+        assertTrue(created > 0)
+        assertEquals(created, updated)
+        val t = call(tools(s), "nav_targets")["targets"]!!.jsonArray[0] as JsonObject
+        assertEquals(created, t["createdAtMs"]!!.jsonPrimitive.long)
+        // 从未用过:没有 lastUsedAtMs
+        assertFalse("lastUsedAtMs" in t)
+        call(tools(s), "nav_report_step", """{"navId":"$navId","step":2,"ok":true,"final":true}""")
+        val t2 = call(tools(s), "nav_targets")["targets"]!!.jsonArray[0] as JsonObject
+        assertTrue(t2["lastUsedAtMs"]!!.jsonPrimitive.long > 0)
+    }
+
     @Test fun buildRejectsInvalidPayloadWithProblems() {
         val s = store()
         val broken = NavFixtures.SUBMISSION_JSON.replace("\"entryPageId\": \"p1\"", "\"entryPageId\": \"pX\"")
@@ -141,11 +192,9 @@ class NavToolsTest {
         val navId = builtId(s)
         val r = call(tools(s), "nav_delete", """{"navId":"$navId"}""")
         assertTrue(r["ok"]!!.jsonPrimitive.boolean)
-        // 删的是导航:目标条目还在,名下清单空了
+        // 删的是该目标下最后一条导航:目标条目也一起从目录移除,不留空壳与旧标签
         val targets = call(tools(s), "nav_targets")
-        val t = targets["targets"]!!.jsonArray.single() as JsonObject
-        assertEquals("com.example.shop", t["targetId"]!!.jsonPrimitive.content)
-        assertEquals(0, t["navigations"]!!.jsonPrimitive.int)
+        assertTrue(targets["targets"]!!.jsonArray.isEmpty())
         // 两个都给、或都没给 → 拒
         val bad = call(tools(s), "nav_delete", """{"navId":"x","targetId":"y"}""")
         assertEquals("invalid_arguments", bad["error"]!!.jsonPrimitive.content)

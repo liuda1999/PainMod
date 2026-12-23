@@ -17,6 +17,8 @@ import com.wangzan101.mika.core.tool.ok
 import com.wangzan101.mika.core.tool.okObj
 import com.wangzan101.mika.core.tool.str
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -91,12 +93,28 @@ internal object NavBuildTool : AgentTool {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val (store, records, runId) = navBase(ctx) ?: return fail("nav_unavailable", "navigation store or run records are unavailable", recoverable = false)
         val trace = TraceDeriver.derive(runId, records.events(runId))
-        val navJson = a.obj("navJson") ?: return traceResult(store, records, runId,
+        // navJson 容错:除了对象,也接受「JSON 字符串」(模型常把 JSON 塞成字符串);解析失败把带位置的信息带回去
+        val rawNav = a.o["navJson"]
+        val navJson: JsonObject? = when {
+            rawNav == null || rawNav is JsonNull -> null
+            rawNav is JsonObject -> rawNav
+            rawNav is JsonPrimitive && rawNav.isString -> {
+                val parsed = try {
+                    NavJson.parseToJsonElement(rawNav.content)
+                } catch (e: Exception) {
+                    return fail("nav_json_syntax", "navJson is a string but not valid JSON: ${e.message?.take(400)}. Fix the syntax (the offset points to the bad token) and resubmit.", recoverable = true)
+                }
+                parsed as? JsonObject
+                    ?: return fail("nav_json_invalid", "navJson must be a JSON object; got ${jsonKind(parsed)}. Pass the three-phase object directly.", recoverable = true)
+            }
+            else -> return fail("nav_json_invalid", "navJson must be a JSON object; got ${jsonKind(rawNav)}. Pass the three-phase object directly (fields are listed in the tool notes).", recoverable = true)
+        }
+        if (navJson == null) return traceResult(store, records, runId,
             extra = "You are organizing THIS run. Study the screenshots with nav_view_screens first, then submit navJson.")
         val sub = try {
             NavJson.decodeFromJsonElement(NavSubmission.serializer(), navJson)
         } catch (e: Exception) {
-            return fail("nav_json_invalid", "navJson is not a valid payload: ${e.message?.take(300)}")
+            return fail("nav_json_invalid", "navJson doesn't match the submission schema: ${e.message?.take(400)}", recoverable = true)
         }
         val problems = NavBuild.validate(sub, trace)
         if (problems.isNotEmpty()) {
@@ -190,7 +208,7 @@ internal object NavMatch : AgentTool {
         val state = ctx.config.navGraph!!.state()
         if (state.targets[targetId] == null) return fail("target_not_found", "no such target; try nav_resolve with the intent first", recoverable = true)
         val best = NavIndex.matchNavigation(state, targetId, intent)
-            ?: return fail("no_match", "no stored navigation matches this intent in $targetId; do the task the normal way, then organize it with nav_build", recoverable = false)
+            ?: return fail("no_match", "no stored navigation matches this intent in $targetId (score below ${NavIndex.MIN_MATCH_SCORE}); do the task the normal way, then organize it with nav_build", recoverable = false)
         val (nav, score) = best
         return ok {
             put("targetId", targetId); put("score", round2(score)); briefJson(nav).forEach { (k, v) -> put(k, v) }
@@ -256,7 +274,12 @@ internal object NavReportStep : AgentTool {
         val final = a.bool("final", false)
         val note = a.str("note", max = 300)
         val store = ctx.config.navGraph!!
-        if (navId !in store.state().navigations) return fail("nav_not_found", "no such navigation", recoverable = true)
+        val record = store.state().navigations[navId] ?: return fail("nav_not_found", "no such navigation", recoverable = true)
+        // 步号是回放计划(nav_replay_plan 的 n)的编号;不存在的步骤号直接拒,不静默接受
+        val steps = ReuseRouter.planSteps(record)
+        if (step !in 1..steps.size) {
+            return fail("step_not_found", "step $step is out of range: this navigation's replay plan has ${steps.size} step(s), numbered from 1 (see nav_replay_plan)", recoverable = true)
+        }
         if (!store.append(ReuseRouter.reportEvent(System.currentTimeMillis(), navId, step, ok, final, note))) {
             return fail("nav_store_failed", "could not write the report; try again", recoverable = true)
         }
@@ -287,7 +310,8 @@ internal object NavTargets : AgentTool {
                 buildJsonObject {
                     put("targetId", t.targetId); put("label", t.label); put("navigations", navs.size)
                     put("totalHeat", navs.sumOf { it.stats.heat })
-                    navs.firstOrNull()?.stats?.lastUsedAtMs?.let { put("lastUsedAtMs", it) }
+                    put("createdAtMs", t.createdAtMs)
+                    navs.mapNotNull { it.stats.lastUsedAtMs }.maxOrNull()?.let { put("lastUsedAtMs", it) }
                 }
             }))
             if (state.targets.isEmpty()) put("message", "no navigations stored yet")
@@ -390,7 +414,15 @@ private fun briefJson(n: NavigationRecord) = buildJsonObject {
     put("version", n.version); put("pages", n.pages.size); put("steps", n.macro.size)
     put("conf", round2(n.stats.conf)); put("heat", n.stats.heat)
     put("stale", n.stats.stale); put("lane", NavIndex.lane(n.stats).name)
+    put("createdAtMs", n.createdAtMs); put("updatedAtMs", n.updatedAtMs)
     n.stats.lastUsedAtMs?.let { put("lastUsedAtMs", it) }
+}
+
+private fun jsonKind(el: JsonElement): String = when (el) {
+    is JsonObject -> "an object"
+    is JsonArray -> "an array"
+    is JsonNull -> "null"
+    is JsonPrimitive -> if (el.isString) "a string" else "a number or boolean"
 }
 
 private fun round2(v: Double) = Math.round(v * 100.0) / 100.0

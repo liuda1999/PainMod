@@ -15,6 +15,8 @@ object NavIndex {
     const val LEARN_CONF = 0.4
     /** 同目标下语义重合到这个分,视为同一条导航的重学(整条替换),不再另建。 */
     const val RELEARN_SCORE = 0.8
+    /** 匹配最低分门槛:低于它视为不匹配(词表小,零点几的噪声分不能当命中);nav_match 与 nav_resolve 同用。 */
+    const val MIN_MATCH_SCORE = 0.30
 
     private val WORD = Regex("[a-z0-9]+|[\\u4e00-\\u9fff]+")
 
@@ -58,15 +60,20 @@ object NavIndex {
             val best = state.byTarget(t.targetId).maxOfOrNull { score(it, intentTokens) } ?: 0.0
             val labelHit = if (tokens(t.label).any { it.length > 1 && it in intentTokens }) 0.3 else 0.0
             t to (best + labelHit)
-        }.filter { it.second > 0.0 }
+        }.filter { it.second >= MIN_MATCH_SCORE }
         return scored.sortedByDescending { it.second }.take(limit)
     }
 
-    /** 一个目标下最像的那条导航;没有或全为 0 分为 null。 */
+    /**
+     * 一个目标下最像的那条导航;低于 [MIN_MATCH_SCORE] 视为无匹配。
+     * 「最像」按纯语义重合([overlap])排序,分数只做门槛与平手裁决:置信度与热度代表「好不好用」,
+     * 不该让一条用得多的旧导航压过意图明确指着的另一条(真机 E2E:WLAN 任务被高热度的「我的设备」导航抢先)。
+     */
     fun matchNavigation(state: NavGraphState, targetId: String, intent: String): Pair<NavigationRecord, Double>? {
         val intentTokens = tokens(intent)
         return state.byTarget(targetId).map { it to score(it, intentTokens) }
-            .filter { it.second > 0.0 }.maxByOrNull { it.second }
+            .filter { it.second >= MIN_MATCH_SCORE }
+            .maxWithOrNull(compareBy({ overlap(it.first, intentTokens) }, { it.second }))
     }
 
     /** 纯语义重合(不带置信度与热度的加成):重学认的是「同一件事」,不是「好用的导航」。 */

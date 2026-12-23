@@ -148,6 +148,8 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         // 同一网站、App 里连着联系别人、提交:两次之间隔一段随机的时间
         outwardPacing = OutwardPacing.human(),
         personaLabel = personaLabel,
+        // 快捷导航图:与 RunToolStage 注册 nav_* 工具同一条件;给出了开局就能确定性匹配并注入回放计划
+        navGraph = if (!conditionCheck) com.wangzan101.mika.navgraph.AndroidNavGraph.store(service) else null,
     )
     loop = agent
     liveFeed = agent.events.subscribe(liveEvents)

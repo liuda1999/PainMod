@@ -47,6 +47,9 @@ internal class RouteReplay(
 
     fun reset() { replayed = null }
 
+    /** 这次任务是否真的走了路线回放(选到路线并跑过);开局快捷导航钩子据此避让。 */
+    val didReplay: Boolean get() = replayed != null
+
     /** 交还时读屏用最近操作的那块屏的读元素工具(回放的路线落在哪块屏就读哪块)。 */
     private val dumpTool: String get() = tools.index.nameOf(Verb.ListElements, tools.surface)!!
 

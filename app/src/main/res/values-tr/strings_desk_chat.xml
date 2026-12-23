@@ -27,4 +27,11 @@
     <string name="desk_tray_detail">Ayrıntılı süreci gör ›</string>
     <string name="chat_menu_tasks">Bu sohbetteki görevler</string>
     <string name="desk_tasks_empty">Bu sohbette henüz görev verilmedi.</string>
+
+    <!-- 共享材料存档回执 / 当天主会话与「主对话」标记 -->
+    <string name="material_receipt">Aldım, tam metnin tamamını gördüm (%1$d karakter). #%2$s “%3$s” materyali olarak arşivlendi; her konuşma bulup alıntılayabilir. Şimdi başlıyorum.</string>
+    <string name="material_receipt_existing">Aldım, tam metnin tamamını gördüm (%1$d karakter). Aynı materyal zaten #%2$s “%3$s” olarak arşivlenmiş; her konuşma bulup alıntılayabilir. Şimdi başlıyorum.</string>
+    <string name="drawer_main_chat">Ana sohbet</string>
+    <string name="daily_main_title">Ana sohbet · %1$s</string>
+    <string name="daily_main_opening">%1$s ana oturumu\nGörev listesi:\n(bugün henüz görev yok; burada başlatılan her görev kendi alt oturumunda çalışır, burada yalnızca tek satır özet ve durum kalır)</string>
 </resources>

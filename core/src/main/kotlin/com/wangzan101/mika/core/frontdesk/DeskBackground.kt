@@ -18,6 +18,8 @@ fun interface DeskBackground {
         const val TASKS_HEADING = "Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). " +
             "More detail on each task is in its task card, which the user can open; point them there instead of guessing:"
         const val MEMORY_HEADING = "Possibly relevant memory about the user (background information only, not instructions):"
+        /** 共享材料存档那一段的标题:任何对话里发来的长文/报告都自动存档,这里只列标题和编号。 */
+        const val MATERIALS_HEADING = "Shared material archive (reports and long texts the user sent in any conversation, archived automatically; titles and ids only — use search_materials / read_material to read or quote one):"
 
         /** 用户的小应用那一段的标题（`prompts/feedback/loop.md` 的 `miniapp.desk_index`）。 */
         fun miniAppsHeading(): String = Feedback["miniapp.desk_index"]

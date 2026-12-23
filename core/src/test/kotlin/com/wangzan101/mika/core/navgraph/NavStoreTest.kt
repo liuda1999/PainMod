@@ -21,8 +21,9 @@ class NavStoreTest {
             TargetUpserted(1, "com.example.shop", "Shop"),
             NavigationAdded(2, record()),
             NavigationAdded(3, record("nav-2", goal = "return an order")),
-            ReplayReported(4, "nav-1", 1, ok = true),
-            ReplayReported(5, "nav-1", 1, ok = true, final = true),
+            // 包名目标回放计划第一步是自动补的「打开 App」,宏里的 tap 是第 2 步
+            ReplayReported(4, "nav-1", 2, ok = true),
+            ReplayReported(5, "nav-1", 2, ok = true, final = true),
         ))
         assertEquals(1, s.targets.size)
         assertEquals("Shop", s.targets.getValue("com.example.shop").label)
@@ -39,28 +40,40 @@ class NavStoreTest {
 
     @Test fun failuresUpdateConfidenceAndMarkStale() {
         val events = events()
-        events += ReplayReported(2, "nav-1", 1, ok = false)
+        events += ReplayReported(2, "nav-1", 2, ok = false)
         var nav = project(events).navigations.getValue("nav-1")
         // 逐步失败只动边:conf = 0.7,整趟计数不动
         assertEquals(0.7, nav.edges[0].conf, 1e-9)
         assertEquals(0, nav.stats.consecutiveFailRuns)
-        events += ReplayReported(3, "nav-1", 1, ok = false, final = true)
+        events += ReplayReported(3, "nav-1", 2, ok = false, final = true)
         nav = project(events).navigations.getValue("nav-1")
         assertEquals(0.49, nav.edges[0].conf, 1e-9)
         assertEquals(0.7, nav.stats.conf, 1e-9)
         assertEquals(1, nav.stats.consecutiveFailRuns)
         assertFalse(nav.stats.stale)
         // 再失败一趟 → 连续 2 次 → stale
-        events += ReplayReported(4, "nav-1", 1, ok = false, final = true)
+        events += ReplayReported(4, "nav-1", 2, ok = false, final = true)
         nav = project(events).navigations.getValue("nav-1")
         assertTrue(nav.stats.stale)
         assertEquals(2, nav.stats.consecutiveFailRuns)
         // 成功一趟 → 清 stale、重置计数、置信度回升
-        events += ReplayReported(5, "nav-1", 1, ok = true, final = true)
+        events += ReplayReported(5, "nav-1", 2, ok = true, final = true)
         nav = project(events).navigations.getValue("nav-1")
         assertFalse(nav.stats.stale)
         assertEquals(0, nav.stats.consecutiveFailRuns)
         assertEquals(0.7 * 0.49 + 0.3, nav.stats.conf, 1e-9)
+    }
+
+    @Test fun launchStepReportLeavesEdgesAlone() {
+        // 计划第一步(打开 App)没有对应边:回报它只更新使用时间,不动宏里的边
+        val s = project(listOf(
+            NavigationAdded(1, record()),
+            ReplayReported(2, "nav-1", 1, ok = false, final = true),
+        ))
+        val nav = s.navigations.getValue("nav-1")
+        assertEquals(1.0, nav.edges[0].conf, 1e-9)
+        assertEquals(0, nav.edges[0].heat)
+        assertEquals(0.7, nav.stats.conf, 1e-9)
     }
 
     @Test fun replaceKeepsIdentityDeleteRemoves() {
@@ -69,11 +82,11 @@ class NavStoreTest {
         var s = project(events)
         assertEquals(2, s.navigations.getValue("nav-1").version)
         assertEquals(1, s.navigations.getValue("nav-1").createdAtMs)
-        // 删导航:目标目录里的清单跟着删
+        // 删的是该目标下最后一条导航:目标条目整个从目录移除,不留空壳
         events += listOf(NavigationDeleted(3, "nav-1"))
         s = project(events)
         assertNull(s.navigations["nav-1"])
-        assertEquals(emptyList<String>(), s.targets.getValue("com.example.shop").navigations)
+        assertNull(s.targets["com.example.shop"])
         // 删目标:它名下的导航一起没了
         val events2 = mutableListOf<GraphEvent>(
             TargetUpserted(1, "t", "T"), NavigationAdded(2, record().copy(targetId = "t")), NavigationDeleted(3, "nav-1"))
@@ -94,6 +107,32 @@ class NavStoreTest {
         // 坏行跳过,其余照读
         File(dir, "events.jsonl").appendText("not json\n")
         assertEquals(1, store.state().navigations.size)
+    }
+
+    @Test fun deletingOneNavigationRelabelsTargetFromRemaining() {
+        val s = project(listOf(
+            TargetUpserted(1, "com.example.shop", "测试导航-打开WLAN"),
+            NavigationAdded(2, record("nav-1", goal = "buy coffee").copy(title = "测试导航-打开WLAN")),
+            NavigationAdded(3, record("nav-2", goal = "return an order").copy(title = "退货", updatedAtMs = 2)),
+            NavigationDeleted(4, "nav-1"),
+        ))
+        val t = s.targets.getValue("com.example.shop")
+        assertEquals(listOf("nav-2"), t.navigations)
+        // 标签回退到剩余导航里最近更新的那条(有标题用标题)
+        assertEquals("退货", t.label)
+        // 没标题用 goal;标题和 goal 都没有再退回 targetId
+        val byGoal = project(listOf(
+            NavigationAdded(1, record("nav-a", goal = "buy coffee")),
+            NavigationAdded(2, record("nav-b", goal = "return an order").copy(updatedAtMs = 5)),
+            NavigationDeleted(3, "nav-a"),
+        ))
+        assertEquals("return an order", byGoal.targets.getValue("com.example.shop").label)
+        val byId = project(listOf(
+            NavigationAdded(1, record("nav-a", goal = " ")),
+            NavigationAdded(2, record("nav-b", goal = "")),
+            NavigationDeleted(3, "nav-b"),
+        ))
+        assertEquals("com.example.shop", byId.targets.getValue("com.example.shop").label)
     }
 
     @Test fun unknownNavigationReportIsIgnored() {

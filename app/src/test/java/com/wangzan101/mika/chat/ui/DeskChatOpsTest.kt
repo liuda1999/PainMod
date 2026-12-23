@@ -5,6 +5,9 @@ import com.wangzan101.mika.chat.BranchCopyResult
 import com.wangzan101.mika.chat.BranchWorkspace
 import com.wangzan101.mika.chat.ConversationSettings
 import com.wangzan101.mika.chat.ConversationStore
+import com.wangzan101.mika.chat.MaterialArchiveService
+import com.wangzan101.mika.chat.MaterialArchiver
+import com.wangzan101.mika.chat.MaterialStore
 import com.wangzan101.mika.chat.RetryAttachmentResult
 import com.wangzan101.mika.chat.RetryAttachmentStatus
 import com.wangzan101.mika.chat.SharedDraft
@@ -164,6 +167,7 @@ class DeskChatOpsTest {
         sharedDrafts: SharedDraftStore? = null,
         autoRead: StateFlow<Boolean> = MutableStateFlow(false),
         speakText: suspend (String) -> Unit = {},
+        materials: MaterialArchiver? = null,
     ): Harness {
         val port = FakePort()
         val sunk = mutableListOf<Pair<String, DeskReport>>()
@@ -187,7 +191,7 @@ class DeskChatOpsTest {
         val vm = ChatViewModel(backgroundScope, MutableStateFlow(TaskState.Idle), MutableStateFlow(Takeover.Stage.None), actions, store,
             io = io, desk = deps, sandboxReady = MutableStateFlow(true), mainModels = mainModels,
             sharedDrafts = sharedDrafts, importAttachments = importAttachments, branchWorkspace = branchWorkspace,
-            autoRead = autoRead, speakText = speakText).also { runCurrent() }
+            autoRead = autoRead, speakText = speakText, materials = materials).also { runCurrent() }
         return Harness(vm, store, port, sunk) { entry(it).first }
     }
 
@@ -240,6 +244,51 @@ class DeskChatOpsTest {
         assertEquals(1, h.vm.ui.value.exchanges.size)
         // 没开任务、没插话
         assertTrue(calls.isEmpty())
+    }
+
+    @Test fun longReportGetsImmediateReceiptAndIsArchivedForEveryConversation() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val brain = ScriptBrain({ _, ctx ->
+            gate.await()
+            ctx.say("看过了。")
+        })
+        val materials = MaterialStore(tmp.newFolder())
+        val archived = mutableListOf<String>()
+        val archiver = MaterialArchiveService(materials, onArchived = { m, _, _, _ -> archived += m.id })
+        val h = harness(brain, materials = archiver)
+        h.vm.openConversation("c")
+        runCurrent()
+        val report = "快捷导航功能测试报告\n" + "这是报告正文，包含多个待修复项。".repeat(30)
+        assertTrue(h.vm.send(report, ok))
+        // 不等模型回话:长内容一发出就立刻回执「收到，已看到全文」,同时自动存档
+        val early = h.vm.ui.value.exchanges.single()
+        assertTrue(early.deskReply!!.startsWith("收到，已看到全文"))
+        assertEquals(1, materials.recent(10).size)
+        assertEquals(1, archived.size)
+        runCurrent()
+        // 前台开口后由前台回复接替回执
+        gate.complete(Unit)
+        runCurrent()
+        val done = h.vm.ui.value.exchanges.single()
+        assertEquals("看过了。", done.deskReply)
+        assertTrue(done.status is ExchangeStatus.Done)
+        // 同一份报告在另一个对话再发:去重,回执说明之前已存档,不再重复写记忆/存档
+        val h2 = harness(ScriptBrain({ _, ctx -> ctx.say("好的。") }), materials = archiver)
+        h2.vm.openConversation("c2")
+        runCurrent()
+        assertTrue(h2.vm.send(report, ok))
+        val again = h2.vm.ui.value.exchanges.single()
+        assertTrue(again.deskReply!!.startsWith("收到，已看到全文"))
+        assertTrue(again.deskReply!!.contains("之前已存档"))
+        assertEquals(1, materials.recent(10).size)
+        assertEquals(1, archived.size)
+        // 短消息不触发回执与存档
+        val h3 = harness(ScriptBrain({ _, ctx -> ctx.say("好的。") }), materials = archiver)
+        h3.vm.openConversation("c3")
+        runCurrent()
+        assertTrue(h3.vm.send("查一下天气", ok))
+        assertEquals("", h3.vm.ui.value.exchanges.single().deskReply)
+        assertEquals(1, materials.recent(10).size)
     }
 
     @Test fun dispatchAddsCardToSameExchange() = runTest {

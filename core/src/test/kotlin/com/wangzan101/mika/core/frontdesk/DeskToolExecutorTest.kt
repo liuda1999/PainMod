@@ -115,7 +115,7 @@ class DeskToolExecutorTest {
             override fun dispatch(words: String, note: String, parentConversation: String) = DispatchOutcome.Failed("no_model")
         }
         val result = runBlocking {
-            DeskToolExecutor(failing, ledger, words, { now }, "c1", { notified += it })
+            DeskToolExecutor(failing, ledger, words, { now }, "c1", onDispatched = { notified += it })
                 .execute(DeskTools.DISPATCH, args("words" to "查天气", "title" to "天气"))
         }
         assertEquals(buildJsonObject { put("status", "failed"); put("reason", "no_model") }, result)
@@ -192,7 +192,11 @@ class DeskToolExecutorTest {
     @Test
     fun toolSetsCarryOnlyHandoffTools() {
         fun names(set: DeskToolSet) = DeskTools.specs(set).map { LlmBrain.toolSpec(it).name }.toSet()
-        assertEquals(setOf("dispatch_task", "add_to_task", "answer_task", "cancel_task", "read_task_result", "sleep_mode", "unlock_assist"), names(DeskToolSet.User))
+        assertEquals(setOf(
+            "dispatch_task", "add_to_task", "answer_task", "cancel_task", "read_task_result",
+            "list_tasks", "task_status", "day_summary", "rollback_task", "search_materials", "read_material",
+            "sleep_mode", "unlock_assist",
+        ), names(DeskToolSet.User))
         assertEquals(setOf("ask_owner"), names(DeskToolSet.Phone))
         val dispatchSpec = LlmBrain.toolSpec(DeskTools.specs(DeskToolSet.User).first { LlmBrain.toolSpec(it).name == DeskTools.DISPATCH })
         assertFalse(dispatchSpec.description.startsWith("\""))
@@ -266,7 +270,7 @@ class DeskToolExecutorTest {
     @Test
     fun wordsDescriptionIsVerbatimRule() {
         val withWords = DeskTools.specs(DeskToolSet.User).filter { it.getValue("parameters").jsonObject.getValue("properties").jsonObject.containsKey("words") }
-        assertEquals(setOf(DeskTools.DISPATCH, DeskTools.ADD, DeskTools.ANSWER, DeskTools.CANCEL), withWords.map { it.str("name") }.toSet())
+        assertEquals(setOf(DeskTools.DISPATCH, DeskTools.ADD, DeskTools.ANSWER, DeskTools.CANCEL, DeskTools.ROLLBACK_TASK), withWords.map { it.str("name") }.toSet())
         withWords.forEach {
             val words = it.getValue("parameters").jsonObject.getValue("properties").jsonObject.getValue("words").jsonObject
             assertEquals("用户说过的原话，逐字照抄，不要改写", words.str("description"))
@@ -307,7 +311,7 @@ class DeskToolExecutorTest {
             override fun dispatch(words: String, note: String, parentConversation: String): DispatchOutcome = error("service gone")
         }
         val result = runBlocking {
-            DeskToolExecutor(throwing, ledger, words, { now }, "c1", { notified += it })
+            DeskToolExecutor(throwing, ledger, words, { now }, "c1", onDispatched = { notified += it })
                 .execute(DeskTools.DISPATCH, args("words" to "查天气", "title" to "天气"))
         }
         assertEquals(buildJsonObject { put("status", "failed"); put("reason", "service gone") }, result)

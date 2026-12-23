@@ -1,5 +1,9 @@
 package com.wangzan101.mika.core.navgraph
 
+import com.wangzan101.mika.core.learn.replay.Anchors
+import com.wangzan101.mika.core.learn.replay.Selector
+import com.wangzan101.mika.core.run.record.RunEvent
+import com.wangzan101.mika.core.screen.observation.Place
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -81,11 +85,74 @@ class NavBuildTest {
         assertEquals(1, nav.macro.size)
         assertEquals(TraceAction.tap, nav.macro[0].action)
         assertEquals("Coffee", nav.macro[0].elementText)
-        assertEquals("""{"ref":"@e2","snapshotId":"1"}""", nav.macro[0].argsJson)
+        // 一次性的 ref/snapshotId 不进宏;剥完没有可复用参数时为 null
+        assertNull(nav.macro[0].argsJson)
         assertEquals(3, nav.macro[0].sourceMediaId)
         assertEquals("Coffee list", nav.macro[0].verifyText)
         assertEquals("p2", nav.macro[0].toPage)
         assertEquals(listOf(1, 2), nav.mediaIds)
+    }
+
+    @Test fun stableArgsDropsOneShotKeysOnly() {
+        assertEquals("""{"text":"美式"}""", NavBuild.stableArgs("""{"text":"美式","ref":"@e2","snapshotId":"1","reason":"点单"}"""))
+        assertNull(NavBuild.stableArgs("""{"ref":"@e2","snapshotId":"1"}"""))
+        assertNull(NavBuild.stableArgs(null))
+        assertNull(NavBuild.stableArgs(""))
+        assertNull(NavBuild.stableArgs("not json"))
+    }
+
+    @Test fun sourceImageAcceptsNumberOrString() {
+        val numeric = NavFixtures.SUBMISSION_JSON.replace("\"sourceImage\": \"1\"", "\"sourceImage\": 1")
+        val parsed = NavJson.decodeFromString(NavSubmission.serializer(), numeric)
+        assertEquals("1", parsed.drafts[0].sourceImage)
+        val missing = NavFixtures.SUBMISSION_JSON.replace("\"sourceImage\": \"1\",", "")
+        assertTrue(missing != NavFixtures.SUBMISSION_JSON)
+        try {
+            NavJson.decodeFromString(NavSubmission.serializer(), missing)
+            org.junit.Assert.fail("should throw")
+        } catch (e: Exception) {
+            assertTrue(e.message!!, "sourceImage" in e.message!!)
+        }
+        val wrong = NavFixtures.SUBMISSION_JSON.replace("\"sourceImage\": \"1\"", "\"sourceImage\": {\"id\":1}")
+        try {
+            NavJson.decodeFromString(NavSubmission.serializer(), wrong)
+            org.junit.Assert.fail("should throw")
+        } catch (e: Exception) {
+            assertTrue(e.message!!, "screenshot id" in e.message!!)
+        }
+    }
+
+    @Test fun macroAlignsByActionAndTextAndStripsVolatileArgs() = runBlocking {
+        val events = listOf(
+            RunEvent.TaskStarted(1, "buy coffee\n第二行很长的补充说明", "m"),
+            RunEvent.ModelReply(2, 1, "打开", "phone_launch_app", """{"package":"com.example.shop"}""", null, null, null),
+            RunEvent.ToolResult(3, 1, "phone_launch_app", "{}", true, 1, durationMs = 10),
+            RunEvent.Media(4, 1, 1, "com.example.shop"),
+            RunEvent.Observed(5, 1, "Home screen", id = 1, place = Place.app("com.example.shop")),
+            // 探索时先点了一下别的(Latte):只按动作顺序配会把参数串到这一步
+            RunEvent.ModelReply(6, 2, "先看看拿铁", "phone_tap", """{"ref":"@e1","text":"拿铁"}""", null, null, null),
+            RunEvent.ToolResult(7, 2, "phone_tap", "{}", true, null, durationMs = 10),
+            RunEvent.ActionTarget(8, 2, "phone_tap", """{"ref":"@e1","text":"拿铁"}""",
+                Selector("button", "Latte", null, emptyList(), 1), Anchors(null, listOf("Home")), Anchors("com.example.shop", listOf("Latte")), true),
+            RunEvent.ModelReply(9, 3, "点咖啡", "phone_tap", """{"ref":"@e2","text":"美式","snapshotId":"1","reason":"下单"}""", null, null, null),
+            RunEvent.ToolResult(10, 3, "phone_tap", "{}", true, null, durationMs = 10),
+            RunEvent.ActionTarget(11, 3, "phone_tap", """{"ref":"@e2","text":"美式","snapshotId":"1","reason":"下单"}""",
+                Selector("button", "Coffee", null, emptyList(), 1), Anchors(null, listOf("Home")), Anchors("com.example.shop", listOf("Coffee list")), true),
+            RunEvent.TaskPlayback(12, 3, "phone_tap", "h", 2, 3, com.wangzan101.mika.core.run.record.PlaybackMark("tap", 100, 200), true),
+            RunEvent.Media(13, 3, 2, "com.example.shop"),
+            RunEvent.Media(14, 3, 3, "com.example.shop"),
+            RunEvent.TaskEnded(15, "succeeded", "办好了"),
+        )
+        val trace = TraceDeriver.derive("r", events)
+        // goal 归一化:只留首行
+        assertEquals("buy coffee", trace.goal)
+        val outcome = NavBuild.build(NavFixtures.submission(), trace, NavGraphState(), 100L)
+        val nav = project(outcome.events).navigations.getValue(outcome.navId)
+        assertEquals(1, nav.macro.size)
+        assertEquals("Coffee", nav.macro[0].elementText)
+        // 宏配到的是「Coffee」那一下:参数保留业务键,剥掉 ref/snapshotId/reason;来源画面也是那一步之后的
+        assertEquals("""{"text":"美式"}""", nav.macro[0].argsJson)
+        assertEquals(3, nav.macro[0].sourceMediaId)
     }
 
     @Test fun sameGoalReplacesWithDiff() = runBlocking {

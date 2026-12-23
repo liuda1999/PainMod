@@ -62,6 +62,8 @@ internal class ToolConfig(
     val webFetch: com.wangzan101.mika.core.search.WebFetch? = null,
     /** 截图导航图的存处;为空时不提供 nav_* 工具(事后整理与复用层)。 */
     val navGraph: com.wangzan101.mika.core.navgraph.NavGraphStore? = null,
+    /** 共享材料库;为空时不提供 material_* 工具(检索/读取/存档跨对话共享的报告与长文)。 */
+    val materials: com.wangzan101.mika.core.materials.MaterialLibrary? = null,
 )
 
 /** 一个任务里按规矩不收的记忆写入,到这么多条为止不计入连续失败;再多就照常计(见 [ToolContext.noteMemoryRefusal])。 */

@@ -27,4 +27,11 @@
     <string name="desk_tray_detail">Подробный ход ›</string>
     <string name="chat_menu_tasks">Задачи этого чата</string>
     <string name="desk_tasks_empty">В этом чате пока не было задач.</string>
+
+    <!-- 共享材料存档回执 / 当天主会话与「主对话」标记 -->
+    <string name="material_receipt">Получено, я видел весь текст (%1$d симв.). Сохранено как материал #%2$s «%3$s» — любая беседа сможет найти и процитировать; приступаю.</string>
+    <string name="material_receipt_existing">Получено, я видел весь текст (%1$d симв.). Этот же материал уже сохранён как #%2$s «%3$s» — любая беседа сможет найти и процитировать; приступаю.</string>
+    <string name="drawer_main_chat">Главный чат</string>
+    <string name="daily_main_title">Главный чат · %1$s</string>
+    <string name="daily_main_opening">Главная сессия на %1$s\nСписок задач:\n(задач на сегодня пока нет; каждая задача, начатая здесь, выполняется в собственной подсессии, а здесь остаются только одна строка итога и статус)</string>
 </resources>

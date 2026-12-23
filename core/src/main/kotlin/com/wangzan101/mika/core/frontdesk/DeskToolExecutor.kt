@@ -7,6 +7,7 @@ import com.wangzan101.mika.core.model.wholeEnd
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -31,6 +32,10 @@ class DeskToolExecutor(
     private val words: DeskWords,
     private val clock: () -> Long,
     private val conversationId: String,
+    /** 每日主会话索引:主会话查询任务/状态/汇总/回滚用;没接时对应工具返回 unavailable。 */
+    private val index: DeskTaskIndex? = null,
+    /** 共享材料库:前台按 id 检索、读取任何对话发来的存档材料;没接时对应工具返回 unavailable。 */
+    private val materials: com.wangzan101.mika.core.materials.MaterialLibrary? = null,
     private val onDispatched: (DeskTaskEntry) -> Unit = {},
 ) {
     /** 查重和登记要连着做,否则同一句话并发派两次会都派出去。 */
@@ -45,6 +50,12 @@ class DeskToolExecutor(
         DeskTools.ANSWER -> withVerifiedTask(args) { id, words -> accepted(tasks.answer(id, words)) }
         DeskTools.CANCEL -> cancel(args)
         DeskTools.READ_RESULT -> readResult(args)
+        DeskTools.LIST_TASKS -> listTasks(args)
+        DeskTools.TASK_STATUS -> taskStatus(args)
+        DeskTools.DAY_SUMMARY -> daySummary(args)
+        DeskTools.ROLLBACK_TASK -> rollback(args)
+        DeskTools.SEARCH_MATERIALS -> searchMaterials(args)
+        DeskTools.READ_MATERIAL -> readMaterial(args)
         // 语音休眠:前台收到后立即结束对话态并隐藏浮层;定时/监测任务不动(WakeConversation 拦截处理)
         DeskTools.SLEEP -> buildJsonObject { put("ok", true); put("status", "sleeping") }
         // 锁屏辅助解锁:对话层(WakeConversation.callTool)实际执行手势;此处为非对话路径兜底
@@ -57,7 +68,9 @@ class DeskToolExecutor(
      * 没读完时给 next_offset。偏移和截断标记里写的一致(都按去掉首尾空白的全文算)。
      */
     private fun readResult(args: JsonObject): JsonObject {
-        val id = knownTask(args) ?: return status("unknown_task")
+        // 本对话派过的(账本里)或每日索引里记着的任务都能按需读结果(索引让主会话能拉取更早的子会话结论)
+        val id = args.scalar("task_id")?.trim()?.takeIf { it.isNotEmpty() } ?: return status("unknown_task")
+        if (ledger.get(id) == null && index?.task(id) == null) return status("unknown_task")
         val full = result(id) ?: return status("no_result")
         val offset = args.scalar("offset")?.trim()?.toIntOrNull()?.coerceIn(0, full.length) ?: 0
         var end = full.wholeEnd(offset, DESK_RESULT_MAX_CHARS)
@@ -176,6 +189,131 @@ class DeskToolExecutor(
     }
 
     private fun knownTask(args: JsonObject): String? = args.scalar("task_id")?.takeIf { ledger.get(it) != null }
+
+    /** 每日索引里的任务:按关键词/日期/状态列出(只给一行概要与状态,不搬细节)。 */
+    private fun listTasks(args: JsonObject): JsonObject {
+        val idx = index ?: return status("unavailable")
+        val query = args.scalar("query")?.trim()?.takeIf { it.isNotEmpty() }
+        val date = args.scalar("date")?.trim()?.takeIf { it.isNotEmpty() }
+        if (date != null && !DATE.matches(date)) return status("bad_date")
+        val statusFilter = args.scalar("status")?.trim()?.takeIf { it.isNotEmpty() }
+        val limit = args.scalar("limit")?.trim()?.toIntOrNull()?.coerceIn(1, 50) ?: 20
+        val rows = idx.list(query, date, statusFilter, limit)
+        return buildJsonObject {
+            put("status", "ok")
+            put("tasks", JsonArray(rows.map(::indexedJson)))
+            if (rows.isEmpty()) put("note", "no tasks matched in the daily index")
+        }
+    }
+
+    /** 一件任务的状态与一行结论(索引 + 实时状态);不返回长正文。 */
+    private fun taskStatus(args: JsonObject): JsonObject {
+        val id = args.scalar("task_id")?.trim()?.takeIf { it.isNotEmpty() } ?: return status("invalid_task")
+        val fromIndex = index?.task(id)
+        val live = runCatching { tasks.state(id)?.value }.getOrNull()
+        if (fromIndex == null && live == null) return status("unknown_task")
+        return buildJsonObject {
+            put("status", "ok"); put("task_id", id)
+            fromIndex?.let { t ->
+                put("title", t.title); put("index_status", t.status)
+                put("created_at_ms", t.createdAtMs)
+                if (t.summary.isNotBlank()) put("summary", t.summary)
+            }
+            if (live != null) {
+                put("live_state", phaseWord(live))
+                when (live) {
+                    is TaskState.Running -> (live.narration ?: live.reason ?: live.note)?.takeIf { it.isNotBlank() }?.let { put("progress", (deskLine(it) ?: it).take(200)) }
+                    is TaskState.WaitingInput -> put("waiting_for", live.prompt.take(200))
+                    else -> Unit
+                }
+            }
+        }
+    }
+
+    /** 某天的汇总报告(状态计数 + 每件一行)。 */
+    private fun daySummary(args: JsonObject): JsonObject {
+        val idx = index ?: return status("unavailable")
+        val date = args.scalar("date")?.trim()?.takeIf { it.isNotEmpty() }
+        if (date != null && !DATE.matches(date)) return status("bad_date")
+        val text = idx.summary(date)
+        return buildJsonObject {
+            put("status", "ok")
+            put("summary", text ?: "no daily index recorded for ${date ?: "today"}")
+        }
+    }
+
+    /** 停止任务并回滚未确认的写入:取消执行、不批准待确认动作、索引标成已回滚;原话得是用户这一轮说的。 */
+    private fun rollback(args: JsonObject): JsonObject {
+        val id = args.scalar("task_id")?.trim()?.takeIf { it.isNotEmpty() } ?: return status("unknown_task")
+        if (ledger.get(id) == null && index?.task(id) == null) return status("unknown_task")
+        args.scalar("words")?.takeIf { it.isNotBlank() }?.let(words::saidNow) ?: return wordsRejected()
+        // 已经收尾办完的任务没有可撤销的未确认写入:如实说不必回滚,不把已完成的结论改成已回滚
+        val state = runCatching { tasks.state(id)?.value }.getOrNull()
+        if (state is TaskState.Succeeded || state is TaskState.Failed || state == TaskState.Cancelled) {
+            return buildJsonObject {
+                put("status", "already_finished"); put("task_id", id)
+                put("message", "the task already finished; nothing is still pending to roll back")
+            }
+        }
+        val canceled = runCatching { tasks.cancel(id) }.getOrDefault(false)
+        val marked = runCatching { index?.markRolledBack(id, RollbackNote) }.getOrNull()
+        val done = canceled || marked != null
+        return buildJsonObject {
+            put("status", if (done) "ok" else "not_accepted")
+            put("task_id", id); put("cancelled", canceled); put("rolled_back", marked != null)
+            if (marked != null) put("summary", marked.summary)
+        }
+    }
+
+    private fun searchMaterials(args: JsonObject): JsonObject {
+        val library = materials ?: return status("unavailable")
+        val query = args.scalar("query")?.trim()?.takeIf { it.isNotEmpty() }
+        val limit = args.scalar("limit")?.trim()?.toIntOrNull()?.coerceIn(1, 30) ?: 10
+        val hits = runCatching { library.search(query = query, limit = limit) }.getOrDefault(emptyList())
+        return buildJsonObject {
+            put("status", "ok")
+            put("materials", JsonArray(hits.map { m ->
+                buildJsonObject {
+                    put("id", m.id); put("title", m.title); put("summary", m.summary)
+                    put("chars", m.chars); put("created_at_ms", m.createdAtMs)
+                }
+            }))
+            if (hits.isEmpty()) put("note", "no archived material matched")
+        }
+    }
+
+    private fun readMaterial(args: JsonObject): JsonObject {
+        val library = materials ?: return status("unavailable")
+        val id = args.scalar("id")?.trim()?.takeIf { it.isNotEmpty() } ?: return status("bad_request")
+        val offset = args.scalar("offset")?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+        val read = runCatching { library.read(id, offset, MATERIAL_PAGE) }.getOrNull() ?: return status("not_found")
+        return buildJsonObject {
+            put("status", "ok"); put("id", read.brief.id); put("title", read.brief.title)
+            put("offset", read.offset); put("total_chars", read.totalChars); put("text", read.text)
+            read.nextOffset?.let { put("next_offset", it) }
+        }
+    }
+
+    private fun indexedJson(t: DeskIndexedTask) = buildJsonObject {
+        put("task_id", t.taskId); put("title", t.title); put("status", t.status); put("created_at_ms", t.createdAtMs)
+        if (t.summary.isNotBlank()) put("summary", t.summary)
+    }
+
+    private fun phaseWord(s: TaskState): String = when (s) {
+        TaskState.Idle -> "pending"
+        is TaskState.Running -> "running"
+        is TaskState.WaitingInput, is TaskState.WaitingConfirmation, is TaskState.WaitingTakeover -> "waiting_user"
+        is TaskState.Held -> if (s.reason.queued) "pending" else "running"
+        is TaskState.Succeeded -> "done"
+        is TaskState.Failed -> "failed"
+        TaskState.Cancelled -> "cancelled"
+    }
+
+    private companion object {
+        const val MATERIAL_PAGE = 4000
+        const val RollbackNote = "已按主会话要求停止并回滚未确认的写入"
+        val DATE = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+    }
 
     /** 核对过的整句:前台给的那段落在用户说过的哪一句里,就交那一句。 */
     private fun verifiedWords(args: JsonObject): String? = args.scalar("words")?.takeIf { it.isNotBlank() }?.let(words::said)

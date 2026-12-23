@@ -27,4 +27,11 @@
     <string name="desk_tray_detail">查看詳細過程 ›</string>
     <string name="chat_menu_tasks">本對話任務</string>
     <string name="desk_tasks_empty">這個對話裡還沒派過事。</string>
+
+    <!-- 共享材料存档回执 / 当天主会话与「主对话」标记 -->
+    <string name="material_receipt">收到，已看到全文（%1$d 字）。已存檔為材料 #%2$s《%3$s》，任何對話都能檢索引用；現在開始處理。</string>
+    <string name="material_receipt_existing">收到，已看到全文（%1$d 字）。這份材料之前已存檔為 #%2$s《%3$s》，任何對話都能檢索引用；現在開始處理。</string>
+    <string name="drawer_main_chat">主對話</string>
+    <string name="daily_main_title">主對話 · %1$s</string>
+    <string name="daily_main_opening">今日主會話 %1$s\n任務清單：\n（暫無任務；在這裡提出的任務會各自開一個子會話執行，這裡只留一行概要與狀態）</string>
 </resources>

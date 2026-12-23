@@ -27,4 +27,11 @@
     <string name="desk_tray_detail">Xem toàn bộ quá trình ›</string>
     <string name="chat_menu_tasks">Tác vụ trong cuộc trò chuyện này</string>
     <string name="desk_tasks_empty">Chưa có tác vụ nào được giao trong cuộc trò chuyện này.</string>
+
+    <!-- 共享材料存档回执 / 当天主会话与「主对话」标记 -->
+    <string name="material_receipt">Đã nhận, tôi đã xem toàn văn (%1$d ký tự). Đã lưu thành tài liệu #%2$s “%3$s”, mọi cuộc trò chuyện đều có thể tra cứu và trích dẫn; bắt đầu xử lý ngay.</string>
+    <string name="material_receipt_existing">Đã nhận, tôi đã xem toàn văn (%1$d ký tự). Tài liệu này đã được lưu trước đó với mã #%2$s “%3$s”, mọi cuộc trò chuyện đều có thể tra cứu; bắt đầu xử lý ngay.</string>
+    <string name="drawer_main_chat">Trò chuyện chính</string>
+    <string name="daily_main_title">Trò chuyện chính · %1$s</string>
+    <string name="daily_main_opening">Phiên chính ngày %1$s\nDanh sách nhiệm vụ:\n(hôm nay chưa có nhiệm vụ; mỗi nhiệm vụ bắt đầu tại đây chạy trong phiên phụ riêng, ở đây chỉ giữ tóm tắt một dòng và trạng thái)</string>
 </resources>

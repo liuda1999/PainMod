@@ -9,8 +9,9 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * 前台用哪一套工具:和用户本人说话时派单、补充、转达回答、取消、读一件任务的完整结果;在电话里替用户说话时只能请示主人。
- * 前台没有查询类工具:任务状态和相关记忆由代码每轮放进上下文(见 [DeskBackground]),要查资料、上网的派给后台。
+ * 前台用哪一套工具:和用户本人说话时派单、补充、转达回答、取消、回滚、读一件任务的完整结果,
+ * 按每日主会话索引查任务/状态/当天汇总、检索共享材料存档;在电话里替用户说话时只能请示主人。
+ * 任务状态和相关记忆仍由代码每轮放进上下文(见 [DeskBackground]);要查资料、上网的派给后台任务。
  */
 enum class DeskToolSet { User, Phone }
 
@@ -21,6 +22,12 @@ object DeskTools {
     const val ANSWER = "answer_task"
     const val CANCEL = "cancel_task"
     const val READ_RESULT = "read_task_result"
+    const val LIST_TASKS = "list_tasks"
+    const val TASK_STATUS = "task_status"
+    const val DAY_SUMMARY = "day_summary"
+    const val ROLLBACK_TASK = "rollback_task"
+    const val SEARCH_MATERIALS = "search_materials"
+    const val READ_MATERIAL = "read_material"
     const val ASK_OWNER = "ask_owner"
 
     /** 语音休眠(痛苦模组 2026-12-10 D7/D12):用户明确说退下/隐藏/没事了 → 结束对话态隐藏浮层,
@@ -49,7 +56,12 @@ object DeskTools {
         "a Linux environment (shell, curl, Python, Node), reads, converts and writes files, and writes, runs and tests code."
 
     fun specs(set: DeskToolSet): List<JsonObject> = when (set) {
-        DeskToolSet.User -> listOf(dispatch(), add(), answer(), cancel(), readResult(), sleep(), unlockAssist())
+        DeskToolSet.User -> listOf(
+            dispatch(), add(), answer(), cancel(), readResult(),
+            listTasks(), taskStatus(), daySummary(), rollbackTask(),
+            searchMaterials(), readMaterial(),
+            sleep(), unlockAssist(),
+        )
         DeskToolSet.Phone -> listOf(askOwner())
     }
 
@@ -124,6 +136,65 @@ object DeskTools {
     ) {
         string("task_id", "The task id of the finished task.")
         string("offset", "Where to start reading, as a number of characters from the start; 0 or empty reads from the beginning.")
+    }
+
+    private fun listTasks() = tool(
+        LIST_TASKS,
+        "Look up tasks in the daily main-session task index (task name, sub-session id, created time, status and a one-line summary — no details): " +
+            "search by task name or keyword, filter by date or status. Use it to find an earlier sub-session, check what was done on a day, or locate a task before asking for its status.",
+        required = emptyList(),
+    ) {
+        string("query", "Optional words to match in the task name, one-line summary or sub-session id.")
+        string("date", "Optional day in yyyy-MM-dd; leave out to search all days.")
+        string("status", "Optional status filter: pending, running, done, failed, cancelled, rolled_back.")
+        string("limit", "At most how many entries to return (default 20).")
+    }
+
+    private fun taskStatus() = tool(
+        TASK_STATUS,
+        "Check one task/sub-session: its current status, one-line conclusion and when it was created. Use the task id from the task board or from list_tasks; " +
+            "for the full result text use read_task_result instead of copying long details into the main conversation.",
+        required = listOf("task_id"),
+    ) {
+        string("task_id", "The task id (sub-session id) to check.")
+    }
+
+    private fun daySummary() = tool(
+        DAY_SUMMARY,
+        "Give the aggregated report for one day: status counts and one line per task from the daily main-session index (what was done today). " +
+            "Use it when the user asks what was accomplished, what is still running or for a daily wrap-up.",
+        required = emptyList(),
+    ) {
+        string("date", "Optional day in yyyy-MM-dd; leave out for today.")
+    }
+
+    private fun rollbackTask() = tool(
+        ROLLBACK_TASK,
+        "Stop a sub-session's task and roll back its unconfirmed writes (cancel it, refuse any pending confirmation, and mark it rolled back in the index). " +
+            "Use it only when the user asks to stop/cancel/undo/roll back that task in what they just said; pass their exact words in words.",
+        required = listOf("task_id", "words"),
+    ) {
+        string("task_id", "The task id (sub-session id) to stop and roll back.")
+        string("words", WORDS_DESCRIPTION)
+    }
+
+    private fun searchMaterials() = tool(
+        SEARCH_MATERIALS,
+        "Search the shared material archive: reports and long texts the user sent in any conversation, plus saved materials. " +
+            "Returns titles, summaries and ids only; use read_material with an id to read the text.",
+        required = emptyList(),
+    ) {
+        string("query", "Optional words from the title, topic or content.")
+        string("limit", "At most how many materials to return (default 10).")
+    }
+
+    private fun readMaterial() = tool(
+        READ_MATERIAL,
+        "Read an archived material from the shared archive (by id from search_materials or an archive receipt), a part at a time; next_offset says where to continue.",
+        required = listOf("id"),
+    ) {
+        string("id", "The material id, e.g. mat-abc123.")
+        string("offset", "Character to start from (default 0).")
     }
 
     private fun askOwner() = tool(

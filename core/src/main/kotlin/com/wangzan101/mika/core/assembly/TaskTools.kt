@@ -205,6 +205,8 @@ fun toolDispatcher(
     skillFetch: com.wangzan101.mika.core.learn.skills.SkillFetch? = null,
     /** 截图导航图的存处;给了才提供 nav_*(事后整理与复用,见 navgraph)。 */
     navGraph: com.wangzan101.mika.core.navgraph.NavGraphStore? = null,
+    /** 共享材料库;给了才提供 material_*(跨对话检索/读取/存档报告与长文)。 */
+    materials: com.wangzan101.mika.core.materials.MaterialLibrary? = null,
 ): ToolDispatcher {
     val attendedUi = runSpec.provenance.origin == RunOrigin.Ui && runSpec.provenance.attendance != Attendance.Unattended
     val helper = deviceFiles?.takeIf { attendedUi && (runSpec.capabilities == null || DEVICE_FILES in runSpec.capabilities) }
@@ -215,7 +217,7 @@ fun toolDispatcher(
     }?.let { com.wangzan101.mika.core.cap.sandbox.WorkspaceScreenshots(it, workspace) }
     val config = ToolConfig(visionEnabled, skills, recordFrames, vision, inlineScreen, adaptiveVision, memory, profile, utterances, conversationId,
         imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, self, selfOperate,
-        screenshotStore?.let { store -> { path, png -> store.save(path, png) } }, taskMemory = taskMemory, notices = notices, skillFetch = skillFetch, webFetch = webFetch, navGraph = navGraph)
+        screenshotStore?.let { store -> { path, png -> store.save(path, png) } }, taskMemory = taskMemory, notices = notices, skillFetch = skillFetch, webFetch = webFetch, navGraph = navGraph, materials = materials)
     val providers: List<CapabilityProvider> = listOf(
         object : CapabilityProvider {
             override val id = PHONE

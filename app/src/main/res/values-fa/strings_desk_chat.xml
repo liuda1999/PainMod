@@ -27,4 +27,11 @@
     <string name="desk_tray_detail">دیدن جزئیات روند ›</string>
     <string name="chat_menu_tasks">کارهای این گفتگو</string>
     <string name="desk_tasks_empty">هنوز در این گفتگو کاری سپرده نشده است.</string>
+
+    <!-- 共享材料存档回执 / 当天主会话与「主对话」标记 -->
+    <string name="material_receipt">دریافت شد؛ متن کامل را دیدم (%1$d نویسه). به‌عنوان مادهٔ #%2$s «%3$s» بایگانی شد تا هر گفتگویی بتواند پیدا و نقلش کند؛ حالا شروع می‌کنم.</string>
+    <string name="material_receipt_existing">دریافت شد؛ متن کامل را دیدم (%1$d نویسه). همین ماده پیش‌تر به‌عنوان #%2$s «%3$s» بایگانی شده بود، پس هر گفتگویی می‌تواند پیدا و نقلش کند؛ حالا شروع می‌کنم.</string>
+    <string name="drawer_main_chat">گفتگوی اصلی</string>
+    <string name="daily_main_title">گفتگوی اصلی · %1$s</string>
+    <string name="daily_main_opening">نشست اصلی %1$s\nفهرست کارها:\n(هنوز کاری امروز نیست؛ هر کاری که اینجا شروع شود در نشست فرعی خودش اجرا می‌شود و اینجا فقط یک‌خط خلاصه و وضعیت می‌ماند)</string>
 </resources>

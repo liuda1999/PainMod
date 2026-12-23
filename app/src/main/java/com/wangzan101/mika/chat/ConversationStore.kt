@@ -42,6 +42,8 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 
 /** 每个对话一个小 JSON 文件,放在 App 私有目录;重启后仍在。 */
@@ -182,6 +184,7 @@ class ConversationStore(
             .filter { firstMessage(file(it.id)) == null }
             .filter { includeArchived || archivedAt(it.id) == null }
             .filterNot { hiddenDeskChild(it.id) }
+        val today = Instant.ofEpochMilli(clock()).atZone(ZoneId.systemDefault()).toLocalDate().toString()
         val saved = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && !f.name.endsWith(SETTINGS_SUFFIX) }.orEmpty()
             .map { it to it.lastModified() }
             .sortedWith(compareByDescending<Pair<File, Long>> { it.second }.thenBy { it.first.name })
@@ -193,7 +196,9 @@ class ConversationStore(
                 if (hiddenDeskChild(id)) return@mapNotNull null
                 val archivedAt = archivedAt(id)
                 if (!includeArchived && archivedAt != null) return@mapNotNull null
-                ConversationSummary(id, title(id) ?: display.text, updatedAt, pinnedAt(id), pageOrigin(id), branchOrigin(id), archivedAt, restoredAt(id), projectId(id), systemOnly = display.systemOnly)
+                // 当天的主会话:对话列表里要高亮标出,不进「系统记录」折叠分组
+                val mainToday = mainDate(id) == today
+                ConversationSummary(id, title(id) ?: display.text, updatedAt, pinnedAt(id), pageOrigin(id), branchOrigin(id), archivedAt, restoredAt(id), projectId(id), systemOnly = display.systemOnly && !mainToday, mainToday = mainToday)
             }
         return (unsaved + saved).drop(offset).take(limit).toList()
     }
@@ -308,7 +313,7 @@ class ConversationStore(
         val metadata = setOf(titleFile(conversationId).name, pinFile(conversationId).name,
             pageFile(conversationId).name, branchFile(conversationId).name, branchFile(conversationId).name + ".tmp", archiveFile(conversationId).name,
             restoreFile(conversationId).name, personaFile(conversationId).name, personaFile(conversationId).name + ".tmp",
-            projectFile(conversationId).name, projectFile(conversationId).name + ".tmp", deskParentFile(conversationId).name,
+            projectFile(conversationId).name, projectFile(conversationId).name + ".tmp", deskParentFile(conversationId).name, mainFile(conversationId).name,
             settingsFile(conversationId).name, settingsFile(conversationId).name + ".tmp")
         val files = dir.listFiles { f -> f.name == main || f.name.startsWith("$main.") || f.name in metadata }
             ?: if (Files.notExists(dir.toPath())) emptyArray() else throw IOException("Cannot list conversation files")
@@ -588,6 +593,20 @@ class ConversationStore(
         if (parent in deleted) return false
         return file(parent).isFile || parent in liveDeskParents
     }
+
+    /** 标记对话 [id] 是 [date](yyyy-MM-dd)当天的主会话;放在 `<id>.main` 里。 */
+    @Synchronized
+    fun setMain(id: String, date: String) {
+        val clean = safe(id)
+        if (clean.isEmpty() || clean in deleted) return
+        dir.mkdirs()
+        if (runCatching { mainFile(id).writeText(date.trim()) }.isSuccess) _changes.tryEmit(clean)
+    }
+
+    /** 这个对话是哪一天的主会话;不是、读不到为 null。放在 `<id>.main` 里。 */
+    @Synchronized
+    fun mainDate(id: String): String? =
+        runCatching { mainFile(id).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.takeIf(String::isNotEmpty)
 
     /**
      * 这个对话所属的项目;没有、读不到、id 不合法为 null。放在 `<id>.project` 里。
@@ -1175,6 +1194,7 @@ class ConversationStore(
     private fun restoreFile(id: String) = File(dir, "${safe(id)}.restored")
     private fun personaFile(id: String) = File(dir, "${safe(id)}.persona")
     private fun projectFile(id: String) = File(dir, "${safe(id)}.project")
+    private fun mainFile(id: String) = File(dir, "${safe(id)}.main")
     private fun deskParentFile(id: String) = File(dir, "${safe(id)}$DESK_PARENT_SUFFIX")
     private fun settingsFile(id: String) = File(dir, "${safe(id)}$SETTINGS_SUFFIX")
 
@@ -1199,6 +1219,8 @@ data class ConversationSummary(
     val turnCount: Int = 0,
     /** 仅系统轮对话(任务收尾/每日提醒,userText 全空白):侧栏折叠分组展示,不与普通对话混排。 */
     val systemOnly: Boolean = false,
+    /** 是今天的主会话:对话列表里加「主对话」高亮标记,一眼能认出来。 */
+    val mainToday: Boolean = false,
 )
 
 /** 对话用的人格和切换记录;人格本身在 PersonaStore 里,这里只存 id。 */

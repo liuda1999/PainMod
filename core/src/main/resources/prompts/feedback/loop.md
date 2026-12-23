@@ -108,7 +108,7 @@ task completion
 earlier way of doing this
 
 ## parallel_call_skipped
-Phone actions run one at a time. Observe the result of the first action, then try again.
+Only the first tool call in your reply was run — tools run one at a time (not only phone actions). Read its result, then make the next call.
 
 ## truncated_call
 Your reply hit the output length limit, so this call's arguments may be cut off. Nothing was run. Call it again with complete arguments; keep long text shorter or split it into several calls.
@@ -263,3 +263,14 @@ The user's mini apps — small tools you built for them, each keeping its own da
 
 ## loop.end_not_done_after_change
 end_not_done records this task as not done, yet your last change went through. If what the user asked for is done, do not call any tool: reply to the user now in text with the result. Only if it really is not done, call end_not_done again with what is missing.
+
+## nav.opening
+A stored shortcut navigation matches this task — follow it instead of working the path out again.
+Navigation {{nav_id}} (lane {{lane}}, confidence {{conf}}), target: {{target}}, stored goal: {{goal}}.
+{{warn}}
+Plan:
+{{steps}}
+Run the steps with the phone tools and check each landing against the real screen. After each step call nav_report_step (final=true on the last step) so the navigation learns from the replay. If the real screen does not match the plan, stop following it, finish the task the normal way, and re-organize it with nav_build afterwards.
+
+## nav.opening_stale
+This navigation is stale: verify every step; if it still works, re-organize it with nav_build to clear the stale mark.

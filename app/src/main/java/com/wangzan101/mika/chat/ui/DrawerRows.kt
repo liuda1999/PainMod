@@ -95,8 +95,14 @@ internal fun ConversationEntry(
                 .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
                 // 侧滑时前景必须遮住归档底层，不能让按钮透过标题和时间。
                 .background(c.bg, NavShape)
-                // 当前对话铺一层浅灰,不用阴影卡片
-                .then(if (item.current) Modifier.background(c.fill, NavShape) else Modifier)
+                // 当前对话铺一层浅灰,不用阴影卡片;当天主会话铺一层主题浅色高亮
+                .then(
+                    when {
+                        item.current -> Modifier.background(c.fill, NavShape)
+                        item.mainToday -> Modifier.background(c.accentSoft, NavShape)
+                        else -> Modifier
+                    },
+                )
                 .clip(NavShape)
                 .then(
                     when {
@@ -159,6 +165,13 @@ internal fun ConversationRowContent(
             if (showProjectMark && item.projectId != null && !showProjectName) Icon(MikaIcons.Folder, stringResource(R.string.chat_project_shared), Modifier.size(14.dp).testTag("conversation-project"), tint = c.ink3)
             if (item.branch) Icon(MikaIcons.Route, stringResource(R.string.chat_branch_origin), Modifier.size(14.dp).testTag("conversation-branch"), tint = c.ink3)
             if (item.archived && showArchivedMark) Icon(MikaIcons.Archive, stringResource(R.string.drawer_archived), Modifier.size(14.dp).testTag("conversation-archived"), tint = c.ink3)
+            if (item.mainToday) {
+                Text(
+                    stringResource(R.string.drawer_main_chat),
+                    Modifier.background(c.accentSoft, RoundedCornerShape(MikaRadius.BubbleTail)).padding(horizontal = 6.dp).testTag("conversation-main"),
+                    style = ConversationTag, color = c.accent, maxLines = 1,
+                )
+            }
             Text(title, Modifier.weight(1f, fill = item.site == null), style = if (item.current) ConversationTitleCurrent else ConversationTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (item.site != null) {
                 Text(

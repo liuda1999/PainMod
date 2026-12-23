@@ -1,0 +1,1 @@
+Archive a piece of text in the shared material archive so the user and any later conversation can find it again with material_search (for example a report or summary the user asked to keep, or notes worth reusing). The same content is stored only once: saving it again returns the existing entry with deduped true. Give a short title when the first line is not descriptive.

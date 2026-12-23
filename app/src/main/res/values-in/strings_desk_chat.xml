@@ -27,4 +27,11 @@
     <string name="desk_tray_detail">Lihat proses lengkap ›</string>
     <string name="chat_menu_tasks">Tugas di obrolan ini</string>
     <string name="desk_tasks_empty">Belum ada tugas yang dikirim di obrolan ini.</string>
+
+    <!-- 共享材料存档回执 / 当天主会话与「主对话」标记 -->
+    <string name="material_receipt">Diterima, teks lengkapnya sudah saya lihat (%1$d karakter). Diarsipkan sebagai materi #%2$s “%3$s”, jadi percakapan mana pun bisa mencarinya dan mengutipnya; sekarang saya mulai.</string>
+    <string name="material_receipt_existing">Diterima, teks lengkapnya sudah saya lihat (%1$d karakter). Materi yang sama sudah diarsipkan sebagai #%2$s “%3$s”, jadi percakapan mana pun bisa mencarinya dan mengutipnya; sekarang saya mulai.</string>
+    <string name="drawer_main_chat">Obrolan utama</string>
+    <string name="daily_main_title">Obrolan utama · %1$s</string>
+    <string name="daily_main_opening">Sesi utama %1$s\nDaftar tugas:\n(belum ada tugas hari ini; setiap tugas yang dimulai di sini berjalan di sub-sesi sendiri, dan di sini hanya disimpan ringkasan satu baris serta status)</string>
 </resources>

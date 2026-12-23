@@ -49,6 +49,8 @@ data class DrawerConversation(
     val projectName: String? = null,
     /** 仅系统轮对话(任务收尾/提醒,userText 全空白):默认折叠进「系统记录」分组,不与普通对话混排。 */
     val systemOnly: Boolean = false,
+    /** 今天的主会话:行上高亮并带「主对话」标记,一眼能认出来。 */
+    val mainToday: Boolean = false,
 )
 
 /** 一次批量归档的结果:归档了几个、几个因为在跑任务或是当前对话没动。 */
@@ -152,12 +154,12 @@ fun drawerSections(
     val running = buildList {
         if (current.running) {
             val pid = projectOf(current.id)
-            add(DrawerConversation(current.id, current.title.ifBlank { tr(R.string.chat_new) }, current.subtitle, true, true, true, time = timeOf(current.id), pinned = pinned(current.id), site = byId[current.id]?.page?.host, branch = byId[current.id]?.branchOf != null, archived = archived(current.id), saved = saved(current.id), projectId = pid, projectName = pid?.let(projectNames::get)))
+            add(DrawerConversation(current.id, current.title.ifBlank { tr(R.string.chat_new) }, current.subtitle, true, true, true, time = timeOf(current.id), pinned = pinned(current.id), site = byId[current.id]?.page?.host, branch = byId[current.id]?.branchOf != null, archived = archived(current.id), saved = saved(current.id), projectId = pid, projectName = pid?.let(projectNames::get), mainToday = byId[current.id]?.mainToday == true))
         }
         others.filter { it != current.id }.distinct().forEach { id ->
             val title = (byId[id]?.title ?: otherTitle(id))?.let(ChatCopy::plainTitle)?.ifBlank { null } ?: tr(R.string.drawer_running_task)
             val pid = projectOf(id)
-            add(DrawerConversation(id, title, tr(R.string.drawer_running), running = true, current = false, enabled = true, time = timeOf(id), pinned = pinned(id), site = byId[id]?.page?.host, branch = byId[id]?.branchOf != null, archived = archived(id), saved = saved(id), projectId = pid, projectName = pid?.let(projectNames::get)))
+            add(DrawerConversation(id, title, tr(R.string.drawer_running), running = true, current = false, enabled = true, time = timeOf(id), pinned = pinned(id), site = byId[id]?.page?.host, branch = byId[id]?.branchOf != null, archived = archived(id), saved = saved(id), projectId = pid, projectName = pid?.let(projectNames::get), mainToday = byId[id]?.mainToday == true))
         }
     }
     val runningIds = running.mapNotNull { it.id }.toSet()
@@ -173,10 +175,11 @@ fun drawerSections(
         DrawerProjectGroup(project, rows)
     }
     val standalone = rest.filter { it.projectId == null || it.projectId !in projectNames }
-    // 仅系统轮对话(任务收尾/提醒)折叠进「系统记录」分组:不与普通对话混排,置顶的例外(置顶意味着用户在意,单独列)
-    val systemRows = standalone.filter { it.systemOnly && it.pinnedAt == null && it.id != current.id }.sortedByDescending { it.updatedAt }.map(::entry)
+    // 仅系统轮对话(任务收尾/提醒)折叠进「系统记录」分组:不与普通对话混排,置顶的例外(置顶意味着用户在意,单独列);
+    // 当天主会话要一眼能看到,同样不进折叠分组
+    val systemRows = standalone.filter { it.systemOnly && !it.mainToday && it.pinnedAt == null && it.id != current.id }.sortedByDescending { it.updatedAt }.map(::entry)
     val pinnedRows = standalone.filter { it.pinnedAt != null }.sortedByDescending { it.pinnedAt }.map(::entry)
-    val recent = standalone.asSequence().filter { it.pinnedAt == null && !it.systemOnly }.take(MAX_RECENT).map(::entry).toList()
+    val recent = standalone.asSequence().filter { it.pinnedAt == null && (!it.systemOnly || it.mainToday) }.take(MAX_RECENT).map(::entry).toList()
     return DrawerSections(running, recent, pinnedRows, projectGroups, systemRows)
 }
 
@@ -196,7 +199,8 @@ internal fun drawerEntry(
         s.id, ChatCopy.plainTitle(s.title), subtitle, running, isCurrent, true, time,
         pinned = s.pinnedAt != null, site = s.page?.host, branch = s.branchOf != null,
         archived = s.archivedAt != null, saved = s.updatedAt != 0L, archivedAt = s.archivedAt, target = target,
-        projectId = s.projectId, projectName = projectName, systemOnly = s.systemOnly || systemOnly,
+        projectId = s.projectId, projectName = projectName, systemOnly = (s.systemOnly || systemOnly) && !s.mainToday,
+        mainToday = s.mainToday,
     )
 }
 

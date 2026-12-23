@@ -1,9 +1,19 @@
 package com.wangzan101.mika.core.navgraph
 
 import com.wangzan101.mika.core.tool.PACKAGE_NAME_RE
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * 截图导航图的数据结构(见交付说明的三阶段与 L0–L4):
@@ -84,12 +94,25 @@ data class InteractionClue(val elementId: String? = null, val action: String? = 
 @Serializable
 data class NavigationClue(val elementId: String? = null, val intent: String? = null)
 
+/** sourceImage 兼容整数与字符串:模型常把截图号写成整数,统一按字符串存。 */
+object SourceImageSerializer : KSerializer<String> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("sourceImage", PrimitiveKind.STRING)
+    override fun serialize(encoder: Encoder, value: String) = encoder.encodeString(value)
+    override fun deserialize(decoder: Decoder): String {
+        if (decoder !is JsonDecoder) return decoder.decodeString()
+        val el = decoder.decodeJsonElement()
+        if (el is JsonNull) throw SerializationException("sourceImage is required")
+        if (el !is JsonPrimitive) throw SerializationException("sourceImage must be a screenshot id (number or string)")
+        return el.content
+    }
+}
+
 /** 阶段1产物:一张截图的观察。other 区域不进 uiTree、不给元素明细。 */
 @Serializable
 data class PageDraft(
     val draftId: String,
-    /** 来源画面:轨迹画面编号(字符串形式)。 */
-    val sourceImage: String,
+    /** 来源画面:轨迹画面编号(整数或字符串都收,统一存字符串)。 */
+    @Serializable(with = SourceImageSerializer::class) val sourceImage: String,
     val pageIdentity: PageIdentity = PageIdentity(),
     val visiblePageFrame: List<Int> = emptyList(),
     val regions: List<DraftRegion> = emptyList(),

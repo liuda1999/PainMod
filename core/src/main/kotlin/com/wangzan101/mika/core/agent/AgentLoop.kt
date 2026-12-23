@@ -57,6 +57,8 @@ import com.wangzan101.mika.core.tool.ToolDispatcher
 import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.learn.replay.RouteMatcher
+import com.wangzan101.mika.core.navgraph.NavGraphStore
+import com.wangzan101.mika.core.navgraph.NavOpening
 import com.wangzan101.mika.core.screen.map.ScreenMapStore
 import com.wangzan101.mika.core.safety.verify.Verifier
 import kotlin.coroutines.EmptyCoroutineContext
@@ -199,6 +201,8 @@ class AgentLoop(
     /** 这一轮用的人格(名字 · 修订号);只写进运行记录,不参与提示词拼装。没有人格为 null。 */
     internal val personaLabel: String? = null,
     internal val stages: TaskStages? = null,
+    /** 快捷导航图存处:给了就在开局自动匹配并注入回放计划(见 [NavOpening]);为空时没有这个钩子。 */
+    internal val navGraph: NavGraphStore? = null,
 ) {
     init {
         require(maxSteps > 0) { "maxSteps must be positive" }
@@ -543,6 +547,22 @@ class AgentLoop(
                     replay.run(task, history, executor, ctx, track)?.let { place = it; acted = true }
                 }
             }
+            // 路线回放没走(没命中或没开)时,走快捷导航的确定性开局匹配;两者不叠加,不靠模型自觉
+            if (replay?.didReplay != true) navOpening()
+        }
+
+        /** 快捷导航开局钩子:按任务原话确定性匹配已存导航,命中就把回放计划作为说明注入上下文(不改执行主体)。 */
+        private suspend fun navOpening() {
+            val store = navGraph ?: return
+            val hit = try {
+                NavOpening.find(store.state(), task)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            } ?: return
+            history += ctx.notice(NavOpening.SOURCE, NavOpening.text(hit))
+            emit(RunEvent.State(now(), NavOpening.SOURCE, NavOpening.traceDetail(hit)))
         }
 
         private suspend fun runStep(step: Int): TaskState? {

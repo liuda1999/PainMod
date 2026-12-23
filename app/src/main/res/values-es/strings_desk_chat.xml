@@ -27,4 +27,11 @@
     <string name="desk_tray_detail">Ver el proceso completo ›</string>
     <string name="chat_menu_tasks">Tareas de este chat</string>
     <string name="desk_tasks_empty">Aún no se ha encargado ninguna tarea en este chat.</string>
+
+    <!-- 共享材料存档回执 / 当天主会话与「主对话」标记 -->
+    <string name="material_receipt">Recibido, ya vi el texto completo (%1$d caracteres). Guardado como material #%2$s «%3$s», así cualquier conversación puede buscarlo y citarlo; empiezo ahora.</string>
+    <string name="material_receipt_existing">Recibido, ya vi el texto completo (%1$d caracteres). Este mismo material ya estaba guardado como #%2$s «%3$s», así que cualquier conversación puede buscarlo y citarlo; empiezo ahora.</string>
+    <string name="drawer_main_chat">Chat principal</string>
+    <string name="daily_main_title">Chat principal · %1$s</string>
+    <string name="daily_main_opening">Sesión principal de %1$s\nLista de tareas:\n(aún no hay tareas hoy; cada tarea iniciada aquí se ejecuta en su propia subsesión y aquí solo se guarda un resumen de una línea y su estado)</string>
 </resources>

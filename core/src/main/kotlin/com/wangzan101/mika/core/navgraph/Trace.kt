@@ -10,6 +10,15 @@ import com.wangzan101.mika.core.run.record.RunEvent
 object TraceDeriver {
     /** 观察原文的保留长度;轨迹里只是提示,完整原文仍在运行记录里。 */
     const val READ_CLIP = 600
+    /** 轨迹 goal 的最大长度:对话任务里 goal 是整条用户消息(常带引用长文),不归一化会原样进轨迹和导航。 */
+    const val GOAL_MAX = 120
+
+    /** goal 归一化:取第一行、压缩空白,超长截断加省略号。 */
+    fun normalizeGoal(raw: String): String {
+        val first = raw.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: return ""
+        val collapsed = first.replace(Regex("\\s+"), " ")
+        return if (collapsed.length <= GOAL_MAX) collapsed else collapsed.take(GOAL_MAX - 1).trimEnd() + "…"
+    }
 
     /** 工具名 → 动作;读屏与查列表不在表里(action 为 null)。 */
     private val ACTIONS: Map<String, TraceAction> = mapOf(
@@ -49,7 +58,7 @@ object TraceDeriver {
         var lastPlace: String? = null
         fun row(step: Int) = rows.getOrPut(step) { Raw() }
         for (e in events) when (e) {
-            is RunEvent.TaskStarted -> { goal = e.goal; startedAt = e.atMs }
+            is RunEvent.TaskStarted -> { goal = normalizeGoal(e.goal); startedAt = e.atMs }
             is RunEvent.TaskEnded -> endedAt = e.atMs
             is RunEvent.Media -> e.place?.let { mediaPlace[e.mediaId] = it }
             is RunEvent.Observed -> {

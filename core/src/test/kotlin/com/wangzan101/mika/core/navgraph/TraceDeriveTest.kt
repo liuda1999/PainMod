@@ -59,4 +59,19 @@ class TraceDeriveTest {
     @Test fun mediaIdsCoverAllFrames() {
         assertTrue(derive().mediaIds.containsAll(listOf(1, 2, 3)))
     }
+
+    @Test fun goalIsNormalizedToFirstLineWithinLimit() {
+        // 整条用户消息(常带引用长文)不原样进 goal:只留首个非空行、压缩空白、超长截断
+        assertEquals("buy coffee", TraceDeriver.normalizeGoal("  buy   coffee \n\n第二行  "))
+        assertEquals("", TraceDeriver.normalizeGoal(" \n \n"))
+        val long = "一".repeat(200)
+        val short = TraceDeriver.normalizeGoal(long)
+        assertEquals(TraceDeriver.GOAL_MAX, short.length)
+        assertTrue(short.endsWith("…"))
+        val t = TraceDeriver.derive("r", listOf(
+            com.wangzan101.mika.core.run.record.RunEvent.TaskStarted(1, "帮我 $long\n附言很长", "m"),
+        ))
+        assertTrue(t.goal.length <= TraceDeriver.GOAL_MAX)
+        assertTrue(t.goal.startsWith("帮我 一"))
+    }
 }

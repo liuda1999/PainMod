@@ -186,6 +186,10 @@ class ChatViewModel(
     internal val mainModels: MainModelCatalog? = null,
     /** 聊天走前台:打的字交给这条会话的前台,派出的任务挂成卡片;没给时(只在测试里)照旧直接开任务。 */
     desk: DeskChatDeps? = null,
+    /** 共享材料存档入口:长内容发送时立即存档并回执(其他对话可检索引用);没给时不自动存档。 */
+    internal val materials: com.wangzan101.mika.chat.MaterialArchiver? = null,
+    /** 今天的主会话编号(没有或没接时为 null):界面还没有当前对话时默认打开当天主会话,作为当天总入口。 */
+    internal val todayMain: () -> String? = { null },
 ) {
     internal val session = ChatSession(this)
     internal val live = ChatLiveFollow(this, session)
@@ -423,6 +427,13 @@ class ChatViewModel(
         if (current != null && (current.id in drafts.value || pending != null)) {
             _ui.value = session.restoreDraft(_ui.value.rebuildForConversation(conversationId = current.id, exchanges = session.saved(current.id)))
                 .copy(pendingSharedDraft = pending)
+        } else if (_ui.value.conversationId == null) {
+            // 当天主会话是当天总入口:还没有当前对话时默认打开它(没有主会话/测试里不接时保持空白新对话)
+            val main = todayMain()
+            if (main != null && store.exists(main)) {
+                _ui.value = session.restoreDraft(_ui.value.rebuildForConversation(conversationId = main, exchanges = session.saved(main)))
+                session.markCurrent(CurrentChat.Open(main))
+            }
         }
         refreshMainModel()
     }
@@ -454,6 +465,8 @@ class ChatViewModel(
     /** 前台派过的几件事各自会话起好的标题(「这个对话里的事」用);没起好的不在里面。 */
     suspend fun deskTaskTitles(ids: List<String>): Map<String, String> =
         kotlinx.coroutines.withContext(io) { ids.mapNotNull { id -> store.title(id)?.let { id to it } }.toMap() }
+    /** 每天第一次进聊天页/打开侧栏时确保当天主会话存在(跨午夜后也补建);返回今天主会话编号。 */
+    fun ensureTodayMain(): String? = runCatching { todayMain() }.getOrNull()
     fun consumeJump(jump: ChatJump) = chats.consumeJump(jump)
     fun createProject(name: String): Result<Project>? = chats.createProject(name)
     fun renameProject(projectId: String, name: String): Result<Project>? = chats.renameProject(projectId, name)

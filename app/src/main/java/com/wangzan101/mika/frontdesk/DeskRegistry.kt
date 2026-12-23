@@ -54,6 +54,10 @@ class DeskRegistry(
     /** 用户的小应用，每个一行名字和用处（按用户这句话排）；没有、总开关关着时为 null。 */
     private val miniApps: suspend (String) -> String? = { null },
     private val clock: () -> Long = System::currentTimeMillis,
+    /** 每日主会话运行时:派出的任务登记进当天索引、状态回写、主会话背景注入和索引类前台工具。 */
+    private val daily: com.wangzan101.mika.chat.DailySessionRuntime? = null,
+    /** 共享材料存档库:前台背景里列最近材料,工具里检索/读取存档。 */
+    private val materials: com.wangzan101.mika.chat.MaterialStore? = null,
     context: CoroutineContext = Dispatchers.Default,
 ) {
     constructor(app: MikaApp) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -72,6 +76,7 @@ class DeskRegistry(
             { tr(R.string.task_interrupted) },
             carryFiles = { parent, child -> runBlocking { carryInboxFiles(AndroidBranchWorkspace(app), parent, child) } },
             projectOf = app.workspaceResolver::projectIdOf,
+            onState = { taskId, state -> app.daily.onTaskState(taskId, state) },
         ),
         DeskNotifier(app.conversations,
             onUnspoken = { conversationId, title, outcome ->
@@ -83,6 +88,8 @@ class DeskRegistry(
             { app.memory.store().let { it.reloadIfNeeded(); it.items.value } },
         )::recall,
         miniApps = { said -> withContext(Dispatchers.IO) { MiniApps.get(app).deskIndex(said) } },
+        daily = app.daily,
+        materials = app.materials,
     )
 
     private val root = SupervisorJob()
@@ -105,12 +112,27 @@ class DeskRegistry(
      */
     fun executor(conversationId: String, words: DeskWords): DeskToolExecutor {
         val entry = entry(conversationId)
-        return DeskToolExecutor(tasks, entry.ledger, words, clock, conversationId) { entry.desk.track(it.taskId, it.title) }
+        return DeskToolExecutor(tasks, entry.ledger, words, clock, conversationId, index = daily, materials = materials) {
+            entry.desk.track(it.taskId, it.title)
+            // 派出的任务在主会话索引里留一条(任务名、子会话标识、创建时间、状态)
+            daily?.onTaskDispatched(conversationId, it.taskId, it.title)
+        }
     }
 
-    /** 每次调模型前给前台备的背景:这条会话的任务板、这句话的相关记忆和用户的小应用。 */
-    fun background(conversationId: String): DeskBackground =
-        deskBackground({ desk(conversationId).active.value }, memory, miniApps)
+    /** 每次调模型前给前台备的背景:这条会话的任务板、这句话的相关记忆、小应用、当天主会话索引和最近的共享材料。 */
+    fun background(conversationId: String): DeskBackground {
+        val base = deskBackground({ desk(conversationId).active.value }, memory, miniApps)
+        return DeskBackground { last ->
+            val index = daily?.backgroundIndex(conversationId)
+            val archive = materials?.recent(5)?.takeIf { it.isNotEmpty() }?.let { list ->
+                DeskBackground.MATERIALS_HEADING + "\n" + list.joinToString("\n") { m ->
+                    val day = java.time.Instant.ofEpochMilli(m.createdAtMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                    "- ${m.id} · $day · 「${m.title}」 · ${m.summary.take(100)}"
+                }
+            }
+            listOfNotNull(index, archive, base.render(last)).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
+        }
+    }
 
     /**
      * 运行 [runKey] 以 [end] 收尾时,是不是有一个前台此刻正跟着这次运行、会把这个结局说出来(页面开着在聊天里说,

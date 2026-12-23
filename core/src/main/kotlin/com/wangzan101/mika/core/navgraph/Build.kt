@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.navgraph
 
+import kotlinx.serialization.json.JsonObject
+
 /**
  * 三阶段产物的校验与落库。校验是入库的闸门:结构、交叉引用、区域二分的规矩(other 区域不留元素明细)、
  * uiTree 只收 target 区域、容量上限;全过才落库,任何一条不过都整条拒绝。
@@ -164,13 +166,14 @@ object NavBuild {
         }
         val acts = trace?.actions.orEmpty().toMutableList()
         val macro = design.transitions.mapIndexed { i, t ->
-            // 设计里的跳转和轨迹里的动作按同类动作对齐(跳转不含打开 App 那类非页面动作);对不上的步就没有参数
-            val ts = acts.firstOrNull { it.action == t.action }?.also { acts.remove(it) }
             val text = t.elementId?.let { id -> mergedById[t.fromPage]?.uiTree?.firstOrNull { it.id == id }?.text?.take(200) }
-                ?: ts?.targetText
+            // 轨迹里常有探索时多出来的同类动作(如多点了几下):只按动作顺序配会串台,
+            // 先按「同类动作 + 元素文字」配,配不上再退同类动作顺序;对不上的步就没有参数
+            val ts = (if (text != null) acts.firstOrNull { it.action == t.action && it.targetText?.trim() == text.trim() }?.also { acts.remove(it) } else null)
+                ?: acts.firstOrNull { it.action == t.action }?.also { acts.remove(it) }
             MacroStep(
-                n = i + 1, action = t.action, elementText = text,
-                argsJson = ts?.argsJson?.takeIf { ts.action == t.action },
+                n = i + 1, action = t.action, elementText = text ?: ts?.targetText,
+                argsJson = stableArgs(ts?.argsJson),
                 fromPage = t.fromPage,
                 toPage = t.toPage.takeIf { t.status != TransitionStatus.local_state_change.name },
                 verifyText = mergedById[t.toPage]?.title?.takeIf { it.isNotBlank() },
@@ -193,12 +196,24 @@ object NavBuild {
         )
         val events = mutableListOf<GraphEvent>()
         val target = state.targets[targetId]
-        if (target == null || target.label != (s.label ?: targetId)) {
-            events += TargetUpserted(nowMs, targetId, s.label ?: targetId)
-        }
+        val label = s.label?.trim()?.takeIf { it.isNotEmpty() }
+        // 新目标:建条目并取显式 label(没给用 targetId);已有目标:只有显式给了不同的 label 才改名,
+        // 不带 label 的后续导航不再把目录标签冲成 targetId
+        if (target == null) events += TargetUpserted(nowMs, targetId, label ?: targetId)
+        else if (label != null && label != target.label) events += TargetUpserted(nowMs, targetId, label)
         events += if (replaced) NavigationReplaced(nowMs, record) else NavigationAdded(nowMs, record)
         val diff = existing?.let { NavDiffer.diff(it, record) }
         return BuildOutcome(events, navId, replaced, diff)
+    }
+
+    /** 回放宏里只留可复用参数:ref/snapshotId 是一次读屏的编号、reason 是一句话说明,回放时必过期,不进宏。 */
+    private val VOLATILE_ARGS = setOf("ref", "snapshotId", "reason")
+
+    internal fun stableArgs(argsJson: String?): String? {
+        val raw = argsJson?.takeIf { it.isNotBlank() } ?: return null
+        val obj = runCatching { NavJson.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return null
+        val kept = JsonObject(obj.filterKeys { it !in VOLATILE_ARGS })
+        return kept.takeIf { it.isNotEmpty() }?.toString()
     }
 
     /** 新导航 id:nav- 加 6 位小写随机,撞了已有的就再取。 */

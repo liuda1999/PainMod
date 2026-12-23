@@ -55,7 +55,9 @@ data class NavGraphState(
 
 /** 逐步回报落到边上(置信度/热度),整趟回报落到导航使用情况(见 [NavStats])。 */
 internal fun applyReport(r: NavigationRecord, e: ReplayReported): NavigationRecord {
-    val edges = r.macro.getOrNull(e.step - 1)?.let { m ->
+    // 步号是回放计划(nav_replay_plan 的 n)的编号:包名目标计划第一步是自动补的「打开 App」,
+    // 用它对照 macro[step-1] 会整体错位;按 planSteps 取对应的宏步(launch 步没有对应边,不动边)
+    val edges = ReuseRouter.planSteps(r).getOrNull(e.step - 1)?.let { m ->
         r.edges.map { edge ->
             val hit = edge.fromPage == m.fromPage && edge.action == m.action &&
                 (edge.toPage == m.toPage || m.toPage == null)
@@ -100,7 +102,10 @@ fun project(events: List<GraphEvent>): NavGraphState {
         }
         is NavigationDeleted -> {
             val r = navs.remove(e.navId) ?: continue
-            targets[r.targetId]?.let { targets[r.targetId] = it.copy(navigations = it.navigations - e.navId) }
+            val target = targets[r.targetId] ?: continue
+            val remaining = target.navigations.filter { it != e.navId }
+            if (remaining.isEmpty()) targets.remove(r.targetId)
+            else targets[r.targetId] = target.copy(navigations = remaining, label = labelForRemaining(remaining.mapNotNull { navs[it] }, r.targetId))
         }
         is TargetDeleted -> {
             val t = targets.remove(e.targetId) ?: continue
@@ -109,6 +114,15 @@ fun project(events: List<GraphEvent>): NavGraphState {
         is ReplayReported -> navs[e.navId]?.let { navs[e.navId] = applyReport(it, e) }
     }
     return NavGraphState(targets, navs)
+}
+
+/**
+ * 目标下还有导航时,目录标签随内容走:取最近更新的一条(有标题用标题,没标题用 goal),
+ * 都没有就回退到目标 id(包名/域名)。删掉最后一条导航时目标条目整个从目录里移除。
+ */
+private fun labelForRemaining(navs: List<NavigationRecord>, targetId: String): String {
+    val latest = navs.maxByOrNull { it.updatedAtMs } ?: return targetId
+    return latest.title.trim().ifBlank { latest.goal.trim() }.ifBlank { targetId }.take(200)
 }
 
 /**

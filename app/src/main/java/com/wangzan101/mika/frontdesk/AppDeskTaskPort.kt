@@ -72,6 +72,8 @@ class AppDeskTaskPort(
     private val carryFiles: (parent: String, child: String) -> List<Pair<String, Long>> = { _, _ -> emptyList() },
     /** 前台会话所属的项目(已绑定或草稿里选定的);子会话跟着它进同一个项目、用同一个共享工作区。 */
     private val projectOf: (conversation: String) -> String? = conversations::projectId,
+    /** 任务状态每变一次报一次(子会话编号, 新状态);每日主会话索引据此更新状态与一行概要。 */
+    private val onState: (taskId: String, state: TaskState) -> Unit = { _, _ -> },
 ) : DeskTaskPort {
     /** [adopted]:不是这里派的,是重开会话时接回的;它在不在服务里只看服务那份,不当成刚派出的占位。 */
     private class Followed(val state: MutableStateFlow<TaskState>, val queuedAt: Int?, val adopted: Boolean = false) {
@@ -159,7 +161,7 @@ class AppDeskTaskPort(
         val entry = Followed(MutableStateFlow(initial), null, adopted = true)
         entry.runKey = live?.key
         followed[taskId] = entry
-        if (initial !is TaskState.Terminal) mirror(taskId, entry, live)
+        if (initial !is TaskState.Terminal) mirror(taskId, entry, live) else notifyState(taskId, initial)
         return entry.state.asStateFlow()
     }
 
@@ -223,13 +225,23 @@ class AppDeskTaskPort(
                 runs.mapNotNull { list -> list.firstOrNull { it.conversationId == child } }.first()
             }
             if (run == null) {
-                entry.state.value = ended(child) ?: TaskState.Failed(notStarted(), FailKind.Environment)
+                val value = ended(child) ?: TaskState.Failed(notStarted(), FailKind.Environment)
+                entry.state.value = value
+                notifyState(child, value)
                 return@launch
             }
             entry.runKey = run.key
             entry.seen = true
-            run.state.transformWhile { emit(it); it !is TaskState.Terminal }.collect { entry.state.value = it }
+            run.state.transformWhile { emit(it); it !is TaskState.Terminal }.collect {
+                entry.state.value = it
+                notifyState(child, it)
+            }
         }
+    }
+
+    /** 状态变化报给外面(每日主会话索引);回调出错不影响任务状态镜像。 */
+    private fun notifyState(taskId: String, state: TaskState) {
+        runCatching { onState(taskId, state) }
     }
 
     /** 子会话最后一轮记下的结局;还没有记下任何一轮时为 null。轮次里不存失败来源,失败一律记成运行环境。 */

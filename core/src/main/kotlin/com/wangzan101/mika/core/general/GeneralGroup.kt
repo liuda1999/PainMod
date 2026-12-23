@@ -6,7 +6,9 @@ import com.wangzan101.mika.core.tool.AgentTool
 internal object GeneralGroup {
     val tools: List<AgentTool> = listOf(
         Wait, ViewPastScreens, ViewUserScreen, AskUser, RequestConfirmation, HandToUser, HandleObstacle, EndNotDone,
-        KnowledgeSearch, KnowledgeRead, SkillSearch, SkillRead, SkillSave, SkillImportTool, MemorySearch, MemorySave, MemoryEdit, ProfileEdit, HistoryRead, NoticesRead, WebSearchTool, WebFetchTool, ScheduleTask, SpawnAgent,
+        KnowledgeSearch, KnowledgeRead, SkillSearch, SkillRead, SkillSave, SkillImportTool, MemorySearch, MemorySave, MemoryEdit, ProfileEdit, HistoryRead, NoticesRead,
+        com.wangzan101.mika.core.materials.MaterialSearchTool, com.wangzan101.mika.core.materials.MaterialReadTool, com.wangzan101.mika.core.materials.MaterialSaveTool,
+        WebSearchTool, WebFetchTool, ScheduleTask, SpawnAgent,
         TaskMemorySearch, TaskMemoryTimeline, TaskMemoryStepRead,
         com.wangzan101.mika.core.self.SettingsList, com.wangzan101.mika.core.self.SettingsSet,
     )
