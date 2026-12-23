@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">Obrolan utama</string>
     <string name="daily_main_title">Obrolan utama · %1$s</string>
     <string name="daily_main_opening">Sesi utama %1$s\nDaftar tugas:\n(belum ada tugas hari ini; setiap tugas yang dimulai di sini berjalan di sub-sesi sendiri, dan di sini hanya disimpan ringkasan satu baris serta status)</string>
+    <string name="chat_history_readonly">Obrolan lama hanya-baca — ketuk untuk kembali ke obrolan utama hari ini dan lanjutkan</string>
 </resources>

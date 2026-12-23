@@ -198,12 +198,20 @@ class TaskRun(
 
     override suspend fun screenBack(width: Int, height: Int) = manualInput(width, height) { it.port.back() }
     override suspend fun screenText(width: Int, height: Int, text: String) = manualInput(width, height) { it.port.typeText(null, null, text) }
-    internal val chipStages = TaskStages {
-        try { service.refreshNotifications(this) } catch (e: RuntimeException) {
-            // The action already ran. A notification failure must never turn it into a failed tool call.
-            Log.w(TAG, "could not refresh stage notification", e)
-        }
-    }
+    internal val chipStages = TaskStages(
+        changed = {
+            try { service.refreshNotifications(this) } catch (e: RuntimeException) {
+                // The action already ran. A notification failure must never turn it into a failed tool call.
+                Log.w(TAG, "could not refresh stage notification", e)
+            }
+        },
+        onStageDone = { stage ->
+            scope.launch {
+                runCatching { runTeardown.autoIndexStage(stage) }
+                    .onFailure { Log.w(TAG, "stage auto index failed", it) }
+            }
+        },
+    )
     internal var provenance = RunProvenance()
     /**
      * 创建(入队)时这个对话的持久代次,和运行账本里存的是同一份;收尾写回带上它,
@@ -810,6 +818,9 @@ class TaskRun(
     @Volatile internal var noticeTainted = false
 
     suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationStore) = runTeardown.learnAfter(end, outcome, conversations)
+
+    /** 任务成功后确定性生成快速索引(失败不影响任务结局)。 */
+    suspend fun autoIndexAfter(end: TaskState, outcome: RunOutcome?) = runTeardown.autoIndexAfter(end, outcome)
 
     private fun videoStageText(stage: com.wangzan101.mika.core.model.VideoJobStage): Int = when (stage) {
         com.wangzan101.mika.core.model.VideoJobStage.Submitted -> R.string.task_video_submitted

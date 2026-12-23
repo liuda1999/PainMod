@@ -26,7 +26,7 @@ data class TaskStage(val number: Int, val total: Int, val label: String, val det
 
 private data class Stage(val label: String, val detail: String, val pkg: String? = null)
 
-class TaskStages(private val changed: () -> Unit = {}) {
+class TaskStages(private val onStageDone: (TaskStage) -> Unit = {}, private val changed: () -> Unit = {}) {
     @Volatile var current: TaskStage? = null
         private set
     private var plan = emptyList<Stage>()
@@ -106,8 +106,11 @@ class TaskStages(private val changed: () -> Unit = {}) {
 
     private fun publish(number: Int) {
         val entry = plan[number - 1]
+        val previous = current
         current = TaskStage(number, plan.size, entry.label, entry.detail)
         changed()
+        // 进入下一段意味着上一段已完成:通知收尾侧为该段生成/更新快速索引
+        if (previous != null && previous.number != number) runCatching { onStageDone(previous) }
     }
 }
 

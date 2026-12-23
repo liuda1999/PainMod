@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">主对话</string>
     <string name="daily_main_title">主对话 · %1$s</string>
     <string name="daily_main_opening">今日主会话 %1$s\n任务清单：\n（暂无任务；在这里提出的任务会各自开一个子会话执行，这里只留一行概要与状态）</string>
+    <string name="chat_history_readonly">历史对话只读，点此回到今日主对话继续对话</string>
 </resources>

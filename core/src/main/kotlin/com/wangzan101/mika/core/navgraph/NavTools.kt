@@ -231,22 +231,45 @@ internal object NavReplayPlan : AgentTool {
         val record = ctx.config.navGraph!!.state().navigations[navId]
             ?: return fail("nav_not_found", "no such navigation; pick one with nav_match", recoverable = true)
         val lane = ReuseRouter.laneOf(record)
+        val quick = record.quick
+        val destructive = ReuseRouter.isDestructive(record)
         return ok {
             put("navId", navId); put("targetId", record.targetId); put("goal", record.goal)
             put("lane", lane.name); put("entryPageId", record.entryPageId)
             put("conf", round2(record.stats.conf))
+            if (destructive) put("destructive", true)
             if (record.stats.stale) put("staleNote", "the interface changed since this was stored; verify every step, and after succeeding rebuild it with nav_build to clear the stale mark")
-            put("steps", JsonArray(ReuseRouter.planSteps(record).map { s ->
-                buildJsonObject {
-                    put("n", s.n); put("action", s.action.name)
-                    s.elementText?.let { put("elementText", it) }
-                    s.argsJson?.let { put("args", it) }
-                    s.toPage?.let { put("arrivePage", it) }
-                    s.verifyText?.let { put("verifyText", it) }
-                    s.sourceMediaId?.let { put("sourceScreenshot", it) }
+            if (quick != null) {
+                put("kind", "quick"); put("entry", quick.entry)
+                put("steps", JsonArray(quick.steps.map { s ->
+                    buildJsonObject {
+                        put("n", s.n); put("tool", s.tool)
+                        s.argsJson?.let { put("args", it) }
+                        if (s.note.isNotBlank()) put("note", s.note)
+                        if (s.destructive) put("destructive", true)
+                    }
+                }))
+                quick.guard?.let { g ->
+                    put("guard", buildJsonObject {
+                        put("kind", g.kind); put("singleItem", g.singleItem); put("onlyScreenshot", g.onlyScreenshot)
+                        put("maxDeleted", g.maxDeleted); put("instructions", g.instructions)
+                    })
                 }
-            }))
-            put("message", "run the steps with the phone tools; after each step report nav_report_step (final=true on the last one), and when a step does not match the real screen, stop and take over instead of forcing it")
+            } else {
+                put("steps", JsonArray(ReuseRouter.planSteps(record).map { s ->
+                    buildJsonObject {
+                        put("n", s.n); put("action", s.action.name)
+                        s.elementText?.let { put("elementText", it) }
+                        // 不可逆步骤不给实参:必须在真实界面上重新定位并核对
+                        if (s.destructive) put("destructive", true) else s.argsJson?.let { put("args", it) }
+                        s.toPage?.let { put("arrivePage", it) }
+                        s.verifyText?.let { put("verifyText", it) }
+                        s.sourceMediaId?.let { put("sourceScreenshot", it) }
+                    }
+                }))
+            }
+            put("message", "run the steps with the phone tools; after each step report nav_report_step (final=true on the last one), and when a step does not match the real screen, stop and take over instead of forcing it" +
+                if (quick?.guard != null) " Follow the guard strictly: re-resolve dynamic targets at runtime, never reuse stale ids or coordinates, and never widen the scope." else "")
         }
     }
 }
@@ -276,9 +299,9 @@ internal object NavReportStep : AgentTool {
         val store = ctx.config.navGraph!!
         val record = store.state().navigations[navId] ?: return fail("nav_not_found", "no such navigation", recoverable = true)
         // 步号是回放计划(nav_replay_plan 的 n)的编号;不存在的步骤号直接拒,不静默接受
-        val steps = ReuseRouter.planSteps(record)
-        if (step !in 1..steps.size) {
-            return fail("step_not_found", "step $step is out of range: this navigation's replay plan has ${steps.size} step(s), numbered from 1 (see nav_replay_plan)", recoverable = true)
+        val count = ReuseRouter.planStepCount(record)
+        if (step !in 1..count) {
+            return fail("step_not_found", "step $step is out of range: this navigation's replay plan has $count step(s), numbered from 1 (see nav_replay_plan)", recoverable = true)
         }
         if (!store.append(ReuseRouter.reportEvent(System.currentTimeMillis(), navId, step, ok, final, note))) {
             return fail("nav_store_failed", "could not write the report; try again", recoverable = true)
@@ -411,9 +434,11 @@ private suspend fun traceResult(store: NavGraphStore, records: com.wangzan101.mi
 private fun briefJson(n: NavigationRecord) = buildJsonObject {
     put("navId", n.navId); put("goal", n.goal)
     if (n.title.isNotBlank()) put("title", n.title)
-    put("version", n.version); put("pages", n.pages.size); put("steps", n.macro.size)
+    if (n.quick != null) { put("kind", "quick"); put("entry", n.quick.entry) }
+    put("version", n.version); put("pages", n.pages.size); put("steps", n.quick?.steps?.size ?: n.macro.size)
     put("conf", round2(n.stats.conf)); put("heat", n.stats.heat)
     put("stale", n.stats.stale); put("lane", NavIndex.lane(n.stats).name)
+    if (ReuseRouter.isDestructive(n)) put("destructive", true)
     put("createdAtMs", n.createdAtMs); put("updatedAtMs", n.updatedAtMs)
     n.stats.lastUsedAtMs?.let { put("lastUsedAtMs", it) }
 }

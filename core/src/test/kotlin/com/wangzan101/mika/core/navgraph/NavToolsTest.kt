@@ -204,4 +204,36 @@ class NavToolsTest {
         val r = call(tools(store()), "nav_resolve", """{"intent":"buy coffee"}""")
         assertTrue("message" in r)
     }
+
+    @Test fun quickIndexReplayPlanCarriesGuardAndNeverPinsOldMediaId() {
+        val s = store()
+        val outcome = AutoNav.build("20261224-020500-3sfla8", "删除相册中最近的一张截图",
+            NavFixtures.mediaDeleteEvents(), NavGraphState(), 100L) { if (it == "com.miui.gallery") "相册" else it }!!
+        assertTrue(s.appendAll(outcome.events))
+        val plan = call(tools(s), "nav_replay_plan", """{"navId":"${outcome.navId}"}""")
+        assertTrue(plan["ok"]!!.jsonPrimitive.boolean)
+        assertEquals("quick", plan["kind"]!!.jsonPrimitive.content)
+        assertTrue(plan["destructive"]!!.jsonPrimitive.boolean)
+        val steps = plan["steps"]!!.jsonArray
+        assertEquals(3, steps.size)
+        val delete = steps[2] as JsonObject
+        assertEquals("phone_data_write", delete["tool"]!!.jsonPrimitive.content)
+        assertEquals(true, delete["destructive"]!!.jsonPrimitive.boolean)
+        assertTrue(delete["args"]!!.jsonPrimitive.content.contains("{{step2.newestScreenshot.id}}"))
+        val guard = plan["guard"]!!.jsonObject
+        assertEquals("delete_newest_screenshot", guard["kind"]!!.jsonPrimitive.content)
+        assertEquals(true, guard["singleItem"]!!.jsonPrimitive.boolean)
+        assertEquals(true, guard["onlyScreenshot"]!!.jsonPrimitive.boolean)
+        assertEquals(1, guard["maxDeleted"]!!.jsonPrimitive.int)
+        assertFalse(plan.toString().contains("1000016692"))
+        // 快捷索引按 quick.steps 计步:第 3 步可回报,第 4 步越界
+        val report = call(tools(s), "nav_report_step", """{"navId":"${outcome.navId}","step":3,"ok":true,"final":true}""")
+        assertTrue(report["ok"]!!.jsonPrimitive.boolean)
+        val bad = call(tools(s), "nav_report_step", """{"navId":"${outcome.navId}","step":4,"ok":true}""")
+        assertEquals("step_not_found", bad["error"]!!.jsonPrimitive.content)
+        // 匹配仍可用:同义任务能命中该快捷索引
+        val match = call(tools(s), "nav_match", """{"intent":"删除相册中最近的一张截图","targetId":"com.miui.gallery"}""")
+        assertEquals(outcome.navId, match["navId"]!!.jsonPrimitive.content)
+        assertEquals(true, match["destructive"]!!.jsonPrimitive.boolean)
+    }
 }

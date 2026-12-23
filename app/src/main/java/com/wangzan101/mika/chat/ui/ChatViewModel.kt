@@ -190,6 +190,8 @@ class ChatViewModel(
     internal val materials: com.wangzan101.mika.chat.MaterialArchiver? = null,
     /** 今天的主会话编号(没有或没接时为 null):界面还没有当前对话时默认打开当天主会话,作为当天总入口。 */
     internal val todayMain: () -> String? = { null },
+    /** 在历史旧对话(只读)里试图发送/重发时的提示(由 App 层弹 Toast 等);默认不提示。 */
+    internal val onHistoryReadOnly: () -> Unit = {},
 ) {
     internal val session = ChatSession(this)
     internal val live = ChatLiveFollow(this, session)
@@ -467,6 +469,40 @@ class ChatViewModel(
         kotlinx.coroutines.withContext(io) { ids.mapNotNull { id -> store.title(id)?.let { id to it } }.toMap() }
     /** 每天第一次进聊天页/打开侧栏时确保当天主会话存在(跨午夜后也补建);返回今天主会话编号。 */
     fun ensureTodayMain(): String? = runCatching { todayMain() }.getOrNull()
+
+    /** 今天主会话编号的缓存(日期 -> 编号);跨天自动失效。 */
+    private val todayMainCache = java.util.concurrent.atomic.AtomicReference<Pair<String, String?>?>(null)
+
+    /** 今天主会话编号(有缓存,跨天自动重取);没接入主会话(测试)或取不到时为 null。 */
+    fun todayMainId(): String? {
+        val date = java.time.Instant.ofEpochMilli(clock()).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+        todayMainCache.get()?.let { if (it.first == date) return it.second }
+        val id = runCatching { todayMain() }.getOrNull()
+        todayMainCache.set(date to id)
+        return id
+    }
+
+    /** 主会话被删/换掉后清缓存,下次重新确定当天主会话。 */
+    fun invalidateTodayMain() {
+        todayMainCache.set(null)
+    }
+
+    /**
+     * 这个对话能不能继续聊:没接入主会话时都可以;接入后只有当天主会话能聊,
+     * 其它对话(历史旧对话)只读可查。id 为空(还没开始对话)视为可以——发送时会落到当天主会话。
+     */
+    fun canChatIn(id: String?): Boolean {
+        val main = todayMainId() ?: return true
+        return id == null || id == main
+    }
+
+    /** 打开今日主会话(「新对话」按钮与只读提示跳转走它);没有今日主会话时不动作。 */
+    fun openTodayMain(): Boolean {
+        val id = todayMainId() ?: return false
+        openConversation(id)
+        return _ui.value.conversationId == id
+    }
+
     fun consumeJump(jump: ChatJump) = chats.consumeJump(jump)
     fun createProject(name: String): Result<Project>? = chats.createProject(name)
     fun renameProject(projectId: String, name: String): Result<Project>? = chats.renameProject(projectId, name)

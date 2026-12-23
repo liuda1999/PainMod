@@ -29,9 +29,11 @@ object NavOpening {
     /** 给模型的开局说明文本:导航是谁、什么车道、逐步计划、怎么回报与何时放弃。 */
     fun text(hit: Hit): String {
         val r = hit.record
-        val steps = ReuseRouter.planSteps(r).joinToString("\n") { stepLine(it) }
+        val quick = r.quick
+        val steps = if (quick != null) quick.steps.joinToString("\n") { quickStepLine(it) }
+        else ReuseRouter.planSteps(r).joinToString("\n") { stepLine(it) }
         val warn = if (r.stats.stale) Feedback["nav.opening_stale"] else ""
-        return Feedback.format(
+        val base = Feedback.format(
             "nav.opening",
             "nav_id" to r.navId,
             "lane" to hit.lane.name,
@@ -41,14 +43,41 @@ object NavOpening {
             "steps" to steps.ifEmpty { "(no steps stored)" },
             "warn" to warn,
         )
+        val extra = buildString {
+            if (quick != null) {
+                if (quick.entry.isNotBlank()) append("\nEntry: ").append(quick.entry)
+                val guard = quick.guard
+                if (guard != null) {
+                    append("\nGuard (").append(guard.kind).append("): ").append(guard.instructions)
+                    if (guard.singleItem) append(" [single item only; max deleted=").append(guard.maxDeleted).append("]")
+                }
+            }
+            if (ReuseRouter.isDestructive(r)) {
+                append("\nSAFETY: this navigation contains irreversible steps — stored arguments are withheld. ")
+                append("Re-locate the exact target on the real screen and verify it matches the user's request before acting; ")
+                append("if the screen or target item differs, stop and do the task normally instead of forcing the stored path.")
+            }
+        }
+        return base + extra
     }
 
     /** 一步计划的一行说明(和 nav_replay_plan 给的步骤同源)。 */
     fun stepLine(s: MacroStep): String = buildString {
         append(s.n).append(". ").append(s.action.name)
         s.elementText?.let { append(" 「").append(it).append("」") }
-        s.argsJson?.let { append(" args=").append(it) }
+        if (s.destructive) {
+            append(" [irreversible: re-locate and verify target; args withheld]")
+        } else {
+            s.argsJson?.let { append(" args=").append(it) }
+        }
         s.verifyText?.let { append(" → verify \"").append(it).append("\"") }
+    }
+
+    private fun quickStepLine(s: QuickStep): String = buildString {
+        append(s.n).append(". ").append(s.tool)
+        s.argsJson?.let { append(" args=").append(it) }
+        if (s.note.isNotBlank()) append(" — ").append(s.note)
+        if (s.destructive) append(" [irreversible]")
     }
 
     /** 进运行记录的一行摘要(不进上下文)。 */

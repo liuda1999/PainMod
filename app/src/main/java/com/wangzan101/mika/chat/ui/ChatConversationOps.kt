@@ -243,8 +243,10 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
         val current = _ui.value.conversationId == id
         if (current && session.busy()) return false
         val ok = runCatching { store.setArchived(id, true, clock()) }.getOrDefault(false)
-        // 先归档再换:换到新对话时侧栏重读,原来那个已经不在列表里了
-        if (ok && current) newConversation()
+        // 先归档再换:换到新对话时侧栏重读,原来那个已经不在列表里了;接入主会话时归档后回到今日主会话
+        if (ok && current) {
+            if (!vm.openTodayMain()) newConversation()
+        }
         return ok
     }
 
@@ -289,7 +291,7 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
         }
     }
 
-    /** 屏上的对话被删了:不再跟它的任务,换成新的空对话。 */
+    /** 屏上的对话被删了:不再跟它的任务;接入主会话时回到今日主会话(删的是主会话就换当天新主会话),否则换成新的空对话。 */
     private fun startOver(id: String) {
         draftStateChanged = true
         vm.drafting.cancelPendingSharedDraft()
@@ -299,10 +301,25 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
         liveIndex = -1
         screenSeen = false
         pipClosed = false
-        val fresh = store.newConversation()
-        _ui.update { it.rebuildForConversation(conversationId = fresh) }
-        vm.refreshMainModel()
-        // 屏上换成了一个新的空对话:不再接着删掉的那个
-        session.markCurrent(CurrentChat.Fresh)
+        val main = vm.todayMainId()
+        val next = when {
+            main == null -> null
+            id == main -> {
+                vm.invalidateTodayMain()
+                vm.todayMainId()
+            }
+            else -> main
+        }
+        if (next != null) {
+            _ui.update { it.rebuildForConversation(conversationId = next, exchanges = session.saved(next)) }
+            vm.refreshMainModel()
+            session.markCurrent(CurrentChat.Open(next))
+        } else {
+            val fresh = store.newConversation()
+            _ui.update { it.rebuildForConversation(conversationId = fresh) }
+            vm.refreshMainModel()
+            // 屏上换成了一个新的空对话:不再接着删掉的那个
+            session.markCurrent(CurrentChat.Fresh)
+        }
     }
 }

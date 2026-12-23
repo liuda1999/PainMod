@@ -69,6 +69,8 @@ object TraceDeriver {
             is RunEvent.ModelReply -> if (e.acted) {
                 val r = row(e.step)
                 if (r.tool == null) r.tool = e.tool
+                // 数据接口型工具(phone_data_read/write 等)没有 ActionTarget,参数取自模型这一轮的实际调用
+                if (r.argsJson == null && !e.argsJson.isNullOrBlank()) r.argsJson = e.argsJson
             }
             is RunEvent.ToolResult -> {
                 val r = row(e.step)

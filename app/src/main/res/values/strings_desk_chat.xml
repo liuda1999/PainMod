@@ -35,4 +35,5 @@
     <string name="drawer_main_chat">Main chat</string>
     <string name="daily_main_title">Main chat · %1$s</string>
     <string name="daily_main_opening">Main session for %1$s\nTask list:\n(no tasks yet today; each task started here runs in its own sub-session, and only a one-line summary and status are kept here)</string>
+    <string name="chat_history_readonly">Older chats are read-only — tap to return to today’s Main chat and keep talking</string>
 </resources>

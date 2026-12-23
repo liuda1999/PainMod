@@ -4,9 +4,9 @@
 
 # PainMod
 
-**The AI assistant that lives in your phone: say one sentence, and it gets the job done in the background.**
+**The AI assistant that lives in your phone: say one sentence, and it gets the job done in the background — then turns what worked into a reusable quick index with safety guards.**
 
-It operates apps, answers and places calls, browses the web, runs code, and reads and writes your phone's data — all on a hidden background screen, while you keep using your phone as usual.
+It operates apps, answers and places calls, browses the web, runs code, and reads and writes your phone's data — all on a hidden background screen, while you keep using your phone as usual. A daily Main chat ties together all of today's conversations and tasks, while older chats stay readable in read-only mode.
 
 <a href="#-getting-started"><img src="https://img.shields.io/badge/Getting%20started-↓-2ea043?style=for-the-badge" alt="Getting started" /></a>
 <a href="#-building-from-source"><img src="https://img.shields.io/badge/Build%20it%20yourself-Android%2010+-555?style=for-the-badge&logo=android&logoColor=white" alt="Build" /></a>
@@ -27,19 +27,22 @@ It operates apps, answers and places calls, browses the web, runs code, and read
 
 | Capability | Description |
 |---|---|
-| 🎙️ **Hands-free wake word** | Say the wake word (default 「爱丽丝」, customizable) and just talk: thinking, spoken replies, and barge-in interruption all work hands-free; echo guards stop the agent from hearing its own voice |
-| 📱 **Say it, it's dispatched** | "Compare these three bubble-tea shops in a table" — it opens the right apps on a background screen, finishes the job, and reports back by voice; on a locked phone it guides you to unlock or parks the task until you say "continue" |
+| 🎙️ **Full hands-free voice pipeline** | Say the wake word (default 「爱丽丝」, customizable; voiceprint wake works once enrolled) and just talk: on-device offline recognition first with system recognizer fallback, barge-in during thinking or playback, and a three-layer echo guard so it never mistakes its own TTS for you. On a locked phone it guides you to unlock or parks the task until you say "continue" |
+| 🗂️ **Daily Main chat + sub-chats** | One Main chat is created automatically each day and records all of today's conversations and task list. Tasks run in isolated sub-chats that write back only a one-line status/summary; the Main chat can dispatch and look up its sub-chats, while older chats stay available read-only |
+| 📱 **Say it, it's dispatched** | "Compare these three bubble-tea shops in a table" — it opens the right apps on a hidden background screen, finishes the job, and reports back by voice; multi-app tasks advance stage by stage |
+| ⚡ **Shortcut navigation · Quick index** | After every stage and at task completion, the system itself turns a successful run into a quick index (no need for the model to volunteer): UI runs store pages and replayable steps; data-API runs store an "enter → locate → execute" dynamic template (e.g. deleting the newest screenshot). Later runs with the same goal get the plan injected deterministically at opening. Targets like "newest screenshot" are re-resolved at runtime instead of pinning an old file id; irreversible steps (delete, pay, uninstall) withhold stored arguments and carry safety guards against wrong-target or wider deletion |
+| 🗂️ **Direct phone data** | App usage, notifications, SMS codes, gallery/media files, calendar, contacts — query, edit and delete by voice; irreversible actions follow your approval mode and are auditable, and media deletion is scoped to a single id |
+| 📄 **Shared materials & cross-chat memory** | Archive reports and long texts once, search and reuse them across chats; task memories, personal skills and app knowledge are learned at task end and offered to new tasks |
 | 📞 **AI calls** | Answers incoming calls and places calls on your behalf (standard pipeline or realtime voice), then hands you a summary and to-dos |
 | 🌐 **Built-in browser** | Desktop-grade, stays signed in — research, compare prices, download and upload |
 | 🧮 **Per-chat sandbox** | A Linux environment on the phone: Python / Node / shell on demand |
-| 🗂️ **Phone data** | App usage, notification lists, SMS codes, calendar, contacts — delete/send actions always ask first |
 | ⏰ **Scheduled tasks** | "Every morning at 8, check these three group chats" — runs on time and reports back proactively |
 | 🎨 **Images & videos** | Posters, illustrations, short clips (with your own keys: OpenAI / Gemini / Volcengine Ark) |
 | 🧩 **Mini apps** | "Build me a water tracker" — small tools created in chat, each with its own screen and data |
-| 🩺 **Device checkup** | First launch surveys the phone and generates a device manual, so the agent knows this hardware from day one |
+| 🩺 **Device checkup + home dashboard** | First launch surveys the phone and generates a device manual, so the agent knows this hardware from day one; the home screen shows device, performance, today's usage, pending and scheduled tasks at a glance |
 | 🗣️ **13 UI languages** | English, Simplified/Traditional Chinese, Japanese, Korean, Spanish, Portuguese, Russian, Turkish, Vietnamese, Indonesian, Arabic, Persian |
 
-Privacy principle: **no official server**. Chats and task data stay on the phone; model calls go directly to the provider you configure.
+Privacy principle: **no official server**. Chats, tasks and quick indexes stay on the phone; model calls go directly to the provider you configure.
 
 ## 📖 Getting started
 
@@ -82,6 +85,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 "Compare bubble-tea shops nearby and make a price table"
 "Summarize what this group chat talked about today"
+"Delete the most recent screenshot in my gallery" (the quick index remembers the path and reuses it safely)
 "Check in to these three apps every morning at 8"
 "Call the repairman and ask when he can come tomorrow"
 "Where did my money go last month? Draw a chart"
@@ -99,13 +103,15 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Highlights
 
+- **Quick index (0.08)**: generated automatically at stage and task completion, not left to the model's discretion; matched deterministically at task opening and injected as a replay plan; data-API tasks use a "locate → resolve at runtime → act on one item" template with no pinned media id; irreversible steps (delete, pay, uninstall) withhold arguments, are flagged destructive and carry safety guards so replay never widens the deletion scope
+- **Daily Main chat system**: the app opens straight into today's Main chat, which records all conversations and the task index; tasks run in isolated sub-chats that write back a one-line summary. Older chats are read-only so you cannot message into them by mistake; wake-word and voice-call sessions also bind to the daily Main chat
 - **Three-layer echo guard for the wake chain**: tiered post-speech silence windows, spoken-text sliding-window filtering, short-echo containment checks, back-channel residue filtering, and wake-word echo verification during speech — no more "the agent recognizes its own TTS as user input", no repeat-answer loops, no speech cut off by its own wake word
-- **Talk over replies**: parallel listening during thinking/speech on on-device recognition, so words said right after a reply are never lost
+- **Barge-in plus full exception handling**: parallel listening during thinking/speech on on-device recognition so words said right after a reply are never lost; explicit exit or fallback paths for silence, recognizer failures, noise, timeouts, lock screen, missing models and restricted microphone
 - **Four-level task-completion feedback**: in-chat speech → proactive spoken report with listening → WeChat channel notification → persisted and announced at the next session opening
-- **Device checkup**: first-launch survey generating a device manual the agent carries in its context; home-screen checkup banner
-- **Home dashboard**: device, performance, today's usage, pending and scheduled tasks on one screen with a deep-space glass-panel look and particle motion
-- **Secure by default**: plain-HTTP endpoints on the public internet are blocked at code level (self-hosted LAN/localhost stays allowed), encrypted backup passphrase, consent gates for sensitive actions
-- **Engineering**: wake-word/persona auto-alignment, hot engine-slot rebuild, build caching and parallelism, 13-locale copy-consistency tests, and more
+- **Shared materials and memory learning**: archive/search/reuse reports across chats; extract memories, record skill outcomes and draft app knowledge at task end
+- **Device checkup and home dashboard**: first-launch survey generating a device manual the agent carries in its context; a single home screen shows device, performance, today's usage, pending and scheduled tasks
+- **Secure by default**: plain-HTTP endpoints on the public internet are blocked at code level (self-hosted LAN/localhost stays allowed), encrypted backup passphrase, irreversible actions governed by approval mode and audit logs, and navigation replay never reuses stored arguments for dangerous steps
+- **Engineering**: wake-word/persona auto-alignment, hot engine-slot rebuild, build caching and parallelism, 13-locale copy-consistency tests, and full unit regressions across navigation, fixes, voice and Main-chat sessions
 
 ## 🛠️ Building from source
 

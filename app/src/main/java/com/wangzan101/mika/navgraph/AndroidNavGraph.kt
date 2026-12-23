@@ -40,4 +40,20 @@ object AndroidNavGraph {
     /** 每个任务一份实例(无状态,事件文件每次现读);主任务装配时传给工具分发器。 */
     fun store(context: Context): NavGraphStore =
         NavGraphStore(File(context.applicationContext.filesDir, "navgraph"), decoder)
+
+    /**
+     * 任务/阶段完成后由代码确定性生成并落库快速索引(不依赖模型自觉调 nav_build)。
+     * 失败返回 null 且不抛异常,不影响任务结局。
+     */
+    fun autoIndex(context: Context, runId: String, goal: String, events: List<com.wangzan101.mika.core.run.record.RunEvent>): com.wangzan101.mika.core.navgraph.BuildOutcome? =
+        runCatching {
+            val store = store(context)
+            val pm = context.applicationContext.packageManager
+            val labelOf: (String) -> String = { pkg ->
+                runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+            }
+            val outcome = com.wangzan101.mika.core.navgraph.AutoNav.build(runId, goal, events, store.state(), System.currentTimeMillis(), labelOf) ?: return@runCatching null
+            if (!store.appendAll(outcome.events)) return@runCatching null
+            outcome
+        }.getOrNull()
 }

@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">گفتگوی اصلی</string>
     <string name="daily_main_title">گفتگوی اصلی · %1$s</string>
     <string name="daily_main_opening">نشست اصلی %1$s\nفهرست کارها:\n(هنوز کاری امروز نیست؛ هر کاری که اینجا شروع شود در نشست فرعی خودش اجرا می‌شود و اینجا فقط یک‌خط خلاصه و وضعیت می‌ماند)</string>
+    <string name="chat_history_readonly">گفتگوهای قدیمی فقط‌خواندنی است — بزنید تا به گفتگوی اصلی امروز برگردید و ادامه دهید</string>
 </resources>

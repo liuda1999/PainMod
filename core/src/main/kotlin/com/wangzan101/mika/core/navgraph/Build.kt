@@ -171,13 +171,17 @@ object NavBuild {
             // 先按「同类动作 + 元素文字」配,配不上再退同类动作顺序;对不上的步就没有参数
             val ts = (if (text != null) acts.firstOrNull { it.action == t.action && it.targetText?.trim() == text.trim() }?.also { acts.remove(it) } else null)
                 ?: acts.firstOrNull { it.action == t.action }?.also { acts.remove(it) }
+            val elementText = text ?: ts?.targetText
+            val destructive = NavRisk.isDestructive(t.action, elementText, ts?.argsJson)
             MacroStep(
-                n = i + 1, action = t.action, elementText = text ?: ts?.targetText,
-                argsJson = stableArgs(ts?.argsJson),
+                n = i + 1, action = t.action, elementText = elementText,
+                // 不可逆步骤不保留实参(坐标/媒体 id 等一次值):回放时必须在真实界面上重新定位并核对
+                argsJson = if (destructive) null else stableArgs(ts?.argsJson),
                 fromPage = t.fromPage,
                 toPage = t.toPage.takeIf { t.status != TransitionStatus.local_state_change.name },
                 verifyText = mergedById[t.toPage]?.title?.takeIf { it.isNotBlank() },
                 sourceMediaId = ts?.afterMediaId ?: ts?.shotMediaId ?: ts?.beforeMediaId,
+                destructive = destructive,
             )
         }
         val mediaIds = pages.flatMap { it.mediaIds }.distinct().take(MAX_MEDIA_PER_NAV)

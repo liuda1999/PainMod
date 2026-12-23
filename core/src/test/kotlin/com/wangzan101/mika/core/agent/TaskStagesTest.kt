@@ -142,6 +142,24 @@ class TaskStagesTest {
         assertTrue(CompletionPlanBlock.extract("""<task_progress>{"stage":2}</task_progress>""").updates.isEmpty())
     }
 
+    @Test fun completedStagesNotifyIndexHookExactlyOncePerStage() {
+        val done = mutableListOf<String>()
+        val tracker = TaskStages(changed = {}, onStageDone = { done += it.compact })
+        tracker.prepare(coffee, emptyList(), emptyList())
+        fun launch(p: String) = tracker.action(Verb.LaunchApp, buildJsonObject { put("package", p) },
+            ToolExecution(buildJsonObject { put("ok", true) }))
+        assertEquals("1/3 高德", tracker.current!!.compact)
+        launch(amap)
+        assertTrue(done.isEmpty())
+        launch(dianping) // 进入第 2 段 → 第 1 段完成
+        assertEquals(listOf("1/3 高德"), done)
+        launch(xhs) // 进入第 3 段 → 第 2 段完成
+        assertEquals(listOf("1/3 高德", "2/3 点评"), done)
+        // 原地重复不重复回调
+        tracker.reported(3)
+        assertEquals(2, done.size)
+    }
+
     @Test fun missingOrMalformedPlansNeverInventTotalsAndUnknownLabelsStayOffChip() = runTest {
         for (raw in listOf("bad", "[]", """[{"label":"查票"}]""")) {
             val tracker = stages("查一查")

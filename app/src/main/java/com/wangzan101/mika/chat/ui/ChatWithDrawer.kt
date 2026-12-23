@@ -450,7 +450,8 @@ fun ChatWithDrawer(
                     canSearch = searchable,
                     searchFilter = searchFilter,
                     onSearchFilterChange = { searchFilter = it },
-                    onNew = { close { vm.newConversation(); onRegularChat() } },
+                    // 「新对话」回到今日主会话(主会话是唯一对话入口,不再新开旁路对话)
+                    onNew = { close { vm.openTodayMain(); onRegularChat() } },
                     onSettings = { leave(onSettings) },
                     onScreens = { leave(onScreens) },
                     onAbout = { leave(onAbout) },
@@ -528,7 +529,7 @@ fun ChatWithDrawer(
                     collapsedProjects = collapsedProjects,
                     onToggleProject = vm::toggleProjectCollapsed,
                     onNewProject = { creatingProject = true },
-                    onNewInProject = { pid -> close { vm.newConversation(pid); onRegularChat() } },
+                    onNewInProject = { _ -> close { vm.openTodayMain(); onRegularChat() } },
                     onProjectActions = { project, bounds -> actingProject = project to bounds },
                 )
             },
@@ -627,7 +628,7 @@ fun ChatWithDrawer(
         actingProject?.let { (project, bounds) ->
             ProjectMenu(
                 project, bounds, progress = { lift.value },
-                onNewChat = { closeMenu { close { vm.newConversation(project.id); onRegularChat() } } },
+                onNewChat = { closeMenu { close { vm.openTodayMain(); onRegularChat() } } },
                 onRename = { closeMenu { renamingProject = project } },
                 onEnv = { closeMenu { envProject = project } },
                 onTerminal = {
@@ -650,7 +651,7 @@ fun ChatWithDrawer(
             onSave = { name ->
                 creatingProject = false
                 vm.createProject(name)?.getOrNull()?.let { p ->
-                    close { vm.newConversation(p.id); onRegularChat() }
+                    close { vm.openTodayMain(); onRegularChat() }
                 }
             },
             onDismiss = { creatingProject = false },

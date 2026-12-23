@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">メイン会話</string>
     <string name="daily_main_title">メイン会話 · %1$s</string>
     <string name="daily_main_opening">%1$s のメインセッション\nタスク一覧：\n（今日のタスクはまだありません。ここで始めたタスクはそれぞれサブセッションで実行され、ここには一行の要約と状態だけが残ります）</string>
+    <string name="chat_history_readonly">過去の会話は読み取り専用です。タップして今日のメインチャットに戻って続けてください</string>
 </resources>

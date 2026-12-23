@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">메인 대화</string>
     <string name="daily_main_title">메인 대화 · %1$s</string>
     <string name="daily_main_opening">%1$s 메인 세션\n작업 목록:\n(오늘 작업이 아직 없습니다. 여기서 시작한 작업은 각자 하위 세션에서 실행되고, 여기에는 한 줄 요약과 상태만 남습니다)</string>
+    <string name="chat_history_readonly">지난 대화는 읽기 전용입니다. 탭하여 오늘의 메인 대화로 돌아가 계속하세요</string>
 </resources>

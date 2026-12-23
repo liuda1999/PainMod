@@ -581,8 +581,8 @@ private fun MikaRoot(
 ) {
     val context = LocalContext.current
     var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
-    val personalStart = remember { FeatureFlags.get(context).personalStart() }
-    val nav = rememberNavStack(if (personalStart && requestedConversation == null) Route.Personal else Route.Chat)
+    // 默认启动固定进聊天页:每日主会话是当天唯一总入口(不再有「个人助手启动页」)
+    val nav = rememberNavStack(Route.Chat)
     var filesFromDrawer by rememberSaveable { mutableStateOf(false) }
     var filesConversation by rememberSaveable { mutableStateOf<String?>(null) }
     // 从设置页「重新配对」进来时先回到配对一步
@@ -687,11 +687,13 @@ private fun MikaRoot(
     val mirrorScope = rememberCoroutineScope()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
-            if (requestedConversation == "personal-main") nav.show(Route.Personal)
-            else {
+            if (requestedConversation == "personal-main") {
+                // 个人助手已由每日主会话取代:旧入口一律转到今日主会话
+                app.chat.openTodayMain()
+            } else {
                 app.chat.openConversation(requestedConversation)
-                nav.reset()
             }
+            nav.reset()
             onConversationOpened()
         }
     }
@@ -925,7 +927,7 @@ private fun MikaRoot(
                 onOpenModels = { nav.push(Route.Models) },
                 onOpenBrowser = { nav.push(Route.Browser) },
                 onOpenFiles = { filesFromDrawer = false; filesConversation = app.chat.ui.value.conversationId; nav.push(Route.Files) },
-                onOpenPersonal = { nav.show(Route.Personal) },
+                onOpenPersonal = {},
                 onOpenPlans = { nav.push(Route.Plans) },
                 onOpenMiniApps = { nav.push(Route.MiniApps) },
                 onOpenPersonas = if (personasOn) ({ nav.push(Route.Persona) }) else null,
@@ -1168,7 +1170,7 @@ private fun MikaRoot(
                 onReopened = nav::drawerReopened,
                 onRegularChat = nav::reset,
                 resetKey = nav.resetSerial,
-                onPersonal = { nav.show(Route.Personal) },
+                onPersonal = {},
                 onPlans = { openFromSidebar(Route.Plans) },
                 onMemory = { openFromSidebar(Route.Memory) },
                 onBrowser = { openFromSidebar(Route.Browser) },

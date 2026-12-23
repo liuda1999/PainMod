@@ -308,6 +308,9 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         }
         stopRunId?.let { summarizeStop(run, it, draft, store) }
         if (end is TaskState.Failed && !run.conditionCheck) run.runId.value?.let { summarizeFailure(run, it, end.reason, store) }
+        // 任务成功结束后由代码确定性生成快速索引(不依赖模型自觉调用 nav_build);失败只记日志
+        if (!run.conditionCheck && end is TaskState.Succeeded) runCatching { run.autoIndexAfter(end, null) }
+            .onFailure { Log.w(TAG, "auto index after run failed", it) }
         if (run.conditionCheck) {
             val outcome = if (end is TaskState.Succeeded) ConditionOutcome.parse(end.answer)
                 else ConditionOutcome.Error((end as? TaskState.Failed)?.reason ?: tr(R.string.task_condition_interrupted))

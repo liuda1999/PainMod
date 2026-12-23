@@ -132,8 +132,6 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.Language, SettingsFocusKey.BACKGROUND_SKIN, R.string.skin_group, listOf(ADVANCED, R.string.settings_language_appearance)),
         pageItem(SettingsPage.Language, SettingsFocusKey.CUSTOM_LOGO, R.string.logo_group, listOf(ADVANCED, R.string.settings_language_appearance)),
         pageItem(SettingsPage.Language, SettingsFocusKey.APP_LANGUAGE, R.string.language_title, listOf(ADVANCED, R.string.settings_language_appearance)),
-        SettingsSearchEntry("personal", SettingsDestination.Personal, R.string.drawer_personal, listOf(ADVANCED), SettingsRequirement.PersonalStart),
-        pageItem(SettingsPage.AdvancedCategory, SettingsFocusKey.PERSONAL_START, R.string.settings_personal_start, listOf(ADVANCED)),
         SettingsSearchEntry("proxy", SettingsDestination.Proxy, R.string.net_proxy, listOf(ADVANCED, R.string.settings_network)),
         SettingsSearchEntry("web_search", SettingsDestination.WebSearch, R.string.web_search_title, listOf(ADVANCED, R.string.settings_network)),
         SettingsSearchEntry("pause", Page(SettingsPage.Pause), R.string.pause_title),

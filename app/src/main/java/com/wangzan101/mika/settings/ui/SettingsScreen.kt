@@ -950,15 +950,6 @@ internal fun AdvancedCategoryScreen(
                 RowValue(languageLabel(language))
                 RowChevron()
             }
-            if (personalStart) {
-                ListRow(MikaIcons.Message, stringResource(R.string.drawer_personal), onClick = onOpenPersonal) { RowChevron() }
-            }
-            onPersonalStart?.let { change ->
-                val label = stringResource(R.string.settings_personal_start)
-                ListRow(MikaIcons.Spark, label, modifier = Modifier.focusHighlightTarget(SettingsFocusKey.PERSONAL_START)) {
-                    MikaSwitch(personalStart, change, Modifier.semantics { contentDescription = label })
-                }
-            }
             onSplashSkip?.let { change ->
                 val label = stringResource(R.string.settings_splash_skip)
                 ListRow(MikaIcons.Phone, label, stringResource(R.string.settings_splash_skip_sub)) {

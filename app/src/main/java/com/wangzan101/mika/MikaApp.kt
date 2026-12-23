@@ -782,6 +782,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             materials = materialArchive,
             // 当天主会话:界面还没有当前对话时默认打开它
             todayMain = { daily.ensureTodayMain() },
+            // 历史旧对话只读:发送被拦时提示回今日主会话
+            onHistoryReadOnly = {
+                android.widget.Toast.makeText(app, tr(R.string.chat_history_readonly), android.widget.Toast.LENGTH_SHORT).show()
+            },
         )
     }
 

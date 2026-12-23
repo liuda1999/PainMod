@@ -3994,6 +3994,77 @@ class ChatViewModelTest {
         assertNull(store.settings(existing).main)
         assertFalse(java.io.File(tmp.root, "$draft.settings.json").exists())
     }
+
+    // ---------- 每日主会话是唯一对话入口 ----------
+
+    private fun TestScope.vmMain(store: ConversationStore, mainId: String, blocked: MutableList<Unit> = mutableListOf()) =
+        ChatViewModel(backgroundScope, state, stage, actions, store, appLabel = { if (it == "com.chat") "聊天" else it },
+            activities = acts, steers = steerFlow, followUps = followUpFlow, io = testIo(), shownTask = shown, activeConversations = active,
+            todayMain = { mainId }, onHistoryReadOnly = { blocked += Unit }).also { runCurrent() }
+
+    @Test fun todayMainIsChattableWhileOlderChatsAreReadOnly() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        val main = store.newConversation()
+        store.append(main, Turn("早上好", "你好", "succeeded"))
+        val old = store.newConversation()
+        store.append(old, Turn("旧问题", "旧回答", "succeeded"))
+        val blocked = mutableListOf<Unit>()
+        val vm = vmMain(store, main, blocked)
+        // 启动后默认打开的就是今日主对话
+        assertEquals(main, vm.ui.value.conversationId)
+        assertTrue(vm.canChatIn(main))
+        assertTrue(vm.send("主会话里说话", ok))
+        runCurrent()
+        assertTrue("start:主会话里说话" in calls)
+        assertEquals(main, startedIn)
+        // 历史旧对话只读:可打开看,不能发送
+        vm.openConversation(old)
+        runCurrent()
+        assertEquals(old, vm.ui.value.conversationId)
+        assertFalse(vm.canChatIn(old))
+        assertFalse(vm.send("在旧对话里继续", ok))
+        assertTrue(blocked.isNotEmpty())
+        assertTrue("start:在旧对话里继续" !in calls)
+        // 「新对话」/只读提示跳回今日主对话
+        assertTrue(vm.openTodayMain())
+        assertEquals(main, vm.ui.value.conversationId)
+        assertTrue(vm.canChatIn(vm.ui.value.conversationId))
+    }
+
+    @Test fun newConversationIsNotAChatDestinationOnceTodayMainExists() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        val main = store.newConversation()
+        store.append(main, Turn("早上好", "你好", "succeeded"))
+        val blocked = mutableListOf<Unit>()
+        val vm = vmMain(store, main, blocked)
+        // 残留的旁路新对话也不是可对话入口:发送被拦并提示
+        vm.newConversation()
+        runCurrent()
+        val fresh = vm.ui.value.conversationId
+        assertNotNull(fresh)
+        assertTrue(fresh != main)
+        assertFalse(vm.canChatIn(fresh))
+        assertFalse(vm.send("新对话里说话", ok))
+        assertTrue(blocked.isNotEmpty())
+        assertTrue(calls.none { it.startsWith("start:") })
+    }
+
+    @Test fun editResendIsBlockedInOlderChat() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        val main = store.newConversation()
+        store.append(main, Turn("早上好", "你好", "succeeded"))
+        val old = store.newConversation()
+        store.append(old, Turn("旧问题", "旧回答", "succeeded"))
+        val blocked = mutableListOf<Unit>()
+        val vm = vmMain(store, main, blocked)
+        vm.openConversation(old)
+        runCurrent()
+        assertTrue(vm.startEditMessage(0))
+        vm.input("改一下")
+        assertFalse(vm.saveEditAndResend(ok))
+        assertTrue(blocked.isNotEmpty())
+        assertTrue(calls.none { it.startsWith("start:") || it.startsWith("queue:") })
+    }
 }
 
 private class FakeMainModelCatalog(

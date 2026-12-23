@@ -243,6 +243,39 @@ data class MacroStep(
     /** 到页要核对的字(页面标题或元素文本);回放时逐步验证。 */
     val verifyText: String? = null,
     val sourceMediaId: Int? = null,
+    /** 不可逆步骤(删除/卸载/支付等):回放只保留定位线索,不照抄实参,必须先核对现场。 */
+    val destructive: Boolean = false,
+)
+
+/** 数据接口型任务的快捷步骤:工具名 + 参数模板(可含 {{stepN.xxx}} 动态占位,不固化一次性的 id)。 */
+@Serializable
+data class QuickStep(
+    val n: Int,
+    val tool: String,
+    val argsJson: String? = null,
+    val note: String = "",
+    val destructive: Boolean = false,
+)
+
+/** 快捷索引的安全守卫:声明可复用的范围与限制,回放前必须按它重新核对。 */
+@Serializable
+data class QuickGuard(
+    val kind: String,
+    val singleItem: Boolean = true,
+    val onlyScreenshot: Boolean = false,
+    val maxDeleted: Int = 1,
+    val instructions: String = "",
+)
+
+/**
+ * 快速索引(数据接口型任务):记录如何进入、如何定位、如何执行与安全边界。
+ * 与截图导航图并存:有界面动作时走 macro,数据工具型任务走 quick。
+ */
+@Serializable
+data class QuickIndex(
+    val entry: String = "",
+    val steps: List<QuickStep> = emptyList(),
+    val guard: QuickGuard? = null,
 )
 
 /** 使用情况:置信度按 conf = 0.7*conf + 0.3*成功 更新;连续 2 次整趟失败标 stale。 */
@@ -273,6 +306,8 @@ data class NavigationRecord(
     val mediaIds: List<Int> = emptyList(),
     val traceRunId: String? = null,
     val stats: NavStats = NavStats(),
+    /** 数据接口型任务的快捷索引(步骤模板 + 安全守卫);界面轨迹导航为 null。 */
+    val quick: QuickIndex? = null,
 )
 
 /** nav_build 的结果:新增还是替换(replace 表示重学了已有导航),替换时带与旧图的 diff。 */

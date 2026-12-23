@@ -61,7 +61,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
      * 前台派出的子任务的对话不走前台(见 [ChatDesk.handles]):任务在跑时这句插给它,空着时开新的一件,带附件时随新任务开。
      */
     fun send(text: String, check: Prerequisites.Check): Boolean {
-        val ui = _ui.value
+        var ui = _ui.value
         if (ui.editing != null) return false
         if (paused()) {
             vm.onPausedBlocked()
@@ -72,6 +72,22 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             return false
         }
         if (ui.importing) return false
+        // 主会话是唯一对话入口:还没对话时落到当天主会话;历史旧对话只读,不再发送
+        val main = vm.todayMainId()
+        if (main != null) {
+            if (!vm.canChatIn(ui.conversationId)) {
+                vm.onHistoryReadOnly()
+                return false
+            }
+            if (ui.conversationId == null) {
+                vm.openConversation(main)
+                ui = _ui.value
+                if (!vm.canChatIn(ui.conversationId)) {
+                    vm.onHistoryReadOnly()
+                    return false
+                }
+            }
+        }
         // 输入框里的字(打的、说的、粘贴的):去掉小应用页面值的标记,见 PageValues
         val routed = route(PageValues.plain(text).trim(), ui, check)
         if (routed == Routed.Sent) {
@@ -527,6 +543,11 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         if (editBlocked()) return false
         val ui = _ui.value
         val id = ui.conversationId ?: return false
+        // 历史旧对话只读:不允许编辑重发
+        if (!vm.canChatIn(id)) {
+            vm.onHistoryReadOnly()
+            return false
+        }
         if (!canRetryAt(ui.exchanges, turnIndex, false)) return false
         val effectiveCheck = withConversationMainModel(check)
         if (!effectiveCheck.canStartTask) {

@@ -5,9 +5,6 @@ package com.wangzan101.mika.settings.ui
  * 和各设置子页的定位高亮共用这里的常量,避免字符串手写拼错。
  */
 object SettingsFocusKey {
-    // 首页
-    const val PERSONAL_START = "personal_start"
-
     // 任务运行
     const val AUTONOMOUS = "autonomous"
     const val KEEP_SCREEN_ON = "keep_screen_on"
@@ -67,7 +64,6 @@ object SettingsFocusKey {
 
     /** 全部页内定位标识,供单测核对索引没有漏标或拼错。 */
     val ALL: Set<String> = setOf(
-        PERSONAL_START,
         AUTONOMOUS,
         KEEP_SCREEN_ON,
         FREEDIVE_EXEC,

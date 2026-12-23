@@ -49,6 +49,19 @@ object NavFixtures {
 
     fun submission(): NavSubmission = NavJson.decodeFromString(NavSubmission.serializer(), SUBMISSION_JSON)
 
+    /** 通过数据接口(media 查询 + media_delete)删除相册最近一张截图的运行事件。 */
+    fun mediaDeleteEvents(goal: String = "删除相册中最近的一张截图"): List<RunEvent> = listOf(
+        RunEvent.TaskStarted(1, goal, "m"),
+        RunEvent.State(2, "app_candidates", "com.miui.gallery"),
+        RunEvent.ModelReply(3, 1, "", "phone_data_read", """{"kind":"media","type":"image","query":"截图","limit":20,"reason":"查找相册中最近的截图"}""", null, null, null),
+        RunEvent.ToolResult(4, 1, "phone_data_read", """{"ok":true,"count":0,"files":[]}""", null, null, durationMs = 10),
+        RunEvent.ModelReply(5, 2, "", "phone_data_read", """{"kind":"media","type":"image","query":"screenshot_20261212_175552","reason":"取该截图的媒体 id"}""", null, null, null),
+        RunEvent.ToolResult(6, 2, "phone_data_read", """{"ok":true,"count":1,"files":[{"id":"1000016692","name":"screenshot_20261212_175552.png","folder":"Pictures/Screenshots/"}]}""", null, null, durationMs = 10),
+        RunEvent.ModelReply(7, 3, "", "phone_data_write", """{"kind":"media_delete","id":"1000016692","reason":"删除最近的一张截图"}""", null, null, null),
+        RunEvent.ToolResult(8, 3, "phone_data_write", """{"ok":true,"id":"1000016692","recordDeleted":true,"fileDeleted":false}""", null, null, durationMs = 10),
+        RunEvent.TaskEnded(9, "succeeded", "已删除"),
+    )
+
     /** 打开 App、读一屏、点一下(带前后帧与目标)的轨迹事件。 */
     fun traceEvents(): List<RunEvent> = listOf(
         RunEvent.TaskStarted(1, "buy coffee", "m"),

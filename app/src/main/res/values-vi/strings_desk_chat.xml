@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">Trò chuyện chính</string>
     <string name="daily_main_title">Trò chuyện chính · %1$s</string>
     <string name="daily_main_opening">Phiên chính ngày %1$s\nDanh sách nhiệm vụ:\n(hôm nay chưa có nhiệm vụ; mỗi nhiệm vụ bắt đầu tại đây chạy trong phiên phụ riêng, ở đây chỉ giữ tóm tắt một dòng và trạng thái)</string>
+    <string name="chat_history_readonly">Các cuộc trò chuyện cũ chỉ đọc — chạm để quay lại trò chuyện chính hôm nay và tiếp tục</string>
 </resources>

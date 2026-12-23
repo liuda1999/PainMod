@@ -90,7 +90,8 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
             _ui.update { it.copy(pendingSharedDraft = pending) }
             return true
         }
-        val id = store.newConversation()
+        // 分享草稿落到今日主会话(主会话是唯一对话入口),没接入主会话时沿用新建对话
+        val id = vm.todayMainId() ?: store.newConversation()
         val (draft, attachments) = persistSharedDraft(id, prepared) ?: return false
         cancelPendingSharedDraft()
         session.keepDraft()
@@ -104,6 +105,7 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
         _ui.update {
             it.rebuildForConversation(
                 conversationId = id,
+                exchanges = session.saved(id),
                 sharedDraft = draft,
                 input = draft.text,
                 attachments = attachments,
@@ -139,15 +141,18 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
         rejected: List<AttachmentFailure>,
         overLimit: Int,
     ): Boolean {
-        val id = _ui.value.conversationId ?: store.newConversation()
+        // 还没打开任何对话时落到今日主会话(主会话是唯一对话入口)
+        val id = _ui.value.conversationId ?: (vm.todayMainId() ?: store.newConversation())
         val (draft, attachments) = persistSharedDraft(id, prepared) ?: return false
         vm.bindPendingMainModel(id)
         cancelPendingSharedDraft()
         draftStateChanged = true
         sharedDraftSerial++
         _ui.update {
+            val loaded = if (it.conversationId == null && it.exchanges.isEmpty()) session.saved(id) else it.exchanges
             it.copy(
                 conversationId = id,
+                exchanges = loaded,
                 input = draft.text,
                 attachments = attachments,
                 sharedDraft = draft,

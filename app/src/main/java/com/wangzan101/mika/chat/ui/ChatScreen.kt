@@ -507,7 +507,8 @@ fun ChatScreen(
                         if (!adaptive.hasNavigation || screenDocked) {
                             TopBarIcon(MikaIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
                         }
-                        TopBarIcon(MikaIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
+                        // 「新对话」回到今日主会话(主会话是唯一对话入口,不再新开旁路对话)
+                        TopBarIcon(MikaIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.openTodayMain() }
                     }
                 }
                 if (currentProject != null) {
@@ -530,6 +531,21 @@ fun ChatScreen(
             }
         }
 
+        // 历史旧对话只读:输入栏上方一条提示,点它回到今日主会话继续对话
+        if (ui.conversationId != null && !vm.canChatIn(ui.conversationId)) {
+            Text(
+                stringResource(R.string.chat_history_readonly),
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = with(density) { composerHeight.toDp() } + 8.dp, start = 16.dp, end = 16.dp)
+                    .background(MikaTheme.colors.fill, MikaShapes.Chip)
+                    .clickable { vm.openTodayMain() }
+                    .padding(horizontal = 12.dp, vertical = 5.dp)
+                    .testTag("chat-readonly-bar"),
+                style = MikaType.Caption,
+                color = MikaTheme.colors.ink2,
+            )
+        }
         Composer(
             Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }.onSizeChanged { composerHeight = it.height },
             backdrop = backdrop,

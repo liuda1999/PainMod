@@ -382,8 +382,15 @@ class WakeConversation(private val context: Context, private val scope: Coroutin
                 hold(5000)
                 return
             }
-            // 每场唤醒对话绑一条真实会话:派出的任务挂它下面,聊天页可查看结果
-            if (conversationId == null || executor == null) {
+            // 每场唤醒对话绑定当天的主会话:语音内容与派出的任务都归到每日主会话体系(跨天自动切换);
+            // 主会话不可用时才退回新建会话,保证语音对话仍可用。
+            val todayMain = runCatching { app.daily.ensureTodayMain() }.getOrNull()
+            val bound = conversationId
+            if (todayMain != null && (bound == null || bound != todayMain || executor == null)) {
+                conversationId = todayMain
+                executor = app.desks.executor(todayMain, deskWords)
+                saidLines.clear()
+            } else if (bound == null || executor == null) {
                 val id = ConversationStore.shared(context).newConversation()
                 conversationId = id
                 executor = app.desks.executor(id, deskWords)

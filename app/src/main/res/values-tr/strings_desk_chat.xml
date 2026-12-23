@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">Ana sohbet</string>
     <string name="daily_main_title">Ana sohbet · %1$s</string>
     <string name="daily_main_opening">%1$s ana oturumu\nGörev listesi:\n(bugün henüz görev yok; burada başlatılan her görev kendi alt oturumunda çalışır, burada yalnızca tek satır özet ve durum kalır)</string>
+    <string name="chat_history_readonly">Eski sohbetler salt okunur — bugünün ana sohbetine dönüp konuşmaya devam etmek için dokunun</string>
 </resources>

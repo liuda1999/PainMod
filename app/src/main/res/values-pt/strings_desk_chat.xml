@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">Conversa principal</string>
     <string name="daily_main_title">Conversa principal · %1$s</string>
     <string name="daily_main_opening">Sessão principal de %1$s\nLista de tarefas:\n(ainda sem tarefas hoje; cada tarefa iniciada aqui roda na própria subsessão, e aqui fica só um resumo de uma linha e o status)</string>
+    <string name="chat_history_readonly">Conversas antigas são somente leitura — toque para voltar à conversa principal de hoje e continuar</string>
 </resources>

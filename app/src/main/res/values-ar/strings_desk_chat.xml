@@ -34,4 +34,5 @@
     <string name="drawer_main_chat">المحادثة الرئيسية</string>
     <string name="daily_main_title">المحادثة الرئيسية · %1$s</string>
     <string name="daily_main_opening">الجلسة الرئيسية ليوم %1$s\nقائمة المهام:\n(لا مهام بعد اليوم؛ كل مهمة تبدأ هنا تُنفَّذ في جلسة فرعية مستقلة، ولا يُحفظ هنا إلا ملخص من سطر واحد وحالة)</string>
+    <string name="chat_history_readonly">المحادثات القديمة للقراءة فقط — اضغط للعودة إلى المحادثة الرئيسية اليوم ومتابعة الحديث</string>
 </resources>

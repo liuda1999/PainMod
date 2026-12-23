@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.navgraph
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -51,5 +52,28 @@ class NavOpeningTest {
         assertTrue(text, text.contains("This navigation is stale"))
         // 警告单独一行,不粘到 Plan: 上
         assertTrue(text, text.contains("clear the stale mark.\nPlan:"))
+    }
+
+    @Test fun destructiveNavigationWithholdsArgsAndWarnsBeforeReplay() {
+        val danger = nav(goal = "delete newest screenshot", id = "nav-del001").copy(
+            title = "Delete newest screenshot",
+            macro = listOf(MacroStep(1, TraceAction.tap, "删除", argsJson = """{"x":100,"y":200,"id":"1000016692"}""",
+                fromPage = "p1", toPage = "p2")),
+        )
+        val st = NavGraphState(
+            targets = mapOf("com.example.shop" to TargetEntry("com.example.shop", "Example Shop", 1, listOf(danger.navId))),
+            navigations = mapOf(danger.navId to danger),
+        )
+        val hit = NavOpening.find(st, "delete newest screenshot")!!
+        assertTrue(ReuseRouter.isDestructive(hit.record))
+        val steps = ReuseRouter.planSteps(hit.record)
+        val tap = steps.single { it.action == TraceAction.tap }
+        assertTrue(tap.destructive)
+        assertNull(tap.argsJson)
+        val text = NavOpening.text(hit)
+        assertTrue(text, text.contains("[irreversible: re-locate and verify target; args withheld]"))
+        assertTrue(text, text.contains("SAFETY: this navigation contains irreversible steps"))
+        assertFalse(text, text.contains("1000016692"))
+        assertFalse(text, text.contains(""""x":100"""))
     }
 }

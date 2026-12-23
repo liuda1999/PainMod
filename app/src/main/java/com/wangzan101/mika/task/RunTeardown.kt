@@ -168,6 +168,38 @@ internal class RunTeardown(
     }
 
     /**
+     * 任务成功后由代码确定性生成快速索引(不依赖模型自觉调用 nav_build)。
+     * 失败只记日志,不影响任务结局。
+     */
+    suspend fun autoIndexAfter(end: TaskState, outcome: RunOutcome?) {
+        if (end !is TaskState.Succeeded) return
+        if (outcome == RunOutcome.Partial || outcome == RunOutcome.NotPossible) return
+        val runId = state._runId.value ?: return
+        val k = kit() ?: return
+        val events = withContext(Dispatchers.IO) { runCatching { k.runStore?.events(runId) }.getOrNull() } ?: return
+        autoIndex(runId, k.agent.taskText ?: goal, events, k.runStore)
+    }
+
+    /** 阶段完成时的增量快速索引:按当前已记录的轨迹生成/更新,任务收尾时再用完整轨迹覆盖。 */
+    suspend fun autoIndexStage(stage: com.wangzan101.mika.core.agent.TaskStage) {
+        val runId = state._runId.value ?: return
+        val k = kit() ?: return
+        val events = withContext(Dispatchers.IO) { runCatching { k.runStore?.events(runId) }.getOrNull() } ?: return
+        autoIndex(runId, k.agent.taskText ?: goal, events, k.runStore)
+    }
+
+    private suspend fun autoIndex(runId: String, goalText: String, events: List<RunEvent>, runStore: RunStore?) {
+        if (events.isEmpty()) return
+        val outcome = withContext(Dispatchers.IO) {
+            com.wangzan101.mika.navgraph.AndroidNavGraph.autoIndex(service, runId, goalText, events)
+        } ?: return
+        Log.i(TAG, "auto index ${if (outcome.replaced) "replaced" else "added"} ${outcome.navId} for run $runId")
+        runCatching {
+            runStore?.append(runId, RunEvent.State(System.currentTimeMillis(), "auto_index", "${outcome.navId} ${if (outcome.replaced) "replaced" else "added"}"))
+        }
+    }
+
+    /**
      * 任务结束之后:按这次运行的事件记一条跨会话摘要(不拖慢交付,失败不影响任务结局)。
      */
     private suspend fun rememberTask() {
