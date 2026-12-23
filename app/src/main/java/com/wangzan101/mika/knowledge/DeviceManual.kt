@@ -332,7 +332,7 @@ class DeviceManualStore(private val dir: File) {
          * 设备上的手册是持久化文件,增量机制只在装/卸应用时刷 apps 节,版本不匹配才会全量重采,
          * 否则新写的指引(settings 结构/音量 CLI 等)永远进不了旧手册。
          */
-        const val MANUAL_VERSION = "2026-12-10-d"
+        const val MANUAL_VERSION = "2026-12-23-a"
 
         internal const val QUICK_START = "<!--quick-ref-start-->"
         internal const val QUICK_END = "<!--quick-ref-end-->"
@@ -550,18 +550,7 @@ object DeviceSurveyor {
             recognizer.close()
             true
         }.getOrDefault(false)
-        val ttsEngine = runCatching {
-            val tts = android.speech.tts.TextToSpeech(context, null)
-            val engine = runCatching {
-                val name = tts.defaultEngine
-                val ok = tts.setLanguage(java.util.Locale.SIMPLIFIED_CHINESE).let {
-                    it == android.speech.tts.TextToSpeech.LANG_AVAILABLE || it == android.speech.tts.TextToSpeech.LANG_COUNTRY_AVAILABLE
-                }
-                "$name${if (ok) "(中文可用)" else "(中文缺语言数据)"}"
-            }.getOrNull()
-            runCatching { tts.shutdown() }
-            engine
-        }.getOrNull()
+        val ttsEngine = probeTts(context)
         val volume = runCatching {
             val am = context.getSystemService(AudioManager::class.java) ?: return@runCatching null
             "媒体 ${am.getStreamVolume(AudioManager.STREAM_MUSIC)}/${am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)}, " +
@@ -582,6 +571,32 @@ object DeviceSurveyor {
         }.getOrDefault(null)
         return CapabilityChecks(gesture, ocrReady, ttsEngine, volume, vibrator, brightness, System.currentTimeMillis())
     }
+
+    /**
+     * 探测默认 TTS 引擎的中文可用性:等初始化回调之后再问 setLanguage。
+     * 旧写法 new TextToSpeech(context, null) 后立刻 setLanguage,引擎进程还没连上时 setLanguage 抢先返回 ERROR,
+     * 会被误记成「中文缺语言数据」——实际语言数据可能是好的。
+     */
+    private fun probeTts(context: Context): String? = runCatching {
+        val ready = java.util.concurrent.CountDownLatch(1)
+        var status = android.speech.tts.TextToSpeech.ERROR
+        val tts = android.speech.tts.TextToSpeech(context) { s ->
+            status = s
+            ready.countDown()
+        }
+        try {
+            // 引擎冷启动要拉起进程,最多等 8 秒;CountDownLatch 保证状态可见
+            if (!ready.await(8, java.util.concurrent.TimeUnit.SECONDS)) return "系统语音合成初始化超时"
+            if (status != android.speech.tts.TextToSpeech.SUCCESS) return "系统语音合成不可用(初始化失败)"
+            val name = runCatching { tts.defaultEngine }.getOrNull()?.takeIf { it.isNotBlank() } ?: "未知引擎"
+            val ok = tts.setLanguage(java.util.Locale.SIMPLIFIED_CHINESE).let {
+                it == android.speech.tts.TextToSpeech.LANG_AVAILABLE || it == android.speech.tts.TextToSpeech.LANG_COUNTRY_AVAILABLE
+            }
+            "$name${if (ok) "(中文可用)" else "(中文缺语言数据)"}"
+        } finally {
+            runCatching { tts.shutdown() }
+        }
+    }.getOrNull() ?: "系统语音合成不可用(探测失败)"
 
     private fun a11yEnabled(context: Context): Boolean = runCatching {
         Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
