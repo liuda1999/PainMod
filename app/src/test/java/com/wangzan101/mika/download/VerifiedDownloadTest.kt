@@ -221,6 +221,9 @@ class VerifiedDownloadTest {
             assertTrue(File(dir, "big.part").exists())
             d.cancel("pack")
             assertEquals(DownloadPhase.Idle, d.progress("pack").value.phase)
+            // 取消后任务在后台收尾(断连接、关流、清半截文件);Windows 上被打开的 part 要等关流才删得掉,
+            // 等它彻底结束再断言,Android/Linux 上结论一致
+            kotlinx.coroutines.runBlocking { withTimeout(3_000) { d.join("pack") } }
             assertFalse(File(dir, "big.part").exists())
             // 新任务要等旧连接真正断掉才开始;断得慢(把 6 秒的慢响应读完)就等不到。
             val next = File(dir, "next")
